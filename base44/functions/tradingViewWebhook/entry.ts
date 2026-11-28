@@ -101,6 +101,7 @@ export default async function(req) {
     const reject = async (message, status = 400, extra = {}) => {
       await base44.asServiceRole.entities.TradingViewSignal.create({
         created_by_id: userId,
+        owner_user_id: userId,
         alert_id: alertId,
         symbol: normalizeSymbol(body.symbol) || String(body.symbol || "UNKNOWN").slice(0, 32),
         action: normalizeAction(body.action) || "BUY",
@@ -154,8 +155,11 @@ export default async function(req) {
     }
 
     // ── Dedup by alert_id ──
+    // Filter on owner_user_id: service-role creates store created_by_id as the
+    // service account, so a created_by_id filter never matched and dedup never fired.
+    // Rejected rows from earlier checks don't count, so a retry after a fix still runs.
     const existingPage = await base44.asServiceRole.entities.TradingViewSignal.filter(
-      { created_by_id: userId, alert_id: alertId }, { sort: "-created_date", limit: 1 }
+      { owner_user_id: userId, alert_id: alertId, status: { $ne: "Rejected" } }, { sort: "-created_date", limit: 1 }
     );
     const existing = existingPage?.items?.[0] || existingPage?.[0];
     if (existing) {
@@ -176,6 +180,7 @@ export default async function(req) {
 
       const signal = await base44.asServiceRole.entities.TradingViewSignal.create({
         created_by_id: userId,
+        owner_user_id: userId,
         alert_id: alertId,
         symbol,
         action,
@@ -320,7 +325,7 @@ export default async function(req) {
 
     // ── Check max open signal groups ──
     const openSignalsPage = await base44.asServiceRole.entities.TradingViewSignal.filter(
-      { created_by_id: userId, status: { $in: ["Executed", "Partial"] } }, { sort: "-created_date", limit: 50 }
+      { owner_user_id: userId, status: { $in: ["Executed", "Partial"] } }, { sort: "-created_date", limit: 50 }
     ).catch(() => ({}));
     const openSignals = openSignalsPage?.items || openSignalsPage || [];
 
@@ -345,6 +350,7 @@ export default async function(req) {
 
     const signal = await base44.asServiceRole.entities.TradingViewSignal.create({
       created_by_id: userId,
+      owner_user_id: userId,
       alert_id: alertId,
       symbol,
       action,
