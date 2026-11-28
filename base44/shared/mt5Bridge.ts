@@ -9,6 +9,8 @@
 // Without a key the call fails (fail closed) instead of hitting someone
 // else's account.
 
+import { setTrailingMonitor } from './monitorSwitch.ts';
+
 export const BRIDGE = (() => {
   let v = (Deno.env.get("FLOUBA_BACKEND_URL") || "").trim().replace(/\/+$/, "");
   if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
@@ -187,6 +189,9 @@ export async function postCommand(robotId, command, idemKey, apiKey, sourceFn, s
     const raw = await res.text();
     let json; try { json = JSON.parse(raw); } catch { json = { raw }; }
     if (!res.ok) return { ok: false, status: res.status, errorCode: json?.error?.code, error: json?.error?.message || json?.error || json?.message || `HTTP ${res.status}` };
+    // A trade is (about to be) open: make sure the trailing monitor is running.
+    // Never blocks or fails the order.
+    await setTrailingMonitor(true).catch(() => null);
     return { ok: true, status: res.status, data: json?.data ?? json };
   } catch (e) {
     return { ok: false, error: e.message };
