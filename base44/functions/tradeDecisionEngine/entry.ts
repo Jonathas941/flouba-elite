@@ -643,9 +643,38 @@ Deno.serve(async (req) => {
       });
     }
 
-    const closedTrades = await base44.asServiceRole.entities.Trade.filter(
-      { created_by_id: userId, status: "Closed" }, "-closed_at", 50
-    ).catch(() => []);
+    // Closed-trade history feeds the risk gates (daily loss, consecutive-loss
+    // cooldown, trades today). The Trade table alone is not reliable: it is only
+    // filled by the sync workflow, and service-role rows may not carry the user's
+    // created_by_id. So merge it with the bridge's own /history, and fail closed
+    // (no new trade) when neither source can be read.
+    const toIso = (v) => {
+      if (v == null || v === "") return null;
+      const n = Number(v);
+      const d = Number.isFinite(n) ? new Date(n < 1e12 ? n * 1000 : n) : new Date(v);
+      return isNaN(d.getTime()) ? null : d.toISOString();
+    };
+    const [closedTradesDb, histRes] = await Promise.all([
+      base44.asServiceRole.entities.Trade.filter(
+        { created_by_id: userId, status: "Closed" }, "-closed_at", 50
+      ).catch(() => []),
+      base44.functions.invoke("mt5Bridge", { action: "history", limit: 50 }).catch(() => null),
+    ]);
+    const histOk = histRes?.data?.ok === true;
+    const bridgeTrades = (histRes?.data?.data?.trades || [])
+      .map((t) => ({
+        ticket_id: String(t.ticket ?? t.id ?? ""),
+        profit: Number(t.profit ?? t.realized_pnl ?? 0),
+        closed_at: toIso(t.closeTime ?? t.close_time ?? t.closed_at ?? t.time),
+      }))
+      .filter((t) => t.closed_at);
+    const byTicket = new Map();
+    for (const t of [...(closedTradesDb || []), ...bridgeTrades]) {
+      const k = t.ticket_id || `${t.closed_at}|${t.profit}`;
+      if (!byTicket.has(k)) byTicket.set(k, t);
+    }
+    const closedTrades = [...byTicket.values()];
+    const historyAvailable = histOk || (closedTradesDb || []).length > 0;
 
     const todayKey = nyDateKey(new Date());
     const todayClosed = (closedTrades || []).filter((t) => t.closed_at && nyDateKey(t.closed_at) === todayKey);
@@ -769,7 +798,7 @@ Deno.serve(async (req) => {
     const modeAdxPass = p4aAdx.score >= 0 || (num(ind?.adx) == null) ? true : (num(ind?.adx) ?? 0) >= modeAdxMin;
 
     // ── Hard gates: must ALL pass to even consider a trade ──
-    const hardPass = p7Risk.pass && p8Session.pass && p6Spread.pass && p9News.pass && p2Trend.pass;
+    const hardPass = historyAvailable && p7Risk.pass && p8Session.pass && p6Spread.pass && p9News.pass && p2Trend.pass;
 
     const direction = p2Trend.direction || (regimeDir === "Bullish" ? "BUY" : regimeDir === "Bearish" ? "SELL" : null);
 
@@ -781,7 +810,9 @@ Deno.serve(async (req) => {
     if (!hardPass) {
       const failedGate = pillars.find((p) => !p.pass && ["risk", "session", "spread", "news", "trend"].includes(p.key));
       decision = "NO_TRADE";
-      reason = failedGate?.reason || "A hard gate (capital protection / session / spread / news / trend) blocked entry.";
+      reason = !historyAvailable
+        ? "Trade history unavailable (bridge /history and Trade journal both empty or unreachable) — daily loss and losing-streak limits can't be checked, so no new trade."
+        : (failedGate?.reason || "A hard gate (capital protection / session / spread / news / trend) blocked entry.");
     } else if (!p4aAdx.pass) {
       decision = "NO_TRADE";
       reason = p4aAdx.reason;
@@ -826,12 +857,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    // ── Recovery Engine: multi-trade to pull equity back above balance ──
-    // When equity drops below balance by threshold, opens a larger confirmed-direction
-    // position to recuperate drawdown. Bypasses max_concurrent but requires trend confirmation.
-    const recoveryEnabled = cfg.recovery_enabled !== false;
+    // ── Recovery Engine: add a confirmed-direction position while in drawdown ──
+    // SAFETY (2026-11-27): Recovery used to run after the gates and overwrite the
+    // decision, so it bypassed the daily loss limit, the losing-streak cooldown,
+    // max positions and the session filter, and it doubled the lot (martingale).
+    // Now it is opt-in, only runs when every hard gate passes, and its lot is
+    // sized from risk % like a normal trade (never a multiple of the base lot).
+    const recoveryEnabled = cfg.recovery_enabled === true;
     let recoveryAction = null;
-    if (recoveryEnabled && balance > 0 && equity < balance && !cfg.hft_mode_enabled) {
+    if (recoveryEnabled && hardPass && balance > 0 && equity < balance && !cfg.hft_mode_enabled) {
       const drawdownPct = ((balance - equity) / balance) * 100;
       const minDD = cfg.recovery_min_drawdown_pct ?? 1.0;
       if (drawdownPct >= minDD && positions.length > 0) {
@@ -854,14 +888,22 @@ Deno.serve(async (req) => {
           const maxConcurrent = cfg.max_concurrent_trades ?? 2;
           const recoveryCount = Math.max(0, positions.length - maxConcurrent);
 
-          if (recoveryCount < recoveryMax && (trendConfirms || !requireConfirm)) {
-            const recoveryLotMult = cfg.recovery_lot_multiplier ?? 2;
-            const baseLot = cfg.lot_size ?? 0.01;
-            const recoveryLot = Math.max(0.01, Math.round(baseLot * recoveryLotMult * 100) / 100);
-            const atrVal = atr ?? 0;
-            const slMult = cfg.swing_atr_sl_multiplier ?? 1.5;
-            const slDist = atrVal * slMult;
-            const tpDist = slDist * (cfg.swing_min_rr ?? 2);
+          const recoveryParams = computeTradeParams({
+            direction: dominantDir,
+            price,
+            atr,
+            spread,
+            balance,
+            cfg: { ...cfg, risk_percentage: modeRiskPct },
+            symbol: cfg.active_pair || "XAUUSD",
+          });
+          if (!recoveryParams) {
+            recoveryAction = { active: false, reason: "Recovery skipped — no valid risk-sized lot / ATR stop for this account." };
+          } else if (recoveryCount < recoveryMax && (trendConfirms || !requireConfirm)) {
+            const recoveryLotMult = 1; // no lot multiplier: risk-sized like any other trade
+            const recoveryLot = recoveryParams.lot_size;
+            const slDist = recoveryParams.sl_distance;
+            const tpDist = recoveryParams.tp_distance;
 
             recoveryAction = {
               active: true,
@@ -879,8 +921,8 @@ Deno.serve(async (req) => {
               direction: dominantDir,
               entry: price,
               lot_size: recoveryLot,
-              stop_loss: dominantDir === "BUY" ? price - slDist : price + slDist,
-              take_profit: dominantDir === "BUY" ? price + tpDist : price - tpDist,
+              stop_loss: recoveryParams.stop_loss,
+              take_profit: recoveryParams.take_profit,
               sl_distance: slDist,
               tp_distance: tpDist,
               risk_reward: cfg.swing_min_rr ?? 2,
