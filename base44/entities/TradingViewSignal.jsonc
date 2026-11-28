@@ -6,6 +6,10 @@
       "type": "string",
       "description": "Unique alert ID from TradingView (used for dedup)."
     },
+    "owner_user_id": {
+      "type": "string",
+      "description": "User who owns the TradingViewSettings row that received this alert. Set by the webhook because service-role creates record created_by_id as the service account."
+    },
     "symbol": {
       "type": "string"
     },
@@ -135,6 +139,9 @@
           "created_by_id": "{{user.id}}"
         },
         {
+          "owner_user_id": "{{user.id}}"
+        },
+        {
           "user_condition": {
             "role": "admin"
           }
@@ -157,6 +164,9 @@
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "owner_user_id": "{{user.id}}"
         },
         {
           "user_condition": {
