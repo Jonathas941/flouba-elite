@@ -131,11 +131,17 @@ html, body, #root {
   width: 100%;
 }
 
+/* Scroll fix: overflow-x:hidden on BOTH html and body turns body into its own
+   scroll container (window stops scrolling, touch-scroll sticks on iOS/Android).
+   Clip horizontal overflow on body only, and use `contain` instead of `none`. */
 html, body {
-  overscroll-behavior: none;
-  overscroll-behavior-y: none;
-  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  overscroll-behavior-x: none;
   -webkit-text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Android WebView / small-screen readability and viewport stability. */
@@ -147,6 +153,13 @@ html, body {
   .text-white\/35, .text-white\/40 { color: rgba(255,255,255,0.68) !important; }
   .text-white\/50 { color: rgba(255,255,255,0.76) !important; }
   input, select, textarea, button { font-size: max(16px, 1em); }
+  /* Scroll performance: dozens of live backdrop blurs make phones drop frames
+     while scrolling. Use solid translucent panels instead on small screens. */
+  .glass, .hud-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(20, 25, 31, 0.94) !important;
+  }
 }
 
 @supports (height: 100dvh) {
