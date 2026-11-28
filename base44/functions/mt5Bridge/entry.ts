@@ -758,8 +758,11 @@ Deno.serve(async (req) => {
 
     // ── risk_get: GET /risk — current risk limits ──
     if (action === "risk_get") {
-      const r = await bridgeCall("GET", "/risk");
-      return Response.json({ ok: r.ok, status: r.status, data: r.data, error: r.error || null });
+      // The VPS server exposes risk config under /tradingview/risk (no root /risk route).
+      let r = await bridgeCall("GET", "/risk").catch(() => ({ ok: false, status: 0 }));
+      if (!r.ok && (r.status === 404 || r.status === 0)) r = await bridgeCall("GET", "/tradingview/risk");
+      const data = r.data?.risk ?? r.data;
+      return Response.json({ ok: r.ok, status: r.status, data, error: r.error || null });
     }
 
     // ── risk_set: POST /risk — update risk limits ──
@@ -770,8 +773,45 @@ Deno.serve(async (req) => {
 
     // ── risk_status: GET /risk/status — today's risk status (killed / active / limits hit) ──
     if (action === "risk_status") {
-      const r = await bridgeCall("GET", "/risk/status");
-      return Response.json({ ok: r.ok, status: r.status, data: r.data, error: r.error || null });
+      const r = await bridgeCall("GET", "/risk/status").catch(() => ({ ok: false, status: 0 }));
+      if (r.ok) return Response.json({ ok: r.ok, status: r.status, data: r.data, error: r.error || null });
+      // Fallback (VPS server has no /risk/status): build today's status from
+      // account + positions + closed-trade history the EA already syncs.
+      const [acctR, posR, histR] = await Promise.all([
+        bridgeCall("GET", `${robotPath}/account`).catch(() => null),
+        bridgeCall("GET", `${robotPath}/positions`).catch(() => null),
+        bridgeCall("GET", `${robotPath}/history?limit=200`).catch(() => null),
+      ]);
+      if (!acctR?.ok) {
+        return Response.json({ ok: false, status: acctR?.status ?? 502, data: null, error: acctR?.error || "Bridge unreachable" });
+      }
+      const acct = normalizeAccount(acctR.data) || {};
+      const posRows = Array.isArray(posR?.data) ? posR.data : (posR?.data?.positions || []);
+      const deals = Array.isArray(histR?.data) ? histR.data : (histR?.data?.items || []);
+      const nyKey = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const toMs = (v) => { const n = Number(v); return Number.isFinite(n) ? (n < 1e12 ? n * 1000 : n) : Date.parse(v); };
+      const today = nyKey(Date.now());
+      const todays = deals.filter((t) => {
+        const ms = toMs(t.closeTime ?? t.close_time ?? t.closed_at ?? t.time);
+        return Number.isFinite(ms) && nyKey(ms) === today;
+      });
+      const realized = todays.reduce((s, t) => s + Number(t.profit ?? t.realized_pnl ?? 0), 0);
+      const floating = Number(acct.profit ?? ((acct.equity ?? 0) - (acct.balance ?? 0))) || 0;
+      return Response.json({
+        ok: true,
+        status: 200,
+        data: {
+          status: "active",
+          killed: false,
+          daily_pnl: Math.round((realized + floating) * 100) / 100,
+          realized_today: Math.round(realized * 100) / 100,
+          floating_pnl: Math.round(floating * 100) / 100,
+          open_trades: posRows.length,
+          trades_today: todays.length,
+          source: "computed",
+        },
+        error: null,
+      });
     }
 
     // ── risk_kill: POST /risk/kill — kill switch (close all positions, halt all trading) ──
