@@ -49,8 +49,6 @@ const PageSlide = ({ children }) => (
     // No permanent will-change/transform layer: it made the whole page one
     // giant GPU layer (scroll jank) and broke position:fixed modals inside pages.
     style={{ willChange: "auto" }}
-    onAnimationComplete={(e) => { const el = document.querySelector('[data-page-slide]'); if (el) el.style.transform = 'none'; }}
-    data-page-slide=""
   >
     {children}
   </motion.div>
