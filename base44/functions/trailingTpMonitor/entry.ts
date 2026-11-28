@@ -61,6 +61,47 @@ async function getCurrentPrice(authHeaders, symbol) {
   return { bid, ask, mid: (bid + ask) / 2 };
 }
 
+// ── Candle trailing stop helpers ──
+// Normalize /rates output (objects or [t,o,h,l,c] arrays) to oldest-first candles.
+function parseCandles(j) {
+  const raw = j?.candles || j?.rates || j?.data?.candles || j?.data?.rates || j?.data || (Array.isArray(j) ? j : []);
+  if (!Array.isArray(raw)) return [];
+  const out = raw.map(c => Array.isArray(c)
+    ? { time: Number(c[0]), high: Number(c[2]), low: Number(c[3]), close: Number(c[4]) }
+    : { time: Number(new Date(c.time ?? c.t ?? c.datetime ?? 0)) || Number(c.time) || 0, high: Number(c.high ?? c.h), low: Number(c.low ?? c.l), close: Number(c.close ?? c.c) })
+    .filter(c => Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close) && c.high > 0 && c.low > 0);
+  if (out.length > 1 && out[0].time && out[out.length - 1].time && out[0].time > out[out.length - 1].time) out.reverse();
+  return out;
+}
+
+function computeATR(candles, period = 14) {
+  if (candles.length < period + 1) return null;
+  const trs = [];
+  for (let i = 1; i < candles.length; i++) {
+    const c = candles[i], p = candles[i - 1];
+    trs.push(Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close)));
+  }
+  let atr = trs.slice(0, period).reduce((a, b) => a + b, 0) / period;
+  for (let i = period; i < trs.length; i++) atr = (atr * (period - 1) + trs[i]) / period;
+  return atr;
+}
+
+function roundPrice(v, ref) {
+  const d = ref >= 1000 ? 2 : ref >= 10 ? 3 : 5;
+  const f = Math.pow(10, d);
+  return Math.round(v * f) / f;
+}
+
+async function getClosedCandles(authHeaders, symbol, timeframe, count) {
+  const url = `${BASE}/rates?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}`;
+  const res = await fetch(url, { headers: authHeaders }).catch(() => null);
+  if (!res?.ok) return { candles: [], error: res ? `rates HTTP ${res.status}` : "rates unreachable" };
+  const j = await res.json().catch(() => ({}));
+  const candles = parseCandles(j);
+  // Drop the last candle: it is still forming, and a stop must only follow closed candles.
+  return { candles: candles.slice(0, -1), error: null };
+}
+
 Deno.serve(async (req) => {
   try {
     const bodyText = await req.text().catch(() => "{}");
@@ -88,7 +129,16 @@ Deno.serve(async (req) => {
     if (userId) {
       targetSettings = await base44.asServiceRole.entities.BotSettings.filter({ created_by_id: userId }, "-created_date", 1);
     } else {
-      targetSettings = await base44.asServiceRole.entities.BotSettings.list();
+      targetSettings = await base44.asServiceRole.entities.BotSettings.list("-created_date", 500);
+    }
+    targetSettings = targetSettings?.items || targetSettings || [];
+    // One settings row per user (the newest), the same row the webhook uses, so an
+    // account with several old rows is never managed twice in one run.
+    {
+      const seen = new Set();
+      targetSettings = [...targetSettings]
+        .sort((a, b) => String(b.created_date || "").localeCompare(String(a.created_date || "")))
+        .filter(c => (seen.has(c.created_by_id) ? false : (seen.add(c.created_by_id), true)));
     }
 
     const allUsers = await base44.asServiceRole.entities.User.list();
@@ -102,9 +152,9 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      // Only process if pyramiding or trailing TP is enabled
-      if (!config.pyramiding_enabled && !config.trailing_tp_enabled) {
-        results.push({ user: config.created_by_id, skipped: "Pyramiding and trailing TP both disabled" });
+      // Only process if pyramiding, trailing TP or the candle trailing stop is enabled
+      if (!config.pyramiding_enabled && !config.trailing_tp_enabled && !config.candle_trail_enabled) {
+        results.push({ user: config.created_by_id, skipped: "Pyramiding, trailing TP and candle trailing all disabled" });
         continue;
       }
 
@@ -272,7 +322,73 @@ Deno.serve(async (req) => {
         });
       }
 
-      if (config.trailing_tp_enabled && activePositions.length > 0) {
+      // ═══════════════════════════════════════════════════════════════
+      // CANDLE TRAILING STOP — once a position is in profit, its SL follows the
+      // closed candles (behind the last N lows/highs plus an ATR buffer). The SL
+      // only ever moves in the trade's favor. Once it locks in profit the TP can
+      // be removed so the trade stays open until the trailing SL closes it.
+      // ═══════════════════════════════════════════════════════════════
+      let candleTrailAction = null;
+      if (config.candle_trail_enabled && activePositions.length > 0) {
+        const tf = config.candle_trail_timeframe || "M5";
+        const lookback = Math.max(1, Math.round(config.candle_trail_lookback ?? 3));
+        const atrBuffer = Math.max(0, config.candle_trail_atr_buffer ?? 0.5);
+        const removeTp = config.candle_trail_remove_tp !== false;
+        const { candles, error: ratesErr } = await getClosedCandles(authHeaders, symbol, tf, Math.max(40, lookback + 20));
+        const atr = computeATR(candles, 14);
+        const mods = [];
+        if (!atr || candles.length < lookback) {
+          actions.push(`CANDLE TRAIL SKIPPED: no ${tf} candle data (${ratesErr || `${candles.length} candles`}) — SL left unchanged`);
+        } else {
+          const recent = candles.slice(-lookback);
+          const minStep = atr * 0.1;   // ignore tiny moves so the broker isn't spammed
+          const minGap = atr * 0.3;    // never place the SL right on top of price
+          for (const pos of activePositions) {
+            const ticket = pos.ticket || pos.id;
+            const entry = Number(pos.open_price ?? pos.price_open ?? 0);
+            const curSL = Number(pos.sl ?? pos.stop_loss ?? 0);
+            const curTP = Number(pos.tp ?? pos.take_profit ?? 0);
+            const pType = String(pos.type || pos.direction || "").toLowerCase();
+            const pBuy = pType.includes("buy") || pType === "0";
+            if (!ticket || !entry) continue;
+            // Exit-side price: BUY closes at bid, SELL closes at ask.
+            const px = pBuy ? (priceInfo?.bid ?? currentPrice) : (priceInfo?.ask ?? currentPrice);
+            const inProfit = pBuy ? px > entry : px < entry;
+            if (!inProfit) { mods.push({ ticket, skipped: "not in profit" }); continue; }
+
+            let candidate = pBuy
+              ? Math.min(...recent.map(c => c.low)) - atrBuffer * atr
+              : Math.max(...recent.map(c => c.high)) + atrBuffer * atr;
+            candidate = roundPrice(candidate, entry);
+
+            const tooClose = pBuy ? candidate > px - minGap : candidate < px + minGap;
+            const improves = curSL === 0 || (pBuy ? candidate >= curSL + minStep : candidate <= curSL - minStep);
+            const newSL = (!tooClose && improves) ? candidate : curSL;
+            const locked = newSL !== 0 && (pBuy ? newSL >= entry : newSL <= entry);
+            const newTP = (removeTp && locked) ? 0 : curTP;
+
+            if (newSL === curSL && newTP === curTP) {
+              mods.push({ ticket, skipped: tooClose ? "candle stop too close to price" : "SL already at or past candle stop", sl: curSL, candidate });
+              continue;
+            }
+
+            const modRes = await fetch(`${BASE}/trade/modify`, {
+              method: "POST",
+              headers: authHeaders,
+              body: JSON.stringify({ ticket: Number(ticket), sl: newSL, tp: newTP }),
+            }).catch(() => null);
+            const modJson = modRes ? await modRes.json().catch(() => ({})) : {};
+            const ok = !!modRes?.ok && modJson?.success !== false;
+            mods.push({ ticket, old_sl: curSL, new_sl: newSL, old_tp: curTP, new_tp: newTP, locked_profit: locked, sent: ok, error: ok ? null : (modJson?.error?.message || modJson?.error || modJson?.message || (modRes ? `HTTP ${modRes.status}` : "no response")) });
+            actions.push(`CANDLE TRAIL #${ticket}: SL ${curSL} → ${newSL}${newTP !== curTP ? `, TP ${curTP} → ${newTP === 0 ? "none (let it run)" : newTP}` : ""}${ok ? "" : " — FAILED"}`);
+          }
+        }
+        candleTrailAction = { timeframe: tf, lookback, atr_buffer: atrBuffer, atr: atr ? Math.round(atr * 100) / 100 : null, remove_tp: removeTp, positions: mods };
+      }
+
+      // The trailing TP pushes the TP ahead of price, which fights the candle
+      // trailing stop (that one removes the TP), so only one of them runs.
+      if (config.trailing_tp_enabled && !config.candle_trail_enabled && activePositions.length > 0) {
         const triggerUsd = config.trailing_trigger_usd ?? 2.0;
         const tpDistance = config.trailing_tp_distance_usd ?? 1.5;
 
@@ -365,6 +481,7 @@ Deno.serve(async (req) => {
         current_price: currentPrice,
         pyramiding: pyramidingAction,
         trailing_tp: trailingAction,
+        candle_trail: candleTrailAction,
         actions,
       });
     }
