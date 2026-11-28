@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { resolveUserApiKey, postCommand } from '../../shared/mt5Bridge.ts';
+import { setTrailingMonitor } from '../../shared/monitorSwitch.ts';
 
 const BASE = (() => {
   let v = (Deno.env.get("FLOUBA_BACKEND_URL") || "").trim().replace(/\/+$/, "");
@@ -145,6 +146,9 @@ Deno.serve(async (req) => {
     const userMap = new Map(allUsers.map(u => [u.id, u]));
 
     const results = [];
+    // Credit saver: count accounts whose positions were fetched and came back empty.
+    let fetchedAccounts = 0;
+    let flatAccounts = 0;
 
     for (const config of targetSettings) {
       if (!config.mt5_account || !config.mt5_password || !config.mt5_server) {
@@ -182,6 +186,10 @@ Deno.serve(async (req) => {
       const allPositions = posJson?.positions ?? posJson?.data?.positions ?? [];
       const balance = Number(acctJson?.balance ?? acctJson?.data?.balance ?? 0);
       const equity = Number(acctJson?.equity ?? acctJson?.data?.equity ?? 0);
+      if (posRes?.ok) {
+        fetchedAccounts++;
+        if (Array.isArray(allPositions) && allPositions.length === 0) flatAccounts++;
+      }
 
       // Filter to positions matching our symbol (XAUUSD, XAUUSDm, etc.)
       const symbolPositions = allPositions.filter(p => {
@@ -486,8 +494,17 @@ Deno.serve(async (req) => {
       });
     }
 
+    // No open trade on any checked account (confirmed by the bridge, not just a
+    // failed call) -> switch the scheduled workflow off. The next entry order
+    // switches it back on (see shared/mt5Bridge.ts postCommand).
+    let monitorSwitch = null;
+    if (fetchedAccounts > 0 && flatAccounts === fetchedAccounts) {
+      monitorSwitch = await setTrailingMonitor(false);
+    }
+
     return Response.json({
       ok: true,
+      monitor_switch: monitorSwitch,
       usersChecked: results.length,
       results,
       checkedAt: new Date().toISOString(),
