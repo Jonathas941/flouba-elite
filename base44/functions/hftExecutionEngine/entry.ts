@@ -53,6 +53,12 @@ async function resolveBridgeToken(base44, user, cfg, useServiceRole) {
 // Ignores ALL 8 pillars. Closes any open position in profit (any amount).
 // Escalates lot after each profitable close. Resets on loss. Opens new scalp immediately.
 async function processHftUser(base44, user, cfg, useServiceRole) {
+  // SAFETY (2026-11-27): "Danger Mode" is retired. It closed EVERY profitable
+  // position on the account at $0.01 (cutting winners and fighting the candle
+  // trailing stop), raised the lot 1.5x after each win, and opened trades with
+  // no stop-loss. It stays off even if hft_mode_enabled is switched on.
+  return { skipped: true, reason: "HFT Danger Mode is retired for safety" };
+  // eslint-disable-next-line no-unreachable
   if (!cfg.hft_mode_enabled) return { skipped: true, reason: "HFT disabled" };
   if (!cfg.mt5_account) return { ok: false, error: "MT5 not connected" };
 
