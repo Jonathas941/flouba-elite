@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { setTrailingMonitor } from '../../shared/monitorSwitch.ts';
 
 // ── Flouba Lite bridge (command-queue architecture) ──────────────────────────
 // Base44 authenticates to the bridge with a single shared secret (x-api-key =
