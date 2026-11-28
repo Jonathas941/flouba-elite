@@ -1601,6 +1601,38 @@
       "default": 0.3,
       "description": "Trailing TP Monitor \u2014 the tightest (minimum) trailing distance reached at peak profit."
     },
+    "candle_trail_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Candle trailing stop: once a position is in profit, move its SL behind the recent closed candles so the trade stays open and the stop follows price. Replaces the trailing TP when on."
+    },
+    "candle_trail_timeframe": {
+      "type": "string",
+      "enum": [
+        "M1",
+        "M5",
+        "M15",
+        "M30",
+        "H1"
+      ],
+      "default": "M5",
+      "description": "Candle trailing stop: timeframe of the candles the stop follows."
+    },
+    "candle_trail_lookback": {
+      "type": "number",
+      "default": 3,
+      "description": "Candle trailing stop: SL goes behind the lowest low (BUY) / highest high (SELL) of this many closed candles. Higher = looser."
+    },
+    "candle_trail_atr_buffer": {
+      "type": "number",
+      "default": 0.5,
+      "description": "Candle trailing stop: extra room beyond the candle extreme, as a multiple of ATR(14). Higher = looser."
+    },
+    "candle_trail_remove_tp": {
+      "type": "boolean",
+      "default": true,
+      "description": "Candle trailing stop: once the SL locks in profit (at or past entry), remove the TP so the trade stays open and only the trailing SL closes it."
+    },
     "pyramiding_enabled": {
       "type": "boolean",
       "default": false,
