@@ -404,6 +404,7 @@ Deno.serve(async (req) => {
       console.log(`[trade] mt5Bridge:force_start req=${idemKey} ${direction} ${fsSymbol} lot=${fsLot} sl=${fsSl} tp=${fsTp}`);
       const r = await bridgeCall("POST", route, tradeBody, { "x-idempotency-key": idemKey });
       const success = r.ok && r.data?.success === true;
+      if (success) await setTrailingMonitor(true).catch(() => null);
       return Response.json({ ok: success, status: r.status, data: { success, direction, commandId: r.data?.commandId || null, message: r.data?.message || null }, error: success ? null : (r.error || r.data?.message || "Trade failed") });
     }
 
@@ -447,6 +448,7 @@ Deno.serve(async (req) => {
       console.log(`[trade] mt5Bridge:buy/sell req=${idemKey} ${action} ${sym} lot=${lot} sl=${sl} tp=${tp}`);
       const r = await bridgeCall("POST", `/trade/${action}`, body, { "x-idempotency-key": idemKey });
       const success = r.ok && r.data?.success === true;
+      if (success) await setTrailingMonitor(true).catch(() => null);
       return Response.json({ ok: success, status: r.status, data: { success, commandId: r.data?.commandId || null, message: r.data?.message || null }, error: success ? null : (r.error || r.data?.message || "Trade failed") });
     }
 
