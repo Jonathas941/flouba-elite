@@ -398,6 +398,35 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ── slot_status: read-only verdict on what holds the entry slot. ──
+    // Lets the dashboard tell the user whether a position/pending order is
+    // holding the slot, or whether the EA is reporting a stale flag.
+    if (action === "slot_status") {
+      const [posRes, robRes, stRes] = await Promise.all([
+        bridgeCall("GET", `${robotPath}/positions`).catch(() => null),
+        bridgeCall("GET", `${robotPath}/robot/status`).catch(() => null),
+        bridgeCall("GET", "/status").catch(() => null),
+      ]);
+      const rows = posRes?.ok
+        ? (Array.isArray(posRes.data) ? posRes.data : (posRes.data?.positions || []))
+        : [];
+      const robot = robRes?.raw?.robot || robRes?.data?.robot || {};
+      const q = stRes?.raw?.command_queue || stRes?.data?.command_queue || {};
+      const pending = Number(q.pending || 0) + Number(q.dispatched || 0);
+      return Response.json({
+        ok: true,
+        status: 200,
+        data: {
+          open_positions: rows.length,
+          pending_commands: pending,
+          robot_running: robot.running === true,
+          last_gate_reason: robot.last_gate_reason ?? null,
+          // Nothing on the broker and nothing queued: the lock is a stale flag.
+          stale_flag: rows.length === 0 && pending === 0,
+        },
+      });
+    }
+
     // ── force_start: removed (see below). ──
     if (action === "force_start") {
       // Disabled: this fallback turned a failed START into a live market order
