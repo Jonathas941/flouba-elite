@@ -235,10 +235,10 @@ Deno.serve(async (req) => {
     lines.push("7. Copy the design system: src/index.css (tokens), tailwind.config.js (mappings).");
     lines.push("8. Install npm packages: framer-motion, lucide-react, recharts, jspdf, react-leaflet,");
     lines.push("   @hello-pangea/dnd, @tanstack/react-query, react-hook-form, date-fns, lodash, react-markdown.");
-    lines.push("9. Configure the MT5 bridge BASE URL in each function (the Replit bridge endpoint).");
+    lines.push("9. The MT5 bridge base URL comes ONLY from the FLOUBA_BACKEND_URL secret — never hardcode a host.");
     lines.push("10. Provision the first admin user, generate serial keys, redeem to activate subscription.");
     lines.push("");
-    lines.push("The MT5 bridge server (external Replit app) must be deployed separately — it is");
+    lines.push("The MT5 bridge server must be deployed separately — it is");
     lines.push("the engine that connects to MetaTrader 5 terminals and exposes the REST API that");
     lines.push("every backend function calls (BASE constant in each entry.ts).");
     lines.push("");

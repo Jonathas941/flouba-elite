@@ -13,7 +13,7 @@ import { setTrailingMonitor } from '../../shared/monitorSwitch.ts';
 // /api/mt5/commands. Base44 reads synced snapshots from /api/base44/robots/:id
 // and issues trade/control commands into the queue (201 = queued, not executed).
 
-// ── Elite Server API base ────────────────────────────────────────────────────
+// ── Bridge API base ────────────────────────────────────────────────────
 // FLOUBA_BACKEND_URL may be set with or without a trailing /api. Normalize so
 // BASE always ends in /api, since the Express API sits behind that path prefix.
 const BASE = (() => {
@@ -24,7 +24,7 @@ const BASE = (() => {
   return v + "/api";
 })();
 
-// Resolve the account API key used to call the Replit Elite Server.
+// Resolve the account API key used to call the bridge server.
 // The server moved to Clerk sessions and no longer issues JWTs (/auth/token is
 // gone), so Base44 now authenticates server-to-server with the account's
 // X-Api-Key, which the server maps to the account slug.
@@ -57,7 +57,7 @@ async function resolveBridgeToken(base44, user) {
 // a shared mutable token could leak one user's account data into another's reply.
 function makeBridgeCall(apiKey) {
   return async function bridgeCall(method, path, body, extraHeaders) {
-    if (!BASE) return { ok: false, status: 503, data: null, error: "FLOUBA_BACKEND_URL not set" };
+    if (!BASE) return { ok: false, status: 503, data: null, errorCode: "BACKEND_NOT_CONFIGURED", error: "Bridge server not configured" };
     const auth = {
       "Content-Type": "application/json",
       "x-request-id": crypto.randomUUID(),
@@ -101,7 +101,7 @@ function makeBridgeCall(apiKey) {
       console.warn(`[mt5Bridge] ${method} ${path} -> ${res.status} ${json?.message || err}`);
       return { ok: false, status: res.status, data: null, error: err };
     }
-    // The Elite Server answers with { success, message, robot, ..., data }.
+    // The bridge answers with { success, message, robot, ..., data }.
     // Keep the top-level flags alongside the nested payload: reading only
     // json.data lost `success`/`robot`, so a real start reported "Start failed".
     return {
@@ -115,7 +115,7 @@ function makeBridgeCall(apiKey) {
   };
 }
 
-// Elite Server publishes indicators in snake_case; map them onto the camelCase
+// The bridge publishes indicators in snake_case; map them onto the camelCase
 // names the scoring logic further down already expects, so that logic is unchanged.
 function normalizeIndicators(payload) {
   const i = payload?.indicators ?? payload;
@@ -230,7 +230,19 @@ Deno.serve(async (req) => {
     try { body = JSON.parse(bodyText); } catch { body = {}; }
     const { action, ...params } = body;
 
-    // /status is the Replit server's health endpoint (replaces Railway's /healthz).
+    // The bridge host comes ONLY from the FLOUBA_BACKEND_URL secret. When it is
+    // missing or empty we fail fast: no retry, no fallback host, no other call.
+    if (!BASE) {
+      return Response.json({
+        ok: false,
+        status: 503,
+        data: null,
+        errorCode: "BACKEND_NOT_CONFIGURED",
+        error: "Bridge server not configured",
+      });
+    }
+
+    // /status is the bridge's health endpoint.
     if (action === "status") {
       const r = await bridgeCall("GET", "/status");
       let host = null, schemeOk = false;
@@ -242,7 +254,7 @@ Deno.serve(async (req) => {
 
     let robotId = String(cfg?.mt5_account || "");
 
-    // Elite Server scopes every call to the slug inside the JWT, so there is no
+    // The bridge scopes every call to the slug inside the JWT, so there is no
     // robot segment in the path. Kept as a prefix constant to avoid touching the
     // ~20 call sites below.
     const robotPath = "";
@@ -775,7 +787,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ── tv_feed: TradingView signal feed from the Replit server ──
+    // ── tv_feed: TradingView signal feed from the bridge server ──
     if (action === "tv_feed") {
       const [histRes, statusRes] = await Promise.all([
         bridgeCall("GET", "/tradingview/history?limit=50"),

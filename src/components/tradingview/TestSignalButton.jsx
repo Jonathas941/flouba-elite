@@ -62,7 +62,7 @@ export default function TestSignalButton({ settings }) {
     <GlassCard className="p-4 space-y-3">
       <h2 className="text-xs font-heading font-bold text-white/60 uppercase tracking-wider">Test Signal</h2>
       <p className="text-[10px] text-white/40">
-        Sends a BUY on XAUUSD with computed SL/TP around the current price. Treated as test mode — validated, lot-calculated, and saved, but never sent to Replit.
+        Sends a BUY on XAUUSD with computed SL/TP around the current price. Treated as test mode — validated, lot-calculated, and saved, but never sent to the bridge.
       </p>
       <Button
         onClick={handleTest}

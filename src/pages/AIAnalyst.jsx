@@ -46,7 +46,7 @@ export default function AIAnalyst() {
     setMessages((prev) => [...prev, userMsg, placeholderMsg]);
 
     try {
-      // Create an AnalysisRequest — the external Replit server polls these
+      // Create an AnalysisRequest — the external bridge server polls these
       const req = await base44.entities.AnalysisRequest.create({
         request_type: "general",
         context: msg,

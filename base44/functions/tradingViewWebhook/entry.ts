@@ -6,7 +6,7 @@ import { postCommand, getAccount, resolveUserApiKey } from '../../shared/mt5Brid
 // POST /api/functions/tradingViewWebhook
 //
 // Flow: TradingView alert → webhook → validate → calculate lot from
-// balance → split into 3 legs (TP1/TP2/TP3) → execute via Replit
+// balance → split into 3 legs (TP1/TP2/TP3) → execute via the bridge
 // server → save → display.
 //
 // The EA trade manager on the VPS handles TP1/TP2 partial closes
@@ -42,7 +42,7 @@ function num(v) { return v == null || v === "" ? null : Number(v); }
 
 function floorLot(v) { return Math.floor(v * 100) / 100; }
 
-// Map TradingView actions to Replit trade routes
+// Map TradingView actions to bridge trade routes
 const ROUTE_MAP = {
   BUY: "buy",
   SELL: "sell",
@@ -204,7 +204,7 @@ export default async function(req) {
         return Response.json({ success: true, status: "simulated", alert_id: alertId, message: "Test mode — close simulated" });
       }
 
-      // Execute close via Replit
+      // Execute close via the bridge
       const route = ROUTE_MAP[action];
       const execRes = await postCommand("", { action: route === "close-all" ? "close_all" : "close", symbol }, `tv-close-${alertId}`, await ownerKey());
 
@@ -279,7 +279,7 @@ export default async function(req) {
     const tpSplit3 = bot.tv_tp_split_3 ?? 30;
     const maxOpenGroups = bot.tv_max_open_signal_groups ?? 1;
 
-    // ── Get live balance from Replit server ──
+    // ── Get live balance from the bridge server ──
     const acctRes = await getAccount(robotId, await ownerKey());
     const balance = acctRes?.balance;
     if (!acctRes?.ok || balance == null || balance <= 0) {
@@ -388,8 +388,8 @@ export default async function(req) {
     }
 
     // ═══════════════════════════════════════════════════════════════
-    // LIVE MODE — Submit ONE single-leg order via Replit server
-    // execution_target = "auto" always routes through the Replit bridge
+    // LIVE MODE — Submit ONE single-leg order via the bridge server
+    // execution_target = "auto" always routes through the bridge
     // (postCommand → POST /api/trade/buy|sell). The autonomous robot
     // route (/robot/start) is not used here — it was rejected by the
     // backend with BASE44_ONLY. This is the only execution path.
@@ -412,7 +412,7 @@ export default async function(req) {
     const execRes = await postCommand(robotId, command, idemKey, await ownerKey(), "tradingViewWebhook", signal.id);
 
     // ── Distinguish "Submitted" (queued, no MT5 ticket) from "Executed"
-    //    (confirmed EA execution with an MT5 ticket). The Replit server
+    //    (confirmed EA execution with an MT5 ticket). The bridge server
     //    returns 201 with a commandId when the order is queued — that is
     //    NOT execution. The EA polls the command queue and executes
     //    asynchronously, reporting back the MT5 ticket via sync.
@@ -431,7 +431,7 @@ export default async function(req) {
       message: execRes.ok
         ? (mt5Ticket
             ? `1 leg executed — ${totalLot.toFixed(2)} lot, SL ${sl}, TP ${selectedTp}, MT5 ticket ${mt5Ticket}`
-            : `1 leg submitted to Replit — ${totalLot.toFixed(2)} lot, SL ${sl}, TP ${selectedTp}. Awaiting EA execution (no MT5 ticket yet).`)
+            : `1 leg submitted to bridge — ${totalLot.toFixed(2)} lot, SL ${sl}, TP ${selectedTp}. Awaiting EA execution (no MT5 ticket yet).`)
         : `Order rejected: ${execRes.error || execRes.errorCode || "Unknown error"}`,
       order_id: orderId ? String(orderId) : null,
       executed_at: mt5Ticket ? new Date().toISOString() : (execRes.ok ? null : new Date().toISOString()),
@@ -472,7 +472,7 @@ export default async function(req) {
       mt5_ticket: mt5Ticket,
       balance,
       message: execRes.ok
-        ? (mt5Ticket ? "Order executed — MT5 ticket confirmed" : "Order submitted to Replit — awaiting EA execution")
+        ? (mt5Ticket ? "Order executed — MT5 ticket confirmed" : "Order submitted to bridge — awaiting EA execution")
         : `Order rejected: ${execRes.error || execRes.errorCode || "Unknown error"}`,
     });
   } catch (err) {

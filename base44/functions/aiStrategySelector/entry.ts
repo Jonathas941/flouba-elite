@@ -89,7 +89,7 @@ Respond with the single best strategy and a concise reason (1-2 sentences) expla
     let reason = "Default trend-following strategy.";
     let confidence = 50;
 
-    // Only return strategies the Replit backend recognizes (others return HTTP 422).
+    // Only return strategies the bridge backend recognizes (others return HTTP 422).
     if (trending && bullishEma) {
       strategy = "Momentum Scalping";
       reason = `ADX ${adx ?? "N/A"} > 25 with bullish EMA alignment — momentum scalping in trend direction.`;

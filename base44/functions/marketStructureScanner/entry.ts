@@ -100,7 +100,7 @@ async function fetchAccount(base44) {
 
 // ── AI Fallback: When candle data is unavailable (bridge /rates returns 404),
 //    use LLM with web search to analyze live market structure and generate a setup.
-// AI scan fallback removed — external Replit server handles market analysis via AnalysisRequest entity.
+// AI scan fallback removed — external bridge server handles market analysis via AnalysisRequest entity.
 async function aiScanFallback(symbol, cfg, base44, userId, quote) {
   const result = { symbol, found: false, setup: null, score: 0, reason: "" };
   result.reason = `${symbol}: AI scan fallback disabled — external server handles analysis.`;
@@ -124,7 +124,7 @@ async function _aiScanFallback_DISABLED(symbol, cfg, base44, userId, quote) {
   }
 
   try {
-    // InvokeLLM removed — external Replit server handles AI analysis via AnalysisRequest entity
+    // InvokeLLM removed — external bridge server handles AI analysis via AnalysisRequest entity
     const res = null;
 
     if (!res || !res.found) {

@@ -1,7 +1,7 @@
 /**
  * Flouba Elite — Stale Entry Slot Auto-Clear Script
  * ==================================================
- * Run on your Replit server to automatically detect and flush
+ * Run against your bridge server to automatically detect and flush
  * stale entry commands that lock the robot's entry slot.
  *
  * Usage:
@@ -9,8 +9,8 @@
  *   node clear-entry-slot.js --watch      # loop every 60s
  *   node clear-entry-slot.js --interval 30  # loop every 30s
  *
- * Env vars (from your .env or Replit secrets):
- *   FLOUBA_BACKEND_URL  — your Elite Server base URL (e.g. https://flouba-elite.replit.app)
+ * Env vars (from your .env or the app secrets):
+ *   FLOUBA_BACKEND_URL  — your bridge server base URL (required, no fallback)
  *   MT5_API_TOKEN        — the X-Api-Key for the account you want to clear
  *
  * What it does:
@@ -25,11 +25,11 @@ const BASE_URL = (process.env.FLOUBA_BACKEND_URL || "").replace(/\/+$/, "");
 const API_KEY = process.env.MT5_API_TOKEN || process.env.FLOUBA_ACCOUNT_API_KEY || "";
 
 if (!BASE_URL) {
-  console.error("✗ FLOUBA_BACKEND_URL is not set. Add it to your Replit secrets.");
+  console.error("✗ FLOUBA_BACKEND_URL is not set. Add it to the app secrets.");
   process.exit(1);
 }
 if (!API_KEY) {
-  console.error("✗ MT5_API_TOKEN (or FLOUBA_ACCOUNT_API_KEY) is not set. Add it to your Replit secrets.");
+  console.error("✗ MT5_API_TOKEN (or FLOUBA_ACCOUNT_API_KEY) is not set. Add it to the app secrets.");
   process.exit(1);
 }
 

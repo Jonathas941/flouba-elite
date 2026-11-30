@@ -170,7 +170,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-[#FF3131] mt-0.5 flex-shrink-0" />
               <p className="text-[11px] text-white/80">
-                Live Mode will execute real orders received from TradingView. In test mode, signals are validated and saved but never sent to Replit.
+                Live Mode will execute real orders received from TradingView. In test mode, signals are validated and saved but never sent to the bridge.
               </p>
             </div>
             <div className="flex gap-2">
@@ -209,7 +209,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
       <div className="flex items-center justify-between">
         <div>
           <Label className="text-sm text-white">Execution Target</Label>
-          <p className="text-[10px] text-white/30">Auto = Replit bridge (MT5 robot if connected)</p>
+          <p className="text-[10px] text-white/30">Auto = bridge (MT5 robot if connected)</p>
         </div>
         <div className="bg-black/40 rounded-lg px-3 py-2 border border-white/5">
           <p className="text-[11px] text-[#00FF41] font-mono font-bold">{settings.execution_target || "auto"}</p>

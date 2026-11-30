@@ -56,6 +56,7 @@ export default function Home() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [botSettings, setBotSettings] = useState(null);
   const [riskKilled, setRiskKilled] = useState(false);
+  const [backendNotConfigured, setBackendNotConfigured] = useState(false);
 
   const pollRef = useRef(null);
   const slowPollRef = useRef(null);
@@ -75,6 +76,7 @@ export default function Home() {
     try {
       // Verify the link with a fresh account read (also confirms bridge liveness)
       const verify = await mt5Api.account();
+      if (verify?.data?.errorCode === "BACKEND_NOT_CONFIGURED") return;
       if (verify?.ok && verify.data?.account?.connected === true) {
         // Safety: never auto-START the server robot on reconnect. A failed
         // dashboard request (e.g. rate limit) is not an MT5 disconnect, and
@@ -99,10 +101,18 @@ export default function Home() {
         mt5Api.positions(),
         mt5Api.robotStatus(),
       ]);
+      // The bridge host comes only from FLOUBA_BACKEND_URL. When it is missing,
+      // show that state instead of retrying or reconnecting to another host.
+      const notConfigured = acctRes?.data?.errorCode === "BACKEND_NOT_CONFIGURED";
+      setBackendNotConfigured(notConfigured);
       if (acctRes?.ok && acctRes.data?.account) {
         const a = acctRes.data.account;
         setConnected(a.connected === true);
         setAccount(a);
+        disconnectCountRef.current = 0;
+      } else if (notConfigured) {
+        setConnected(false);
+        setAccount(null);
         disconnectCountRef.current = 0;
       } else {
         setConnected(false);
@@ -288,7 +298,7 @@ export default function Home() {
       const activeSymbol = launchFormWithTF.symbol || form.symbol;
       const pairsLabel = launchFormWithTF.symbols?.length ? launchFormWithTF.symbols.join(", ") : activeSymbol;
 
-      // ── Enable Replit signal receipt (TradingViewSettings.auto_trading_enabled) ──
+      // ── Enable bridge signal receipt (TradingViewSettings.auto_trading_enabled) ──
       // This is the master switch that allows the webhook to accept and execute
       // signals. Without it, all incoming alerts are rejected at line 123.
       let tvEnabled = true;
@@ -393,7 +403,7 @@ export default function Home() {
   };
 
   const handleStop = async () => {
-    // ── Stop the Replit robot loop ──
+    // ── Stop the bridge robot loop ──
     let stopOk = true;
     try { await mt5Api.robotStop(); } catch { stopOk = false; }
 
@@ -463,16 +473,18 @@ export default function Home() {
   const startOfDayBalance = dailyPnl != null && account?.balance != null ? account.balance - dailyPnl : null;
   const changePct = connected && startOfDayBalance != null && startOfDayBalance > 0 ? (dailyPnl / startOfDayBalance) * 100 : null;
 
-  const statusLabel = active
+  const statusLabel = backendNotConfigured ? "BRIDGE NOT CONFIGURED"
+    : active
     ? (robotStatus === "Running" ? "ROBOT IS RUNNING" : robotStatus.toUpperCase())
     : reconnecting ? "RECONNECTING…"
     : connected ? "ROBOT IS PAUSED" : "NOT CONNECTED";
-  const statusDesc = active
+  const statusDesc = backendNotConfigured ? "Bridge server not configured"
+    : active
     ? "AI system is analyzing the market..."
     : reconnecting ? "Restoring MT5 link automatically…"
     : connected ? "Press START to activate the robot." : "Connect your MT5 account to begin.";
-  const statusColor = active ? "text-[#00FF41]" : (reconnecting || connected) ? "text-amber-400" : "text-[#FF3131]";
-  const statusDot = active ? "bg-[#00FF41]" : (reconnecting || connected) ? "bg-amber-400" : "bg-[#FF3131]";
+  const statusColor = backendNotConfigured ? "text-[#FF3131]" : active ? "text-[#00FF41]" : (reconnecting || connected) ? "text-amber-400" : "text-[#FF3131]";
+  const statusDot = backendNotConfigured ? "bg-[#FF3131]" : active ? "bg-[#00FF41]" : (reconnecting || connected) ? "bg-amber-400" : "bg-[#FF3131]";
 
   return (
     <div
@@ -504,6 +516,22 @@ export default function Home() {
             <span className="font-heading font-black text-[11px] tracking-[0.25em] text-amber-400"
               style={{ textShadow: "0 0 12px rgba(255,204,66,0.5)" }}>
               RECONNECTING MT5…
+            </span>
+          </div>
+        </motion.div>
+      )}
+
+      {backendNotConfigured && (
+        <motion.div
+          className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md z-[60] px-4 pt-2"
+          initial={{ y: -60, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+        >
+          <div className="rounded-xl flex items-center justify-center gap-2 py-2"
+            style={{ background: "rgba(255,49,49,0.18)", border: "1px solid rgba(255,49,49,0.55)", backdropFilter: "blur(12px)" }}>
+            <WifiOff className="w-3.5 h-3.5 text-[#FF3131]" />
+            <span className="font-heading font-black text-[11px] tracking-[0.25em] text-[#FF3131]">
+              BRIDGE SERVER NOT CONFIGURED
             </span>
           </div>
         </motion.div>

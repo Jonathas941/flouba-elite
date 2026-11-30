@@ -1,6 +1,6 @@
 // ── Shared MT5 bridge utilities ─────────────────────────────────────────────
 // Used by tradeScannerExecutor, tradingViewWebhook, executeAiTrade and the
-// signal functions to talk to the Replit Elite Server.
+// signal functions to talk to the bridge server.
 //
 // MULTI-USER ISOLATION — every call must carry the API key of the user who
 // OWNS the trade / signal / settings row. There is deliberately NO fallback
@@ -63,9 +63,9 @@ export function bridgeHeaders(robotId, apiKey) {
 
 const NO_KEY = "No MT5 bridge key for this user — their account is not set up yet (open the dashboard once to provision it).";
 
-// Get the live account balance from the Replit server.
+// Get the live account balance from the bridge server.
 export async function getAccount(robotId, apiKey) {
-  if (!BRIDGE) return { ok: false, error: "FLOUBA_BACKEND_URL not set" };
+  if (!BRIDGE) return { ok: false, errorCode: "BACKEND_NOT_CONFIGURED", error: "Bridge server not configured" };
   if (!apiKey) return { ok: false, error: NO_KEY };
   try {
     const res = await fetch(`${B44}/account`, {
@@ -89,7 +89,7 @@ export async function getAccount(robotId, apiKey) {
 }
 
 /**
- * Build and validate a single-leg entry payload for the Replit Elite Server.
+ * Build and validate a single-leg entry payload for the bridge server.
  * EVERY entry path (tradeScannerExecutor, executeAiTrade, tradingViewWebhook,
  * hftExecutionEngine, trailingTpMonitor, multiPairOrchestrator,
  * floubaSignalExecute, mt5Bridge buy/sell/force_start) must route through this.
@@ -131,10 +131,10 @@ export function logTradeSubmission(sourceFn, signalId, requestId, built) {
   console.log(`[trade] ${sourceFn} sig=${signalId || "-"} req=${requestId || "-"} ${built?.action || "?"} ${p.symbol || "?"} lot=${p.lot} sl=${p.sl} tp=${p.tp}`);
 }
 
-// Sends trades directly to the Replit Elite Server routes
+// Sends trades directly to the bridge server routes
 // (POST /api/trade/buy, /api/trade/sell, /api/trade/close, /api/trade/close-all).
 export async function postCommand(robotId, command, idemKey, apiKey, sourceFn, signalId) {
-  if (!BRIDGE) return { ok: false, error: "FLOUBA_BACKEND_URL not set" };
+  if (!BRIDGE) return { ok: false, errorCode: "BACKEND_NOT_CONFIGURED", error: "Bridge server not configured" };
   if (!apiKey) return { ok: false, error: NO_KEY };
   try {
     const action = (command?.action || "").toLowerCase();

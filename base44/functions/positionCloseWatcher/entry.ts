@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { B44, bridgeHeaders, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
 
 // ── Position close watcher ───────────────────────────────────────────────────
-// The Replit bridge exposes OPEN positions but has no closed-deal feed, so a
+// The bridge exposes OPEN positions but has no closed-deal feed, so a
 // trade vanishing from /positions is the only close signal available.
 // Each run:
 //   1. snapshots every open position (ticket + latest floating P&L)
