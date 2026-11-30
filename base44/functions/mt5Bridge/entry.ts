@@ -398,10 +398,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ── force_start: autonomous robot is disabled (BASE44_ONLY) on this backend,
-    //    so route through the direct trade API instead. Reconciles any stale entry
-    //    slot, then executes a buy or sell based on the AI confluence direction. ──
-    //    Requires explicit positive SL and TP — never sends an entry without them.
+    // ── force_start: removed (see below). ──
     if (action === "force_start") {
       // Disabled: this fallback turned a failed START into a live market order
       // (default BUY) with force/skip_session flags that bypass the session gate,
@@ -414,37 +411,6 @@ Deno.serve(async (req) => {
         data: { success: false },
         error: "Direct-trade start is disabled. START never places an order; no order was sent.",
       }, { status: 410 });
-    }
-    if (action === "force_start_legacy_disabled") {
-      // 1. Reconcile any stale entry slot
-      await bridgeCall("POST", "/trade/reconcile", {}).catch(() => null);
-      // 2. Determine direction from the scanner confluence score
-      const scanRes = await bridgeCall("GET", `${robotPath}/indicators`).catch(() => null);
-      let direction = params.direction || "BUY";
-      if (scanRes?.ok && scanRes.data) {
-        const ind = normalizeIndicators(scanRes.data) || {};
-        const price = ind.bid ?? ind.ask;
-        if (ind.ema20 != null && ind.ema50 != null && price != null) {
-          if (ind.ema20 < ind.ema50 && price < ind.ema20) direction = "SELL";
-          else direction = "BUY";
-        }
-      }
-      // 3. Validate SL/TP through the shared payload builder before sending.
-      const fsSymbol = params.symbol || cfg?.active_pair || "XAUUSD";
-      const fsLot = params.lot_size != null ? Number(params.lot_size) : (cfg?.lot_size ?? 0.01);
-      const fsSl = params.stop_loss != null ? Number(params.stop_loss) : null;
-      const fsTp = params.take_profit != null ? Number(params.take_profit) : null;
-      if (!fsSl || !Number.isFinite(fsSl) || fsSl <= 0 || !fsTp || !Number.isFinite(fsTp) || fsTp <= 0) {
-        return Response.json({ ok: false, status: 422, errorCode: "INVALID_SIGNAL_PAYLOAD", error: "force_start requires explicit positive sl and tp; order was not submitted" }, { status: 422 });
-      }
-      const tradeBody = { symbol: fsSymbol, lot: fsLot, sl: fsSl, tp: fsTp, force: true, skip_session: true };
-      const route = direction.toLowerCase() === "sell" ? "/trade/sell" : "/trade/buy";
-      const idemKey = `fe-${crypto.randomUUID()}`;
-      console.log(`[trade] mt5Bridge:force_start req=${idemKey} ${direction} ${fsSymbol} lot=${fsLot} sl=${fsSl} tp=${fsTp}`);
-      const r = await bridgeCall("POST", route, tradeBody, { "x-idempotency-key": idemKey });
-      const success = r.ok && r.data?.success === true;
-      if (success) await setTrailingMonitor(true).catch(() => null);
-      return Response.json({ ok: success, status: r.status, data: { success, direction, commandId: r.data?.commandId || null, message: r.data?.message || null }, error: success ? null : (r.error || r.data?.message || "Trade failed") });
     }
 
     // ── robot_stop: POST /robot/stop ──
