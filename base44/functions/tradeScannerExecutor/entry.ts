@@ -10,6 +10,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 // eligible users, or manually for the current authenticated user.
 
 import { BRIDGE, B44, bridgeHeaders, postCommand, resolveUserApiKey } from "../../shared/mt5Bridge.ts";
+import { sizeLotForRisk, MAX_RISK_PERCENTAGE } from "../../shared/riskPolicy.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -139,10 +140,28 @@ async function scanAndExecute(base44, cfg, forceExecute) {
   // ── 5. Execute via the shared bridge payload builder ──
   const robotId = String(cfg.mt5_account);
   const action = trade.direction === "BUY" ? "buy" : "sell";
+  // ── Size to the account balance so the order always fits the risk cap. ──
+  const sized = sizeLotForRisk({
+    balance: Number(cfg.balance),
+    entry: Number(trade.entry),
+    sl: Number(trade.stop_loss),
+    symbol,
+  });
+  if (!sized.ok && sized.reason === "balance_too_small") {
+    return {
+      executed: false,
+      decision: decision?.decision,
+      reason: `Balance too small for a minimum ${symbol} position — needs at least $${sized.requiredBalance.toFixed(2)} at ${MAX_RISK_PERCENTAGE}% risk.`,
+      score,
+      required_balance: sized.requiredBalance,
+    };
+  }
+  const lot = sized.ok ? sized.lot : Number(trade.lot_size);
+
   const command = {
     action,
     symbol,
-    lot: Number(trade.lot_size),
+    lot,
     sl: Number(trade.stop_loss),
     tp: Number(trade.take_profit),
     comment: (cfg.adaptive_active_strategy || "Trade Decision Engine").slice(0, 31),
@@ -160,7 +179,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
       const t = await base44.asServiceRole.entities.Trade.create({
         pair: symbol,
         direction: trade.direction === "BUY" ? "Buy" : "Sell",
-        lot: trade.lot_size,
+        lot,
         entry_price: trade.entry,
         stop_loss: trade.stop_loss,
         take_profit: trade.take_profit,
@@ -178,7 +197,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
         entry_price: trade.entry,
         stop_loss: trade.stop_loss,
         take_profit: trade.take_profit,
-        lot_size: trade.lot_size,
+        lot_size: lot,
         risk_percentage: cfg.risk_percentage ?? 1,
         confidence_score: score,
         signal_reason: decision?.reason || "Auto-executed by Trade Decision Engine scanner",

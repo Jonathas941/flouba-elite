@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { postCommand, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
+import { sizeLotForRisk, MAX_RISK_PERCENTAGE } from '../../shared/riskPolicy.ts';
 
 // ── Strip broker suffix so the bridge accepts the base symbol ──
 const KNOWN_BASES = ["XAUUSD","XAUEUR","EURUSD","GBPUSD","USDJPY","USDCHF","AUDUSD","USDCAD","NZDUSD","NAS100","US30","US500","US2000","UK100","GER40","GER30","FRA40","JPN225","AUS200","HK50","CHINA50","SWI20","USOIL","UKOIL","NATGAS","BTCUSD","ETHUSD","LTCUSD","XRPUSD","BCHUSD","ADAUSD","DOTUSD","SOLUSD","DOGUSD","BNBUSD"];
@@ -165,13 +166,33 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
     };
   }
 
+  // ── Size to the account balance: a fixed lot breaches the server's per-trade
+  //    risk cap on small accounts and is rejected outright ("lots were not resized"). ──
+  const sized = sizeLotForRisk({
+    balance: Number(config.balance),
+    entry: Number(trade.entry),
+    sl: Number(trade.stop_loss),
+    symbol,
+  });
+  if (!sized.ok && sized.reason === "balance_too_small") {
+    return {
+      executed: false,
+      decision: decision?.decision,
+      reason: `Balance too small for a minimum ${symbol} position — needs at least $${sized.requiredBalance.toFixed(2)} at ${MAX_RISK_PERCENTAGE}% risk.`,
+      score,
+      bestStrategy,
+      required_balance: sized.requiredBalance,
+    };
+  }
+  const lot = sized.ok ? sized.lot : Number(trade.lot_size);
+
   const commandType = trade.direction === "BUY" ? "buy" : "sell";
   const idemKey = `ait-${commandType}-${robotId}-${Date.now()}`;
   const ownerKey = await resolveUserApiKey(base44, config.created_by_id);
   const tradeRes = await postCommand(robotId, {
     action: commandType,
     symbol,
-    lot: Number(trade.lot_size),
+    lot,
     sl: Number(trade.stop_loss),
     tp: Number(trade.take_profit),
     comment: bestStrategy ? String(bestStrategy).slice(0, 31) : undefined,
@@ -186,7 +207,7 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
       await base44.asServiceRole.entities.Trade.create({
         pair: symbol,
         direction: trade.direction === "BUY" ? "Buy" : "Sell",
-        lot: trade.lot_size,
+        lot,
         entry_price: trade.entry,
         stop_loss: trade.stop_loss,
         take_profit: trade.take_profit,

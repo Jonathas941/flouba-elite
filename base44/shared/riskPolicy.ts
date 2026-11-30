@@ -133,3 +133,62 @@ export function resolveRiskPolicy(cfg = {}, ddt = null, opts = {}) {
     },
   };
 }
+
+/** Units per lot, used to turn a price distance into account currency. */
+export function contractSizeFor(symbol) {
+  const s = String(symbol || "").toUpperCase();
+  if (s.startsWith("XAU")) return 100;
+  if (s.startsWith("XAG")) return 5000;
+  if (s.startsWith("BTC") || s.startsWith("ETH")) return 1;
+  if (/^(NAS|US30|US500|US2000|UK100|GER|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS)/.test(s)) return 1;
+  if (/^[A-Z]{6}$/.test(s)) return 100000;
+  return 100;
+}
+
+/**
+ * Largest lot whose planned stop-loss loss fits the per-trade risk cap.
+ *
+ * The robot used to send a fixed lot regardless of balance, which the bridge
+ * rejects outright when the minimum position risks more than the cap allows.
+ * Sizing to the balance keeps every order inside the cap on any account size.
+ *
+ * Returns { ok: true, lot, budget } or
+ *         { ok: false, reason: "balance_too_small", budget, minRisk, requiredBalance }.
+ */
+export function sizeLotForRisk({
+  balance,
+  entry,
+  sl,
+  symbol,
+  riskPct = MAX_RISK_PERCENTAGE,
+  lotStep = 0.01,
+  minLot = 0.01,
+  maxLot = 10,
+}) {
+  const bal = Number(balance);
+  const dist = Math.abs(Number(entry) - Number(sl));
+  const contract = contractSizeFor(symbol);
+  const pct = clampRiskPercentage(riskPct);
+
+  if (!Number.isFinite(bal) || bal <= 0 || !Number.isFinite(dist) || dist <= 0 || !contract) {
+    return { ok: false, reason: "insufficient_inputs" };
+  }
+
+  const budget = (pct / 100) * bal;
+  const minRisk = minLot * dist * contract;
+
+  // Even the smallest position the broker allows would breach the cap.
+  if (minRisk > budget) {
+    return {
+      ok: false,
+      reason: "balance_too_small",
+      budget,
+      minRisk,
+      requiredBalance: Math.ceil((minRisk * 100) / pct * 100) / 100,
+    };
+  }
+
+  const raw = budget / (dist * contract);
+  const lot = Math.min(Math.floor(raw / lotStep) * lotStep, maxLot);
+  return { ok: true, lot: Math.round(lot * 100) / 100, budget };
+}
