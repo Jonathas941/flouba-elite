@@ -64,7 +64,11 @@ function makeBridgeCall(apiKey) {
     };
     let res = null;
     let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    // Only idempotent reads are retried. A POST (trade, close, start/stop) whose
+    // first attempt timed out or hit a 5xx may already have reached the server,
+    // so retrying it could queue a duplicate order or a second close-all.
+    const maxAttempts = method === "GET" ? 3 : 1;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
         res = await fetch(`${BASE}${path}`, {
           method,
@@ -72,13 +76,21 @@ function makeBridgeCall(apiKey) {
           ...(method !== "GET" && body != null ? { body: JSON.stringify(body) } : {}),
         });
         if (res.status !== 502 && res.status !== 503 && res.status !== 504) break;
-        await new Promise((r) => setTimeout(r, 400));
+        if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, 400));
       } catch (e) {
         lastErr = e;
-        await new Promise((r) => setTimeout(r, 400));
+        if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, 400));
       }
     }
-    if (!res) return { ok: false, status: 502, data: null, error: lastErr?.message || "Bridge unreachable" };
+    if (!res) {
+      return {
+        ok: false, status: 502, data: null,
+        errorCode: method === "GET" ? "BRIDGE_UNREACHABLE" : "OUTCOME_UNKNOWN",
+        error: method === "GET"
+          ? "Bridge unreachable"
+          : "Bridge did not answer; the request may or may not have been delivered. Check MT5 before retrying.",
+      };
+    }
     const raw = await res.text();
     let json;
     try { json = JSON.parse(raw); } catch { json = { raw }; }
@@ -364,24 +376,25 @@ Deno.serve(async (req) => {
       return Response.json({ ok: success, status: r.status, data: { success, robot, message }, error: success ? null : (r.error || message || "Start failed") });
     }
 
-    // ── reconcile: clear a stale entry slot. The backend has no dedicated
-    //    reconcile endpoint, so we probe the EA's command queue for the stale
-    //    entry command and try to flush it by re-sending a no-op close_all
-    //    (which the EA reconciles and frees the slot). ──
+    // ── reconcile: READ-ONLY. The server has no reconcile route that an account
+    //    key may call (slot release is an audited administrator action), and the
+    //    old "flush" sent CLOSE_ALL, which closes EVERY open position. This now
+    //    only reports the live positions so the user can reconcile manually.
+    //    It never sends a trade, close or flush command. ──
     if (action === "reconcile") {
-      // Probe for a pending entry command
-      const probeRes = await bridgeCall("GET", "/commands/pending").catch(() => null);
-      let pendingCmd = null;
-      if (probeRes?.ok && Array.isArray(probeRes.data)) {
-        pendingCmd = probeRes.data.find((c) => c?.action === "buy" || c?.action === "sell" || c?.type === "entry");
-      }
-      // Flush the entry slot by sending a close_all (EA reconciles and frees the slot)
-      const flushRes = await bridgeCall("POST", "/trade/close-all", {}).catch(() => null);
-      const flushed = flushRes?.ok && (flushRes.status === 200 || flushRes.status === 202);
+      const posRes = await bridgeCall("GET", `${robotPath}/positions`).catch(() => null);
+      const rows = posRes?.ok ? (Array.isArray(posRes.data) ? posRes.data : (posRes.data?.positions || [])) : null;
       return Response.json({
-        ok: flushed,
-        data: { success: flushed, pending_command: pendingCmd, message: flushRes?.data?.message || null },
-        error: flushed ? null : (flushRes?.error || "Could not flush entry slot"),
+        ok: false,
+        status: 409,
+        errorCode: "RECONCILE_MANUAL_REQUIRED",
+        data: {
+          success: false,
+          open_positions: rows ? rows.length : null,
+          positions_available: rows !== null,
+          message: "Automatic slot flush is disabled. Check MT5 positions and pending orders, then release the slot through the audited admin reconciliation.",
+        },
+        error: "Entry slot needs manual reconciliation; no order or close was sent.",
       });
     }
 
@@ -390,6 +403,19 @@ Deno.serve(async (req) => {
     //    slot, then executes a buy or sell based on the AI confluence direction. ──
     //    Requires explicit positive SL and TP — never sends an entry without them.
     if (action === "force_start") {
+      // Disabled: this fallback turned a failed START into a live market order
+      // (default BUY) with force/skip_session flags that bypass the session gate,
+      // and called an unverified /trade/reconcile route. START must never place
+      // an order. Explicit trades go through the validated buy/sell actions.
+      return Response.json({
+        ok: false,
+        status: 410,
+        errorCode: "FORCE_START_DISABLED",
+        data: { success: false },
+        error: "Direct-trade start is disabled. START never places an order; no order was sent.",
+      }, { status: 410 });
+    }
+    if (action === "force_start_legacy_disabled") {
       // 1. Reconcile any stale entry slot
       await bridgeCall("POST", "/trade/reconcile", {}).catch(() => null);
       // 2. Determine direction from the scanner confluence score
@@ -871,7 +897,8 @@ Deno.serve(async (req) => {
         return Response.json({ ok: false, error: pj?.message || pj?.error || "Re-provision failed" }, { status: 500 });
       }
       await base44.auth.updateMe({ mt5_api_key: pj.api_key }).catch(() => {});
-      return Response.json({ ok: true, data: { api_key: pj.api_key, slug: pj.slug ?? null } });
+      // Never return the account key to the browser.
+      return Response.json({ ok: true, data: { slug: pj.slug ?? null } });
     }
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 });
