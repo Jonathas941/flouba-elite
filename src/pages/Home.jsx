@@ -268,29 +268,12 @@ export default function Home() {
     let res = await attemptStart();
     if (isCreditLimitError(errorTextOf(res))) { creditLimitStop(); return; }
 
-    // ── Stale entry slot: flush it, give the EA a few seconds to reconcile,
-    //    then retry the start automatically (3 attempts, ~5s apart). ──
-    for (let attempt = 1; isSlotLocked(res) && attempt <= 3; attempt += 1) {
-      toast({ title: "Clearing Locked Entry Slot", description: `Stale trade command flushed — retrying start automatically (${attempt}/3).`, duration: 4000 });
-      await mt5Api.reconcile().catch(() => null);
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      res = await attemptStart();
-      if (isCreditLimitError(errorTextOf(res))) { creditLimitStop(); return; }
-    }
-
-    let usedForceStart = false;
+    // A locked entry slot is NOT flushed automatically any more: the old flush
+    // sent CLOSE_ALL (closing every open position). It needs manual/admin
+    // reconciliation, and a failed START never falls back to a direct order.
+    const usedForceStart = false;
     const startErrorText = errorTextOf(res);
-    if ((!res?.ok || res?.data?.success !== true) && !isCreditLimitError(startErrorText) && !isSlotLocked(res)) {
-      try {
-        res = await mt5Api.forceStart(launchFormWithTF.symbol, {
-          ...launchFormWithTF,
-          direction: launchFormWithTF.trade_direction === "sell" ? "SELL" : "BUY",
-        });
-        usedForceStart = true;
-      } catch (error) {
-        res = { ok: false, error: error?.message || "Robot fallback failed." };
-      }
-    } else if (isCreditLimitError(startErrorText)) {
+    if (isCreditLimitError(startErrorText)) {
       toast({ title: "Base44 Credit Limit Reached", description: "No direct-trade fallback was attempted, to avoid wasting more calls or placing an unintended order.", variant: "destructive", duration: 7000 });
       setShowStartModal(false);
       return;
@@ -371,7 +354,7 @@ export default function Home() {
     } else {
       const msg = res?.error || res?.data?.message || res?.data?.detail || "Start failed";
       if (isSlotLocked(res)) {
-        toast({ title: "Entry Slot Still Locked", description: "The stale command was flushed 3 times and the bridge still reports the slot occupied. Restart the EA in your MT5 terminal, then press START.", variant: "destructive", duration: 8000 });
+        toast({ title: "Entry Slot Locked", description: "The bridge reports an unresolved earlier entry. Check MT5 positions and pending orders, then reconcile the slot (admin) before pressing START. Nothing was closed or sent.", variant: "destructive", duration: 9000 });
       } else {
         toast({ title: "Start Failed", description: msg, variant: "destructive", duration: 4000 });
       }
@@ -388,16 +371,8 @@ export default function Home() {
         lot_size: botSettings?.hft_base_lot ?? 0.01,
         hft_mode_enabled: true,
       });
-      // Do not bypass platform credit limits or safety checks with a direct order.
-      if ((!res?.ok || res?.data?.success !== true) && !isCreditLimitError(res?.error || res?.data?.error || res?.data?.message || "")) {
-        res = await mt5Api.forceStart(pair, {
-          symbol: pair,
-          strategy: "HFT Scalper",
-          lot_size: botSettings?.hft_base_lot ?? 0.01,
-          hft_mode_enabled: true,
-          direction: "BUY",
-        });
-      } else if (isCreditLimitError(res?.error || res?.data?.error || res?.data?.message || "")) {
+      // Never fall back to a direct order when START fails.
+      if (isCreditLimitError(res?.error || res?.data?.error || res?.data?.message || "")) {
         toast({ title: "Base44 Credit Limit Reached", description: "Danger Mode did not send a direct order because backend credits are unavailable.", variant: "destructive", duration: 7000 });
         return;
       }
