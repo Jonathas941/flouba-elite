@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { setTrailingMonitor } from '../../shared/monitorSwitch.ts';
 
 // ── Flouba Lite bridge (command-queue architecture) ──────────────────────────
+// (restored after the trading backend connection was re-enabled)
 // Base44 authenticates to the bridge with a single shared secret (x-api-key =
 // BASE44_API_KEY), not per-user tokens. Per-user identity is the robotId, which
 // maps 1:1 to the user's MT5 account number (set in BotSettings.mt5_account and
