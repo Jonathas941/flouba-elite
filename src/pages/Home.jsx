@@ -58,6 +58,8 @@ export default function Home() {
   const [botSettings, setBotSettings] = useState(null);
   const [riskKilled, setRiskKilled] = useState(false);
   const [slotLocked, setSlotLocked] = useState(false);
+  const [slotInfo, setSlotInfo] = useState(null);
+  const [slotChecking, setSlotChecking] = useState(false);
 
   const pollRef = useRef(null);
   const slowPollRef = useRef(null);
@@ -358,8 +360,10 @@ export default function Home() {
       const msg = res?.error || res?.data?.message || res?.data?.detail || "Start failed";
       if (isSlotLocked(res)) {
         setSlotLocked(true);
+        setSlotInfo(null);
         setShowStartModal(false);
-        toast({ title: "Entry Slot Locked", description: "The bridge still holds an earlier entry. Check the panel on the dashboard — nothing was closed or sent.", variant: "destructive", duration: 9000 });
+        checkSlot();
+        toast({ title: "Entry Slot Locked", description: "The bridge still holds an earlier entry. The panel on the dashboard shows what is holding it — nothing was closed or sent.", variant: "destructive", duration: 9000 });
       } else {
         toast({ title: "Start Failed", description: msg, variant: "destructive", duration: 4000 });
       }
@@ -441,21 +445,17 @@ export default function Home() {
     logNotification({ type: "bot_action", title: "Robot Paused", message: "Trading robot was paused by user. Signal receipt disabled.", category: "info" });
   };
 
-  // ── Entry-slot re-check: read live positions (uncached) and unlock START
-  //    once the basket is flat again. Never closes or sends anything. ──
-  const handleRecheckSlot = async () => {
+  // ── Entry-slot check: read-only verdict from the bridge (positions, queued
+  //    commands, stale flag). Never closes, sends or reconciles anything. ──
+  const checkSlot = async () => {
+    setSlotChecking(true);
     try {
-      const res = await mt5Api.positionsFresh();
-      const rows = res?.ok && res?.data?.positions ? res.data.positions : [];
-      setPositions(rows);
-      if (rows.length === 0) {
-        setSlotLocked(false);
-        toast({ title: "Slot Looks Clear", description: "No open positions on the bridge. Delete any leftover pending order, then press START.", duration: 5000 });
-      } else {
-        toast({ title: "Slot Still In Use", description: `${rows.length} position(s) still open — the entry slot stays locked until the basket closes.`, variant: "destructive", duration: 5000 });
-      }
-    } catch (e) {
-      toast({ title: "Re-check Failed", description: e?.message || "Could not read positions from the bridge.", variant: "destructive", duration: 4000 });
+      const res = await mt5Api.slotStatus();
+      setSlotInfo(res?.ok && res?.data ? res.data : null);
+    } catch {
+      setSlotInfo(null);
+    } finally {
+      setSlotChecking(false);
     }
   };
 
@@ -601,9 +601,10 @@ export default function Home() {
         {/* ENTRY SLOT LOCKED — explains what holds the slot, no orders sent */}
         {slotLocked && connected && (
           <EntrySlotLockedPanel
-            positions={positions}
-            onRecheck={handleRecheckSlot}
-            onDismiss={() => setSlotLocked(false)}
+            slot={slotInfo}
+            loading={slotChecking}
+            onRecheck={checkSlot}
+            onDismiss={() => { setSlotLocked(false); setSlotInfo(null); }}
           />
         )}
 
