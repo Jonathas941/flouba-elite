@@ -10,7 +10,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 // eligible users, or manually for the current authenticated user.
 
 import { BRIDGE, B44, bridgeHeaders, postCommand, resolveUserApiKey } from "../../shared/mt5Bridge.ts";
-import { sizeLotForRisk, MAX_RISK_PERCENTAGE } from "../../shared/riskPolicy.ts";
+import { sizeLotForRisk, MAX_RISK_PERCENTAGE, effectivePerTradeRisk } from "../../shared/riskPolicy.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -146,6 +146,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
     entry: Number(trade.entry),
     sl: Number(trade.stop_loss),
     symbol,
+    riskPct: effectivePerTradeRisk(cfg),
   });
   if (!sized.ok && sized.reason === "balance_too_small") {
     return {

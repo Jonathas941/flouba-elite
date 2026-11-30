@@ -28,6 +28,24 @@ export function clampRiskPercentage(value, fallback = 1) {
   return Math.min(parsed, MAX_RISK_PERCENTAGE);
 }
 
+/**
+ * Hard ceiling on the TOTAL risk of one open basket. Per-trade risk is derived
+ * from this and the basket's position count, so a full basket can never exceed
+ * it however many entries the strategy opens.
+ */
+export const MAX_BASKET_RISK_PERCENTAGE = 2;
+
+/**
+ * Risk % to size ONE entry with: the user's per-trade preference, capped so that
+ * filling every basket slot still stays inside the basket ceiling.
+ *   2 slots × 1% = 2% basket   4 slots × 0.5% = 2% basket
+ */
+export function effectivePerTradeRisk(cfg = {}) {
+  const perTrade = clampRiskPercentage(cfg?.risk_percentage ?? 1);
+  const slots = Math.max(1, Math.round(Number(cfg?.max_concurrent_trades) || 1));
+  return Math.min(perTrade, MAX_BASKET_RISK_PERCENTAGE / slots);
+}
+
 /** Smallest positive number wins; ignores null/undefined/non-finite/non-positive. */
 function tightest(...values) {
   const valid = values
@@ -120,7 +138,8 @@ export function resolveRiskPolicy(cfg = {}, ddt = null, opts = {}) {
 
     // Server-enforced cap applied to percentage-based position sizing.
     max_risk_percentage: MAX_RISK_PERCENTAGE,
-    effective_risk_percentage: clampRiskPercentage(cfg.risk_percentage ?? 1),
+    max_basket_risk_percentage: MAX_BASKET_RISK_PERCENTAGE,
+    effective_risk_percentage: effectivePerTradeRisk(cfg),
 
     // Provenance, for logging and for the UI to explain which layer bound each limit.
     sources: {

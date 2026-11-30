@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { postCommand, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
-import { sizeLotForRisk, MAX_RISK_PERCENTAGE } from '../../shared/riskPolicy.ts';
+import { sizeLotForRisk, MAX_RISK_PERCENTAGE, effectivePerTradeRisk } from '../../shared/riskPolicy.ts';
 
 // ── Strip broker suffix so the bridge accepts the base symbol ──
 const KNOWN_BASES = ["XAUUSD","XAUEUR","EURUSD","GBPUSD","USDJPY","USDCHF","AUDUSD","USDCAD","NZDUSD","NAS100","US30","US500","US2000","UK100","GER40","GER30","FRA40","JPN225","AUS200","HK50","CHINA50","SWI20","USOIL","UKOIL","NATGAS","BTCUSD","ETHUSD","LTCUSD","XRPUSD","BCHUSD","ADAUSD","DOTUSD","SOLUSD","DOGUSD","BNBUSD"];
@@ -173,6 +173,7 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
     entry: Number(trade.entry),
     sl: Number(trade.stop_loss),
     symbol,
+    riskPct: effectivePerTradeRisk(config),
   });
   if (!sized.ok && sized.reason === "balance_too_small") {
     return {
