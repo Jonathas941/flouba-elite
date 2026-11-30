@@ -1,0 +1,93 @@
+{
+  "name": "PositionSnapshot",
+  "type": "object",
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "description": "Broker ticket of the open position being tracked."
+    },
+    "symbol": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "Buy",
+        "Sell"
+      ]
+    },
+    "lot": {
+      "type": "number"
+    },
+    "open_price": {
+      "type": "number"
+    },
+    "stop_loss": {
+      "type": "number"
+    },
+    "take_profit": {
+      "type": "number"
+    },
+    "last_price": {
+      "type": "number",
+      "description": "Most recent market price seen while the position was still open."
+    },
+    "last_profit": {
+      "type": "number",
+      "description": "Most recent floating P&L seen before the position closed."
+    }
+  },
+  "required": [
+    "ticket"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
