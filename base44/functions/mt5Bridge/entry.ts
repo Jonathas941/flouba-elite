@@ -402,11 +402,21 @@ Deno.serve(async (req) => {
     // Lets the dashboard tell the user whether a position/pending order is
     // holding the slot, or whether the EA is reporting a stale flag.
     if (action === "slot_status") {
-      const [posRes, robRes, stRes] = await Promise.all([
+      const [posRes, robRes, stRes, trRes] = await Promise.all([
         bridgeCall("GET", `${robotPath}/positions`).catch(() => null),
         bridgeCall("GET", `${robotPath}/robot/status`).catch(() => null),
         bridgeCall("GET", "/status").catch(() => null),
+        // Read-only Base44 readiness report: lists the server's own blockers
+        // (reservation, unresolved entries, admin pause, stale telemetry).
+        bridgeCall("GET", "/base44/trading/status").catch(() => null),
       ]);
+      const tr = trRes?.ok ? (trRes.raw?.data ?? trRes.data ?? {}) : null;
+      const rawBlockers = tr ? (tr.blockers ?? tr.data?.blockers ?? []) : [];
+      const serverBlockers = (Array.isArray(rawBlockers) ? rawBlockers : [rawBlockers])
+        .filter((b) => b != null)
+        .map((b) => typeof b === "string" ? b : (b.message || b.reason || b.code || JSON.stringify(b)))
+        .map((s) => String(s).slice(0, 200))
+        .slice(0, 8);
       const rows = posRes?.ok
         ? (Array.isArray(posRes.data) ? posRes.data : (posRes.data?.positions || []))
         : [];
@@ -421,8 +431,13 @@ Deno.serve(async (req) => {
           pending_commands: pending,
           robot_running: robot.running === true,
           last_gate_reason: robot.last_gate_reason ?? null,
-          // Nothing on the broker and nothing queued: the lock is a stale flag.
-          stale_flag: rows.length === 0 && pending === 0,
+          // The reservation lives in the bridge SERVER's database. Restarting or
+          // re-attaching the EA does not release it; only the audited admin
+          // reconciliation on the server does.
+          server_status_available: tr !== null,
+          server_blockers: serverBlockers,
+          broker_flat: rows.length === 0 && pending === 0,
+          stale_flag: false,
         },
       });
     }
