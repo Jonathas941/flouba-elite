@@ -52,65 +52,20 @@ export default function Onboarding() {
   }, [provisioned, eaDownloaded, tvConfigured, eaConnected]);
 
   const reprovision = useCallback(async () => {
-    try {
-      const res = await base44.functions.invoke("mt5Bridge", { action: "reprovision" });
-      if (res?.data?.ok) {
-        const me = await base44.auth.me().catch(() => null);
-        setUser(me);
-        toast({ title: "Account re-provisioned", description: "Your bridge key has been refreshed." });
-        return true;
-      }
-      toast({ title: "Re-provision failed", description: res?.data?.error || "Unknown error", variant: "destructive" });
-      return false;
-    } catch (e) {
-      toast({ title: "Re-provision failed", description: e.message, variant: "destructive" });
-      return false;
-    }
+    toast({
+      title: "Trading server not connected",
+      description: "Account provisioning runs on the trading server, which is not available yet.",
+      variant: "destructive",
+    });
+    return false;
   }, [toast]);
 
   const handleDownloadEa = async () => {
-    setBusy(true);
-    try {
-      const res = await base44.functions.invoke("getEaDownload", {});
-      if (res?.data?.ok || res?.data?.ea_url) {
-        setEaData(res.data);
-        // Download the EA file
-        if (res.data.ea_url) window.open(res.data.ea_url, "_blank");
-        // Download the .set preset
-        if (res.data.set_content) {
-          const blob = new Blob([res.data.set_content], { type: "text/plain" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = res.data.set_filename || "FloubaElite_EA.set";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }
-        toast({ title: "EA downloaded", description: "Install the EA file and load the preset in MT5." });
-      } else {
-        // Check for 401 — try re-provision once
-        if (String(res?.data?.error || "").includes("401") || String(res?.data?.error || "").includes("Invalid")) {
-          toast({ title: "Key invalid — re-provisioning…", description: "Refreshing your bridge key.", duration: 4000 });
-          const ok = await reprovision();
-          if (ok) {
-            const retry = await base44.functions.invoke("getEaDownload", {});
-            if (retry?.data?.ok || retry?.data?.ea_url) {
-              setEaData(retry.data);
-              if (retry.data.ea_url) window.open(retry.data.ea_url, "_blank");
-              toast({ title: "EA downloaded", description: "Install the EA file and load the preset in MT5." });
-            }
-          }
-        } else {
-          toast({ title: "Download failed", description: res?.data?.error || "No active subscription.", variant: "destructive" });
-        }
-      }
-    } catch (e) {
-      toast({ title: "Download failed", description: e.message, variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
+    toast({
+      title: "Trading server not connected",
+      description: "The EA file is served by the trading server, which is not available yet.",
+      variant: "destructive",
+    });
   };
 
   const handleGenerateWebhook = async () => {
@@ -151,33 +106,11 @@ export default function Onboarding() {
   };
 
   const handleCheckEa = async () => {
-    setBusy(true);
-    try {
-      const res = await base44.functions.invoke("mt5Bridge", { action: "detect" });
-      if (res?.data?.ok && res?.data?.data?.connected) {
-        setEaConnected(true);
-        toast({ title: "EA Connected!", description: "Your MT5 terminal is live and reporting.", duration: 4000 });
-      } else {
-        // Try re-provision on 401
-        if (String(res?.data?.error || "").includes("401") || String(res?.data?.error || "").includes("Invalid")) {
-          toast({ title: "Key invalid — re-provisioning…", duration: 4000 });
-          const ok = await reprovision();
-          if (ok) {
-            const retry = await base44.functions.invoke("mt5Bridge", { action: "detect" });
-            if (retry?.data?.ok && retry?.data?.data?.connected) {
-              setEaConnected(true);
-              toast({ title: "EA Connected!", description: "Your MT5 terminal is live and reporting.", duration: 4000 });
-              return;
-            }
-          }
-        }
-        toast({ title: "EA not connected yet", description: "Make sure MT5 is running with the EA attached.", variant: "destructive", duration: 5000 });
-      }
-    } catch (e) {
-      toast({ title: "Check failed", description: e.message, variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
+    toast({
+      title: "Trading server not connected",
+      description: "EA status is read from the trading server, which is not available yet.",
+      variant: "destructive",
+    });
   };
 
   const copyToClipboard = (text) => {
