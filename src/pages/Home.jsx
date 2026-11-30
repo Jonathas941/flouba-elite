@@ -10,7 +10,6 @@ import RobotStartModal from "@/components/RobotStartModal";
 import HolographicHero from "@/components/dashboard/hud/HolographicHero";
 import TerminalScanner from "@/components/dashboard/TerminalScanner";
 import HudPanel from "@/components/dashboard/hud/HudPanel";
-import EntrySlotLockedPanel from "@/components/dashboard/EntrySlotLockedPanel";
 import { getStrategyTimeframes } from "@/lib/strategyTimeframes";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
 
@@ -57,9 +56,6 @@ export default function Home() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [botSettings, setBotSettings] = useState(null);
   const [riskKilled, setRiskKilled] = useState(false);
-  const [slotLocked, setSlotLocked] = useState(false);
-  const [slotInfo, setSlotInfo] = useState(null);
-  const [slotChecking, setSlotChecking] = useState(false);
 
   const pollRef = useRef(null);
   const slowPollRef = useRef(null);
@@ -329,7 +325,6 @@ export default function Home() {
       if (tvEnabled && botEnabled) {
         setActivePair(activeSymbol);
         setRobotStatus("Scanning Market");
-        setSlotLocked(false);
         setShowStartModal(false);
         toast({
           title: "Robot Started",
@@ -358,15 +353,7 @@ export default function Home() {
       }
     } else {
       const msg = res?.error || res?.data?.message || res?.data?.detail || "Start failed";
-      if (isSlotLocked(res)) {
-        setSlotLocked(true);
-        setSlotInfo(null);
-        setShowStartModal(false);
-        checkSlot();
-        toast({ title: "Entry Slot Locked", description: "The bridge still holds an earlier entry. The panel on the dashboard shows what is holding it — nothing was closed or sent.", variant: "destructive", duration: 9000 });
-      } else {
-        toast({ title: "Start Failed", description: msg, variant: "destructive", duration: 4000 });
-      }
+      toast({ title: "Start Failed", description: msg, variant: "destructive", duration: 4000 });
     }
   };
 
@@ -443,20 +430,6 @@ export default function Home() {
       duration: stopOk && tvDisabled && botDisabled ? 3000 : 6000,
     });
     logNotification({ type: "bot_action", title: "Robot Paused", message: "Trading robot was paused by user. Signal receipt disabled.", category: "info" });
-  };
-
-  // ── Entry-slot check: read-only verdict from the bridge (positions, queued
-  //    commands, stale flag). Never closes, sends or reconciles anything. ──
-  const checkSlot = async () => {
-    setSlotChecking(true);
-    try {
-      const res = await mt5Api.slotStatus();
-      setSlotInfo(res?.ok && res?.data ? res.data : null);
-    } catch {
-      setSlotInfo(null);
-    } finally {
-      setSlotChecking(false);
-    }
   };
 
   if (loading) {
@@ -597,16 +570,6 @@ export default function Home() {
       {/* ── CONTROLS ── */}
       <div className="relative z-10 px-4 sm:px-5 md:px-6 -mt-4 space-y-2.5 pt-2 pb-6 grid-lines"
         style={{ background: "#050505" }}>
-
-        {/* ENTRY SLOT LOCKED — explains what holds the slot, no orders sent */}
-        {slotLocked && connected && (
-          <EntrySlotLockedPanel
-            slot={slotInfo}
-            loading={slotChecking}
-            onRecheck={checkSlot}
-            onDismiss={() => { setSlotLocked(false); setSlotInfo(null); }}
-          />
-        )}
 
         {/* START ROBOT */}
         <motion.button

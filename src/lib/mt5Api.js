@@ -64,8 +64,6 @@ export const mt5Api = {
   /** Reconcile a stale entry slot on the backend */
   reconcile: () => call("reconcile"),
 
-  /** Read-only verdict on what holds the entry slot (positions / pending / stale flag) */
-  slotStatus: () => rawCall("slot_status"),
 
   /** Stop the robot */
   robotStop: () => call("robot_stop"),
