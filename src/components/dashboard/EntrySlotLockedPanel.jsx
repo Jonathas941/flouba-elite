@@ -12,28 +12,32 @@ import HudPanel from "@/components/dashboard/hud/HudPanel";
 export default function EntrySlotLockedPanel({ slot, loading, onRecheck, onDismiss }) {
   const open = slot?.open_positions ?? null;
   const pending = slot?.pending_commands ?? null;
-  const stale = slot?.stale_flag === true;
+  const flat = slot?.broker_flat === true;
+  const blockers = Array.isArray(slot?.server_blockers) ? slot.server_blockers : [];
+  const stale = false; // kept for the icon slot below; the lock is never "just a stale EA flag"
 
   const verdict = loading
     ? "Reading the bridge…"
-    : stale
-      ? "No open positions and nothing queued — the EA is holding a stale entry flag."
+    : !slot
+      ? "Slot state unavailable — the bridge did not answer."
       : open > 0
-        ? `${open} position(s) open — the entry slot stays in use until the basket closes.`
+        ? `${open} position(s) open — the slot stays in use until that basket closes.`
         : pending > 0
           ? `${pending} command(s) still queued — the EA has not consumed them yet.`
-          : "Slot state unknown — the bridge did not answer.";
+          : flat
+            ? "MT5 is flat, but the bridge server still holds an unresolved earlier entry in its records."
+            : "Slot state unknown — positions or queue could not be read.";
 
-  const steps = stale
+  const steps = open > 0 || pending > 0
     ? [
-        "Remove the robot from the MT5 chart, then re-attach the EA.",
-        "Keep the Robot_Id input the same so the account re-registers.",
-        "Wait for the heartbeat to come back, then press START.",
-      ]
-    : [
-        "Close the open position, or wait for its exit to free the basket slot.",
+        "Let the open position exit (SL/TP/trailing) or close it yourself in MT5.",
         "Delete any leftover pending order for this pair in MT5.",
         "Press RE-CHECK SLOT once MT5 is clean.",
+      ]
+    : [
+        "Restarting or re-attaching the EA does NOT release this lock — it lives in the bridge server's records.",
+        "On the VPS server, an admin must: pause the slot, verify MT5 positions/orders/history, then reconcile and resume it.",
+        "After the admin release, press RE-CHECK SLOT, then START.",
       ];
 
   return (
@@ -55,6 +59,14 @@ export default function EntrySlotLockedPanel({ slot, loading, onRecheck, onDismi
           <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#FFCC42]/60">Queued commands</span>
           <span className="font-mono font-bold text-sm text-white">{pending ?? "--"}</span>
         </div>
+        {blockers.length > 0 && (
+          <div className="mt-2 pt-2 border-t border-[#FFCC42]/15">
+            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#FFCC42]/60">Bridge server reports</span>
+            {blockers.map((b, i) => (
+              <div key={i} className="text-[10px] font-mono text-white/70 leading-relaxed mt-0.5">• {b}</div>
+            ))}
+          </div>
+        )}
         <div className="flex items-start gap-1.5 mt-2 pt-2 border-t border-[#FFCC42]/15">
           {stale ? <CheckCircle2 className="w-3 h-3 text-[#FFCC42] shrink-0 mt-0.5" /> : null}
           <span className="text-[10px] font-mono leading-relaxed text-[#FFCC42]/90">{verdict}</span>
