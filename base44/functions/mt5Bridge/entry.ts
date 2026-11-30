@@ -88,7 +88,17 @@ function makeBridgeCall(apiKey) {
       console.warn(`[mt5Bridge] ${method} ${path} -> ${res.status} ${json?.message || err}`);
       return { ok: false, status: res.status, data: null, error: err };
     }
-    return { ok: true, status: res.status, data: json?.data ?? json };
+    // The Elite Server answers with { success, message, robot, ..., data }.
+    // Keep the top-level flags alongside the nested payload: reading only
+    // json.data lost `success`/`robot`, so a real start reported "Start failed".
+    return {
+      ok: true,
+      status: res.status,
+      data: json?.data ?? json,
+      success: json?.success === true,
+      message: json?.message ?? null,
+      raw: json,
+    };
   };
 }
 
@@ -303,8 +313,8 @@ Deno.serve(async (req) => {
     // ── robot_status (EA connection + trading engine state) ──
     if (action === "robot_status") {
       const r = await bridgeCall("GET", `${robotPath}/robot/status`);
-      const rb = r.data?.robot || {};
-      const running = rb.running === true;
+      const rb = r.raw?.robot || r.data?.robot || {};
+      const running = rb.running === true || r.raw?.robot_status === "Running";
       return Response.json({
         ok: r.ok,
         status: r.status,
@@ -348,8 +358,10 @@ Deno.serve(async (req) => {
       if (params.lot_size != null) body.lot_size = Number(params.lot_size);
       if (params.strategy) body.strategy = params.strategy;
       const r = await bridgeCall("POST", "/robot/start", body);
-      const success = r.ok && r.data?.success === true;
-      return Response.json({ ok: success, status: r.status, data: { success, robot: r.data?.robot || null, message: r.data?.message || null }, error: success ? null : (r.error || "Start failed") });
+      const success = r.ok && (r.success === true || r.data?.success === true);
+      const robot = r.raw?.robot || r.data?.robot || null;
+      const message = r.message || r.data?.message || null;
+      return Response.json({ ok: success, status: r.status, data: { success, robot, message }, error: success ? null : (r.error || message || "Start failed") });
     }
 
     // ── reconcile: clear a stale entry slot. The backend has no dedicated
@@ -412,8 +424,10 @@ Deno.serve(async (req) => {
     // ── robot_stop: POST /robot/stop ──
     if (action === "robot_stop") {
       const r = await bridgeCall("POST", "/robot/stop", {});
-      const success = r.ok && r.data?.success === true;
-      return Response.json({ ok: success, status: r.status, data: { success, robot: r.data?.robot || null, message: r.data?.message || null }, error: success ? null : (r.error || "Stop failed") });
+      const success = r.ok && (r.success === true || r.data?.success === true);
+      const robot = r.raw?.robot || r.data?.robot || null;
+      const message = r.message || r.data?.message || null;
+      return Response.json({ ok: success, status: r.status, data: { success, robot, message }, error: success ? null : (r.error || message || "Stop failed") });
     }
 
     // ── close_all: POST /trade/close-all ──
