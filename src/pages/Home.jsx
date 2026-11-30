@@ -244,22 +244,43 @@ export default function Home() {
       }
     }
 
+    // ── Start attempt. A locked entry slot heals itself: the app flushes the
+    //    stale command and retries on its own, so START is never pressed twice. ──
+    const attemptStart = async () => {
+      try {
+        return await mt5Api.robotStart(launchFormWithTF.symbol, launchFormWithTF);
+      } catch (error) {
+        return { ok: false, error: error?.message || "Robot start failed." };
+      }
+    };
+    const errorTextOf = (r) => r?.error || r?.data?.error || r?.data?.message || "";
+    const isSlotLocked = (r) => {
+      const t = errorTextOf(r);
+      return t.includes("ENTRY_SLOT_OCCUPIED") || t.toLowerCase().includes("reconciliation");
+    };
+    const creditLimitStop = () => {
+      toast({ title: "Base44 Credit Limit Reached", description: "The robot cannot reach its backend until the platform credit/quota limit resets. Polling has been reduced; avoid repeated launch attempts.", variant: "destructive", duration: 7000 });
+      setShowStartModal(false);
+    };
+
     // Start through the robot endpoint first. Never spend another backend call
     // or attempt direct execution when the platform reports exhausted credits.
-    let res;
-    try {
-      res = await mt5Api.robotStart(launchFormWithTF.symbol, launchFormWithTF);
-    } catch (error) {
-      if (isCreditLimitError(error)) {
-        toast({ title: "Base44 Credit Limit Reached", description: "The robot cannot reach its backend until the platform credit/quota limit resets. Polling has been reduced; avoid repeated launch attempts.", variant: "destructive", duration: 7000 });
-        setShowStartModal(false);
-        return;
-      }
-      res = { ok: false, error: error?.message || "Robot start failed." };
+    let res = await attemptStart();
+    if (isCreditLimitError(errorTextOf(res))) { creditLimitStop(); return; }
+
+    // ── Stale entry slot: flush it, give the EA a few seconds to reconcile,
+    //    then retry the start automatically (3 attempts, ~5s apart). ──
+    for (let attempt = 1; isSlotLocked(res) && attempt <= 3; attempt += 1) {
+      toast({ title: "Clearing Locked Entry Slot", description: `Stale trade command flushed — retrying start automatically (${attempt}/3).`, duration: 4000 });
+      await mt5Api.reconcile().catch(() => null);
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      res = await attemptStart();
+      if (isCreditLimitError(errorTextOf(res))) { creditLimitStop(); return; }
     }
+
     let usedForceStart = false;
-    const startErrorText = res?.error || res?.data?.error || res?.data?.message || "";
-    if ((!res?.ok || res?.data?.success !== true) && !isCreditLimitError(startErrorText)) {
+    const startErrorText = errorTextOf(res);
+    if ((!res?.ok || res?.data?.success !== true) && !isCreditLimitError(startErrorText) && !isSlotLocked(res)) {
       try {
         res = await mt5Api.forceStart(launchFormWithTF.symbol, {
           ...launchFormWithTF,
@@ -349,9 +370,8 @@ export default function Home() {
       }
     } else {
       const msg = res?.error || res?.data?.message || res?.data?.detail || "Start failed";
-      if (msg.includes("ENTRY_SLOT_OCCUPIED") || msg.includes("reconciliation")) {
-        toast({ title: "Entry Slot Locked", description: "A stale trade command is blocking new entries. Reconciling… Press START again in a few seconds.", variant: "destructive", duration: 6000 });
-        mt5Api.reconcile().catch(() => null);
+      if (isSlotLocked(res)) {
+        toast({ title: "Entry Slot Still Locked", description: "The stale command was flushed 3 times and the bridge still reports the slot occupied. Restart the EA in your MT5 terminal, then press START.", variant: "destructive", duration: 8000 });
       } else {
         toast({ title: "Start Failed", description: msg, variant: "destructive", duration: 4000 });
       }
