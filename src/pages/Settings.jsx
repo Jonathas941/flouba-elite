@@ -21,6 +21,7 @@ import CooldownBanner from "@/components/dashboard/CooldownBanner";
 import AccountSwitcher from "@/components/dashboard/AccountSwitcher";
 import TradeManagerCard from "@/components/dashboard/TradeManagerCard";
 import TrailingStopSettings from "@/components/settings/TrailingStopSettings";
+import BasketExitSettings from "@/components/settings/BasketExitSettings";
 
 export default function Settings() {
   const [s, setS] = useState(null);
@@ -193,6 +194,9 @@ export default function Settings() {
 
         {/* Trailing Stop Settings */}
         <TrailingStopSettings s={s} set={set} />
+
+        {/* Basket Equity Take Profit */}
+        <BasketExitSettings settings={botSettings} />
 
         {/* Trade Manager (read-only info) */}
         <TradeManagerCard />

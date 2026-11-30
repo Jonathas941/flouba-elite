@@ -93,6 +93,30 @@ function roundPrice(v, ref) {
   return Math.round(v * f) / f;
 }
 
+// ── Basket exit settings (one row per user) ──
+async function loadBasketSettings(base44, userId) {
+  const rows = await base44.asServiceRole.entities.BasketExitSettings
+    .filter({ created_by_id: userId }, "-created_date", 1)
+    .catch(() => []);
+  const list = Array.isArray(rows) ? rows : (rows?.items || []);
+  return list[0] || null;
+}
+
+/**
+ * Basket target in USD. Auto mode derives it from the live balance so one
+ * setting works on any account size; the result is held inside [min, max].
+ */
+function resolveBasketTarget(basket, balance) {
+  if (!basket) return 0;
+  if ((basket.basket_tp_mode || "Auto") === "Fixed") return Number(basket.basket_tp_usd) || 0;
+  const pct = Number(basket.basket_tp_auto_percent ?? 2);
+  const min = Number(basket.basket_tp_min_usd ?? 1);
+  const max = Number(basket.basket_tp_max_usd ?? 200);
+  const bal = Number(balance) || 0;
+  if (!bal || !pct) return min;
+  return Math.round(Math.min(max, Math.max(min, (bal * pct) / 100)) * 100) / 100;
+}
+
 async function getClosedCandles(authHeaders, symbol, timeframe, count) {
   const url = `${BASE}/rates?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}`;
   const res = await fetch(url, { headers: authHeaders }).catch(() => null);
@@ -156,9 +180,11 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      // Only process if pyramiding, trailing TP or the candle trailing stop is enabled
-      if (!config.pyramiding_enabled && !config.trailing_tp_enabled && !config.candle_trail_enabled) {
-        results.push({ user: config.created_by_id, skipped: "Pyramiding, trailing TP and candle trailing all disabled" });
+      const basket = await loadBasketSettings(base44, config.created_by_id);
+
+      // Only process if pyramiding, trailing TP, the candle trailing stop or the basket exit is enabled
+      if (!config.pyramiding_enabled && !config.trailing_tp_enabled && !config.candle_trail_enabled && !basket?.enabled) {
+        results.push({ user: config.created_by_id, skipped: "Pyramiding, trailing TP, candle trailing and basket exit all disabled" });
         continue;
       }
 
@@ -189,6 +215,51 @@ Deno.serve(async (req) => {
       if (posRes?.ok) {
         fetchedAccounts++;
         if (Array.isArray(allPositions) && allPositions.length === 0) flatAccounts++;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // BASKET EQUITY TAKE PROFIT — every open position closes together once the
+      // basket's combined floating profit reaches the target. Runs before the
+      // per-symbol work because it is an account-wide exit.
+      // ═══════════════════════════════════════════════════════════════
+      if (basket?.enabled && Array.isArray(allPositions) && allPositions.length > 0) {
+        const summed = allPositions.reduce((sum, p) => sum + Number(p.profit ?? p.pnl ?? 0), 0);
+        const basketFloating = summed !== 0 ? summed : (equity - balance);
+        const basketTarget = resolveBasketTarget(basket, balance);
+        if (basketTarget > 0 && basketFloating >= basketTarget) {
+          const idem = `basket-${config.mt5_account}-${Date.now()}`;
+          const closeRes = await postCommand(String(config.mt5_account), { action: "close_all" }, idem, jwt, "trailingTpMonitor", null);
+          const closed = closeRes?.ok === true;
+          await base44.asServiceRole.entities.Notification.create({
+            type: "trade",
+            title: closed ? "Basket Closed — Target Reached" : "Basket Close Failed",
+            message: `${allPositions.length} position(s) • floating ${basketFloating >= 0 ? "+" : "-"}$${Math.abs(basketFloating).toFixed(2)} • target $${basketTarget.toFixed(2)}`,
+            category: closed ? "success" : "danger",
+            read: false,
+            meta: {
+              event_type: "basket_close",
+              floating: Math.round(basketFloating * 100) / 100,
+              target: basketTarget,
+              positions: allPositions.length,
+            },
+            created_by_id: config.created_by_id,
+          }).catch(() => {});
+          results.push({
+            user: config.created_by_id,
+            login: config.mt5_account,
+            positions: allPositions.length,
+            basket: {
+              mode: basket.basket_tp_mode || "Auto",
+              floating: Math.round(basketFloating * 100) / 100,
+              target: basketTarget,
+              close_sent: closed,
+            },
+            actions: [closed
+              ? `BASKET CLOSE: floating $${Math.round(basketFloating * 100) / 100} reached target $${basketTarget} — close-all sent for ${allPositions.length} position(s)`
+              : `BASKET CLOSE FAILED: ${closeRes?.error || "bridge did not confirm"}`],
+          });
+          continue;
+        }
       }
 
       // Filter to positions matching our symbol (XAUUSD, XAUUSDm, etc.)

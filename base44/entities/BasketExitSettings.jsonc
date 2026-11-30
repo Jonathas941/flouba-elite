@@ -1,0 +1,95 @@
+{
+  "name": "BasketExitSettings",
+  "type": "object",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Basket Equity Take Profit \u2014 close every open position at once when the basket's combined floating profit reaches the target."
+    },
+    "basket_tp_mode": {
+      "type": "string",
+      "enum": [
+        "Auto",
+        "Fixed"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "Auto",
+      "description": "Auto = the target is calculated from the live account balance \u00d7 auto percent, clamped between the min and max. Fixed = close the basket at the fixed USD target."
+    },
+    "basket_tp_usd": {
+      "type": "number",
+      "default": 10,
+      "description": "Fixed basket target \u2014 combined floating profit in USD that closes the whole basket."
+    },
+    "basket_tp_auto_percent": {
+      "type": "number",
+      "default": 2,
+      "description": "Auto target \u2014 percentage of account balance used to calculate the basket target."
+    },
+    "basket_tp_min_usd": {
+      "type": "number",
+      "default": 1,
+      "description": "Auto target \u2014 lowest the calculated basket target may go."
+    },
+    "basket_tp_max_usd": {
+      "type": "number",
+      "default": 200,
+      "description": "Auto target \u2014 highest the calculated basket target may go."
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
