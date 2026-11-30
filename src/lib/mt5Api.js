@@ -52,6 +52,9 @@ export const mt5Api = {
   /** Open positions array */
   positions: () => call("positions"),
 
+  /** Open positions, bypassing the read cache (entry-slot re-check) */
+  positionsFresh: () => rawCall("positions"),
+
   /** Server/bridge status (no auth needed) */
   status: () => call("status"),
 
