@@ -1,0 +1,43 @@
+{
+  "name": "Gold Trailing TP Monitor",
+  "description": "Every 5 minutes: candle trailing stop for the owner's FBS account. Once a trade is in profit, the SL follows closed M5 candles (behind last 3 lows/highs + 0.5 ATR) and the TP is removed so the trade stays open. Pinned to one user.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * 1-5",
+      "one_time_date": null,
+      "timezone": "America/Detroit",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "then": "end",
+          "with": {
+            "args": {
+              "user_id": "6a437ad84dc8721fedd64297"
+            },
+            "function_name": "trailingTpMonitor"
+          }
+        }
+      }
+    ],
+    "document": {
+      "dsl": "1.0.0",
+      "name": "gold_trailing_tp_monitor",
+      "namespace": "base44",
+      "version": "1.1"
+    }
+  }
+}

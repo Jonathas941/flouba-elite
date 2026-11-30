@@ -288,7 +288,7 @@ export default function Home() {
       const activeSymbol = launchFormWithTF.symbol || form.symbol;
       const pairsLabel = launchFormWithTF.symbols?.length ? launchFormWithTF.symbols.join(", ") : activeSymbol;
 
-      // ── Enable signal receipt (TradingViewSettings.auto_trading_enabled) ──
+      // ── Enable Replit signal receipt (TradingViewSettings.auto_trading_enabled) ──
       // This is the master switch that allows the webhook to accept and execute
       // signals. Without it, all incoming alerts are rejected at line 123.
       let tvEnabled = true;
@@ -393,7 +393,7 @@ export default function Home() {
   };
 
   const handleStop = async () => {
-    // ── Stop the robot loop ──
+    // ── Stop the Replit robot loop ──
     let stopOk = true;
     try { await mt5Api.robotStop(); } catch { stopOk = false; }
 
