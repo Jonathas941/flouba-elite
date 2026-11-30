@@ -417,17 +417,18 @@ Deno.serve(async (req) => {
         .map((b) => typeof b === "string" ? b : (b.message || b.reason || b.code || JSON.stringify(b)))
         .map((s) => String(s).slice(0, 200))
         .slice(0, 8);
+      // null = unavailable (never report a false zero).
       const rows = posRes?.ok
         ? (Array.isArray(posRes.data) ? posRes.data : (posRes.data?.positions || []))
-        : [];
+        : null;
       const robot = robRes?.raw?.robot || robRes?.data?.robot || {};
       const q = stRes?.raw?.command_queue || stRes?.data?.command_queue || {};
-      const pending = Number(q.pending || 0) + Number(q.dispatched || 0);
+      const pending = stRes?.ok ? Number(q.pending || 0) + Number(q.dispatched || 0) : null;
       return Response.json({
         ok: true,
         status: 200,
         data: {
-          open_positions: rows.length,
+          open_positions: rows ? rows.length : null,
           pending_commands: pending,
           robot_running: robot.running === true,
           last_gate_reason: robot.last_gate_reason ?? null,
@@ -436,7 +437,7 @@ Deno.serve(async (req) => {
           // reconciliation on the server does.
           server_status_available: tr !== null,
           server_blockers: serverBlockers,
-          broker_flat: rows.length === 0 && pending === 0,
+          broker_flat: rows !== null && rows.length === 0 && pending === 0,
           stale_flag: false,
         },
       });
