@@ -1,0 +1,78 @@
+{
+  "name": "AppliedStrategyPreset",
+  "type": "object",
+  "properties": {
+    "preset_key": {
+      "type": "string",
+      "description": "Identifier of the saved strategy preset."
+    },
+    "preset_name": {
+      "type": "string",
+      "description": "Display name of the saved strategy preset."
+    },
+    "applied_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this preset was saved into the robot settings."
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Snapshot of the settings written to BotSettings at save time."
+    }
+  },
+  "required": [
+    "preset_key",
+    "preset_name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

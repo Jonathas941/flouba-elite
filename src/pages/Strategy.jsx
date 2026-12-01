@@ -11,6 +11,7 @@ import OrderflowOpeningRangeLiveCard from "@/components/strategy/OrderflowOpenin
 import GoldMorningRangeLiveCard from "@/components/strategy/GoldMorningRangeLiveCard";
 import GoldDailyBreakoutLiveCard from "@/components/strategy/GoldDailyBreakoutLiveCard";
 import GoldMeanReversionLiveCard from "@/components/strategy/GoldMeanReversionLiveCard";
+import StrategyPresetsPanel from "@/components/strategy/StrategyPresetsPanel";
 import {
   Activity, Brain, Layers, Boxes, Zap, GitBranch,
   TrendingUp, Gauge, ChevronDown, ChevronUp, CheckCircle, ScanLine, Crosshair, Waves, BarChart3, Box
@@ -468,15 +469,19 @@ export default function Strategy() {
 
       {/* Tab Switch */}
       <div className="glass rounded-2xl p-1 flex gap-1 overflow-x-auto no-scrollbar">
-        {["strategy", "patterns", "swing2026", "tpr", "hybrid", "nqkz", "msbos", "ofor", "gmr", "gdb", "gmrv"].map((t) => (
+        {["strategy", "presets", "patterns", "swing2026", "tpr", "hybrid", "nqkz", "msbos", "ofor", "gmr", "gdb", "gmrv"].map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`shrink-0 px-3 py-2.5 rounded-xl font-heading text-[11px] uppercase tracking-widest font-bold transition-all whitespace-nowrap ${tab === t ? "bg-red-600 text-white neon-red" : "text-muted-foreground"}`}>
-            {t === "strategy" ? "Layers" : t === "patterns" ? "Patterns" : t === "swing2026" ? "Swing 2026" : t === "tpr" ? "EMA Recovery" : t === "hybrid" ? "Hybrid" : t === "nqkz" ? "NQ KillZone" : t === "msbos" ? "BOS Retest" : t === "ofor" ? "Orderflow" : t === "gmr" ? "Gold Range" : t === "gdb" ? "Gold Daily" : "Mean Reversion"}
+            {t === "strategy" ? "Layers" : t === "presets" ? "Presets" : t === "patterns" ? "Patterns" : t === "swing2026" ? "Swing 2026" : t === "tpr" ? "EMA Recovery" : t === "hybrid" ? "Hybrid" : t === "nqkz" ? "NQ KillZone" : t === "msbos" ? "BOS Retest" : t === "ofor" ? "Orderflow" : t === "gmr" ? "Gold Range" : t === "gdb" ? "Gold Daily" : "Mean Reversion"}
           </button>
         ))}
       </div>
 
-      {tab === "swing2026" ? (
+      {tab === "presets" ? (
+        <div className="space-y-4">
+          <StrategyPresetsPanel />
+        </div>
+      ) : tab === "swing2026" ? (
         <div className="space-y-4">
           <SwingPullbackLiveCard />
         </div>
