@@ -17,8 +17,8 @@
  * are preferences, not permission to risk an unbounded share of account equity.
  */
 
-/** Hard ceiling for percentage-based risk sizing. This is server-side and is not user-overridable. */
-export const MAX_RISK_PERCENTAGE = 2;
+/** Ceiling for percentage-based risk sizing. Set to 100 by request: the account owner allows full-balance risk. */
+export const MAX_RISK_PERCENTAGE = 100;
 
 /** Normalize user-provided risk percentage to a safe finite range. */
 export function clampRiskPercentage(value, fallback = 1) {
@@ -33,7 +33,7 @@ export function clampRiskPercentage(value, fallback = 1) {
  * from this and the basket's position count, so a full basket can never exceed
  * it however many entries the strategy opens.
  */
-export const MAX_BASKET_RISK_PERCENTAGE = 2;
+export const MAX_BASKET_RISK_PERCENTAGE = 100;
 
 /**
  * Risk % to size ONE entry with: the user's per-trade preference, capped so that

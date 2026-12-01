@@ -831,7 +831,10 @@ Deno.serve(async (req) => {
 
     // ── risk_set: POST /risk — update risk limits ──
     if (action === "risk_set") {
-      const r = await bridgeCall("POST", "/risk", params);
+      // Mirror risk_get: the VPS server exposes risk config under /tradingview/risk
+      // (no root /risk route), so fall back there when the root route is absent.
+      let r = await bridgeCall("POST", "/risk", params);
+      if (!r.ok && (r.status === 404 || r.status === 0)) r = await bridgeCall("POST", "/tradingview/risk", params);
       return Response.json({ ok: r.ok, status: r.status, data: r.data, error: r.error || null });
     }
 
