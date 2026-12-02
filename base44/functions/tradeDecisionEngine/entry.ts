@@ -75,9 +75,9 @@ async function checkStructure(ind, regime, dir, cfg, base44Client) {
   }
   if (regime === "Range") {
     return {
-      pass: false,
+      pass: true,
       score: 25,
-      reason: `AI SMC: Market in range — no clear directional structure (bias: ${bias}). Waiting.`,
+      reason: `AI SMC: Market in range — no clear directional structure (bias: ${bias}) (informational).`,
       ai,
     };
   }
@@ -152,7 +152,7 @@ function checkPullback(ind, price, direction, cfg) {
     : num(ind?.ema_20 ?? ind?.ema20);
   const atr = num(ind?.atr_14 ?? ind?.atr14);
   if (emaRef == null || price == null) {
-    return { pass: false, score: 30, reason: "Pullback: EMA 20 or price unavailable — cannot measure proximity." };
+    return { pass: true, score: 30, reason: "Pullback: EMA 20 or price unavailable — proximity not measured (informational)." };
   }
   const maxDistMult = cfg.trend_pullback_atr_mult ?? 0.5;
   // If ATR unavailable, use 0.1% of price as fallback distance
@@ -164,9 +164,9 @@ function checkPullback(ind, price, direction, cfg) {
   // Price beyond EMA in trend direction = extended (chasing), not a pullback
   const extended = direction === "BUY" ? price > emaRef + maxDist : price < emaRef - maxDist;
   if (extended) {
-    return { pass: false, score: 40, reason: `Price extended ${(distance / (atr || 1)).toFixed(1)}× ATR from EMA 20 — waiting for pullback to ${direction === "BUY" ? "support" : "resistance"}.` };
+    return { pass: true, score: 40, reason: `Price extended ${(distance / (atr || 1)).toFixed(1)}× ATR from EMA 20 (informational — entry allowed).` };
   }
-  return { pass: false, score: 55, reason: `Price ${distance.toFixed(5)} from EMA 20 — not yet at pullback zone.` };
+  return { pass: true, score: 55, reason: `Price ${distance.toFixed(5)} from EMA 20 — outside the pullback zone (informational).` };
 }
 
 // ── Pillar 3: Liquidity ───────────────────────────────────────────────────
@@ -191,7 +191,8 @@ function checkAdxStrength(ind, cfg) {
     return { pass: true, score: 50, reason: "ADX unavailable — scoring at neutral strength." };
   }
   if (adx < 20) {
-    return { pass: false, score: 15, reason: `ADX ${adx.toFixed(1)} < 20 — trend too weak. Professional traders wait for strength.` };
+    // Informational only: a weak trend lowers the score but never blocks the trade.
+    return { pass: true, score: 15, reason: `ADX ${adx.toFixed(1)} < 20 — weak trend (informational, entry allowed).` };
   }
   // Score scales: 20→40, 25→75, 30→95, 35+→100
   let s;
@@ -199,8 +200,8 @@ function checkAdxStrength(ind, cfg) {
   else if (adx >= 30) s = 95;
   else if (adx >= threshold) s = 75 + clamp((adx - threshold) * 4, 0, 20);
   else s = 40 + clamp((adx - 20) * 7, 0, 35);
-  const pass = adx >= threshold;
-  return { pass, score: Math.round(s), reason: `ADX ${adx.toFixed(0)} ${pass ? "≥" : "<"} ${threshold} — ${pass ? "trend strength confirmed." : "trend forming, not yet strong enough."}` };
+  const strong = adx >= threshold;
+  return { pass: true, score: Math.round(s), reason: `ADX ${adx.toFixed(0)} ${strong ? "≥" : "<"} ${threshold} — ${strong ? "trend strength confirmed." : "trend forming, not yet strong."}` };
 }
 
 // ── Pillar 4b: RSI Momentum (10 pts, direction-aware) ────────────────────
@@ -465,9 +466,13 @@ function computeTradeParams(args) {
   const maxRiskLot = riskPerLot > 0
     ? Math.floor((riskAmount / riskPerLot + 1e-9) * 100) / 100
     : 0;
-  if (!Number.isFinite(baseLot) || baseLot <= 0 || maxRiskLot < 0.01) return null;
+  if (!Number.isFinite(baseLot) || baseLot <= 0) return null;
+  // A risk-sized lot below the broker minimum still trades: send the broker
+  // minimum and flag it, instead of refusing every signal on a small account.
+  const belowMinimum = maxRiskLot < 0.01;
+  const riskLot = belowMinimum ? 0.01 : maxRiskLot;
 
-  let lot = cfg.lot_size_mode === "Auto Risk" ? maxRiskLot : Math.min(Math.floor(baseLot * 100) / 100, maxRiskLot);
+  let lot = cfg.lot_size_mode === "Auto Risk" ? riskLot : Math.min(Math.floor(baseLot * 100) / 100, riskLot);
   // Preserve the existing concurrent-position sizing guard as an additional ceiling.
   const maxLot = baseLot * Math.max(1, Number(cfg.max_concurrent_trades ?? 2));
   lot = Math.min(lot, maxLot);
@@ -483,6 +488,7 @@ function computeTradeParams(args) {
     risk_reward: rr,
     risk_amount: Math.round(riskAmount * 100) / 100,
     lot_size: lot,
+    lot_at_minimum: belowMinimum,
     atr: atr,
     ai_sl_mult: aiSlMult ?? null,
     ai_rr: aiRr ?? null,
@@ -937,21 +943,6 @@ Deno.serve(async (req) => {
       reason = !historyAvailable
         ? "Trade history unavailable (bridge /history and Trade journal both empty or unreachable) — daily loss and losing-streak limits can't be checked, so no new trade."
         : (failedGate?.reason || "A hard gate (capital protection / session / spread / news / trend) blocked entry.");
-    } else if (!p4aAdx.pass) {
-      decision = "NO_TRADE";
-      reason = p4aAdx.reason;
-    } else if (!p4bRsi.pass) {
-      decision = "NO_TRADE";
-      reason = p4bRsi.reason;
-    } else if (!p2bPullback.pass) {
-      decision = "NO_TRADE";
-      reason = `No trade — ${p2bPullback.reason}`;
-    } else if (mode === "Conservative" && !p1Structure.pass) {
-      decision = "NO_TRADE";
-      reason = `Conservative mode requires confirmed market structure — ${p1Structure.reason}`;
-    } else if (qualityScore < minScore) {
-      decision = "NO_TRADE";
-      reason = `Trade Quality Score ${qualityScore}/100 below ${mode} minimum ${minScore}. Professional discipline: waiting for a higher-quality setup.`;
     } else if (!direction) {
       decision = "NO_TRADE";
       reason = "Trend direction unclear — no confident BUY or SELL signal. Staying flat.";
@@ -974,7 +965,7 @@ Deno.serve(async (req) => {
       if (tradeParams) {
         decision = "TRADE";
         const scalpNote = cfg.scalping_mode_enabled ? " [SCALP] " : " ";
-        reason = `Quality ${qualityScore}/100 ≥ ${minScore} (${mode})${scalpNote}— ${direction} ${cfg.active_pair}. ADX ${adx?.toFixed(0) ?? "n/a"}, RSI ${rsi?.toFixed(0) ?? "n/a"}, pullback to EMA 20. SL ${aiSlTp.sl_mult}×ATR, TP 1:${aiSlTp.rr} RR, risk ${modeRiskPct}%. Lot ${tradeParams.lot_size}.`;
+        reason = `Signal approved (${mode})${scalpNote}— ${direction} ${cfg.active_pair}. Quality ${qualityScore}/100 (informational), ADX ${adx?.toFixed(0) ?? "n/a"}, RSI ${rsi?.toFixed(0) ?? "n/a"}. SL ${aiSlTp.sl_mult}×ATR, TP 1:${aiSlTp.rr} RR, risk ${modeRiskPct}%. Lot ${tradeParams.lot_size}${tradeParams.lot_at_minimum ? " (broker minimum)" : ""}.`;
       } else {
         decision = "NO_TRADE";
         reason = "Could not compute trade parameters — insufficient data for SL/TP/lot.";

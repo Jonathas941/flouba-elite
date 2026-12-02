@@ -123,9 +123,10 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
   const score = decision?.score || 0;
   const minScore = config.ai_auto_execute_min_score ?? 70;
 
-  // In manual mode with force_execute, allow execution even below min score
-  // In auto mode, require score >= minScore
-  const scoreOk = forceExecute || score >= minScore;
+  // The decision engine is authoritative: a TRADE signal has already cleared the
+  // hard gates (risk, session, spread, news, history). The quality score is kept
+  // for insight and no longer blocks execution of an approved signal.
+  const scoreOk = forceExecute || isTrade || score >= minScore;
 
   if (!isTrade || !scoreOk) {
     return {
