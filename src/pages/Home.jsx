@@ -9,6 +9,7 @@ import { logNotification } from "@/lib/notifications";
 import RobotStartModal from "@/components/RobotStartModal";
 import HolographicHero from "@/components/dashboard/hud/HolographicHero";
 import TerminalScanner from "@/components/dashboard/TerminalScanner";
+import RedLinePanel from "@/components/dashboard/RedLinePanel";
 import HudPanel from "@/components/dashboard/hud/HudPanel";
 import { getStrategyTimeframes } from "@/lib/strategyTimeframes";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
@@ -687,6 +688,9 @@ export default function Home() {
             connected={connected}
           />
         </HudPanel>
+
+        {/* RED LINE SMA50 M1 — primary direction filter for XAU */}
+        <RedLinePanel />
 
       </div>
 

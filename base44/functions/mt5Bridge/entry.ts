@@ -134,6 +134,11 @@ function normalizeIndicators(payload) {
     adx: i.adx_14 ?? i.adx ?? null,
     atr: i.atr_14 ?? i.atr ?? null,
     emaSlope: i.ema_slope ?? null,
+    // Red Line SMA50 M1 — published by the EA; null until the EA sends them.
+    sma50M1: i.sma_50_m1 ?? null,
+    sma50M1Now: i.sma_50_m1_now ?? null,
+    m1Close: i.m1_close ?? null,
+    m1BarTime: i.m1_bar_time ?? null,
   };
 }
 
@@ -650,6 +655,12 @@ Deno.serve(async (req) => {
         spread_pips: ind.spread, spread: ind.spread,
         bid: ind.bid, ask: ind.ask,
         ema_slope: ind.emaSlope,
+        // Red Line SMA50 M1 (EA push). Passed through so the decision engine and
+        // the dashboard read the same values; null when the EA does not send them.
+        sma_50_m1: ind.sma50M1,
+        sma_50_m1_now: ind.sma50M1Now,
+        m1_close: ind.m1Close,
+        m1_bar_time: ind.m1BarTime,
       };
 
       const price = ind.bid ?? ind.ask;

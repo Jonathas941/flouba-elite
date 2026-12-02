@@ -505,6 +505,39 @@ async function aiFallbackTradeDecision(base44, cfg, account, userId) {
   };
 }
 
+// ── Red Line SMA50 M1 — primary direction filter for XAU ──────────────────
+// The bar-level verdict is taken ONCE per closed M1 candle (m1_bar_time is the
+// key). The live price confirmation is re-checked on every evaluation, so a
+// price that has crossed back over the line still blocks the trade. There is no
+// EMA fallback: a missing value means NO TRADE.
+const RED_LINE_DEFAULTS = {
+  enabled: true,
+  sma_period: 50,
+  timeframe: "M1",
+  method: "Simple",
+  allowed_direction: "BOTH",
+};
+
+async function loadRedLineSettings(base44, userId) {
+  const rows = await base44.asServiceRole.entities.RedLineSettings
+    .filter({ created_by_id: userId }, "-created_date", 1)
+    .catch(() => []);
+  const list = Array.isArray(rows) ? rows : (rows?.items || []);
+  return list[0] || null;
+}
+
+function redLineBarDecision(close, sma) {
+  if (close == null || sma == null) {
+    return { dir: null, reason: "Waiting for SMA50 M1 data from EA" };
+  }
+  if (close === sma) {
+    return { dir: null, reason: "Last closed M1 candle closed exactly on the SMA50 — no trade." };
+  }
+  return close > sma
+    ? { dir: "BUY", reason: "Last closed M1 candle closed above SMA50." }
+    : { dir: "SELL", reason: "Last closed M1 candle closed below SMA50." };
+}
+
 Deno.serve(async (req) => {
   try {
     const bodyText = await req.text().catch(() => "{}");
@@ -599,6 +632,11 @@ Deno.serve(async (req) => {
         bid: num(i.bid),
         ask: num(i.ask),
         spread_pips: num(i.spread_pips ?? i.spread),
+        // Red Line SMA50 M1 — straight from the EA push, never derived here.
+        sma_50_m1: num(i.sma_50_m1),
+        sma_50_m1_now: num(i.sma_50_m1_now),
+        m1_close: num(i.m1_close),
+        m1_bar_time: i.m1_bar_time ?? null,
       };
       const bid = num(i.bid), ask = num(i.ask);
       if (bid != null) quote = { bid, ask: ask ?? bid, spread: i.spread_pips != null ? Number(i.spread_pips) : (i.spread != null ? Number(i.spread) : ((ask ?? bid) - bid)) };
@@ -685,6 +723,77 @@ Deno.serve(async (req) => {
 
     // ── Detect regime ──
     const price = quote?.bid;
+
+    // ── Red Line SMA50 M1 — primary direction filter for XAU ──
+    // Resolved before the pillars so it can replace the EMA trend gate.
+    const redLineCfg = { ...RED_LINE_DEFAULTS, ...(await loadRedLineSettings(base44, userId) || {}) };
+    const isGold = String(symbol).toUpperCase().startsWith("XAU");
+    const redLineEnabled = redLineCfg.enabled !== false && isGold;
+    const rlClose = num(ind?.m1_close);
+    const rlSma = num(ind?.sma_50_m1);
+    const rlSmaNow = num(ind?.sma_50_m1_now);
+    const rlBarTime = ind?.m1_bar_time ?? null;
+    const rlBid = num(ind?.bid) ?? price ?? null;
+
+    let rlDirection = null;
+    let rlReason = "";
+    let rlBlockedBy = null;
+
+    if (redLineEnabled) {
+      const bar = redLineBarDecision(rlClose, rlSma);
+      // One decision per closed M1 candle: reuse the stored verdict for this bar.
+      const sameBar = rlBarTime != null && redLineCfg.last_bar_time != null
+        && String(rlBarTime) === String(redLineCfg.last_bar_time);
+      const cachedDir = sameBar && (redLineCfg.last_decision === "BUY" || redLineCfg.last_decision === "SELL")
+        ? redLineCfg.last_decision : null;
+      rlDirection = sameBar ? cachedDir : bar.dir;
+      rlReason = sameBar ? (redLineCfg.last_reason || bar.reason) : bar.reason;
+
+      if (rlClose == null || rlSma == null || rlBarTime == null) {
+        rlDirection = null;
+        rlReason = "Waiting for SMA50 M1 data from EA";
+        rlBlockedBy = "no_data";
+      } else if (!rlDirection) {
+        rlBlockedBy = "on_line";
+      } else if (rlSmaNow == null || rlBid == null) {
+        rlDirection = null;
+        rlReason = "Waiting for SMA50 M1 data from EA — current SMA50 or price missing.";
+        rlBlockedBy = "no_data";
+      } else if (rlDirection === "BUY" && !(rlBid > rlSmaNow)) {
+        rlDirection = null;
+        rlReason = "Price crossed back below the SMA50 M1 — BUY blocked.";
+        rlBlockedBy = "price_crossed";
+      } else if (rlDirection === "SELL" && !(rlBid < rlSmaNow)) {
+        rlDirection = null;
+        rlReason = "Price crossed back above the SMA50 M1 — SELL blocked.";
+        rlBlockedBy = "price_crossed";
+      } else if (redLineCfg.allowed_direction === "BUY ONLY" && rlDirection !== "BUY") {
+        rlDirection = null;
+        rlReason = "Red Line SELL signal ignored — allowed direction is BUY ONLY.";
+        rlBlockedBy = "direction_filter";
+      } else if (redLineCfg.allowed_direction === "SELL ONLY" && rlDirection !== "SELL") {
+        rlDirection = null;
+        rlReason = "Red Line BUY signal ignored — allowed direction is SELL ONLY.";
+        rlBlockedBy = "direction_filter";
+      } else {
+        // Never trade against a position already open on this symbol.
+        const rlSym = String(symbol).toUpperCase();
+        const rlBase = rlSym.replace(/[MS]$/i, "");
+        const openOpposite = (positions || []).filter((p) => {
+          const ps = String(p.symbol || "").toUpperCase();
+          if (ps !== rlSym && !ps.startsWith(rlBase)) return false;
+          const t = String(p.type || p.direction || "").toLowerCase();
+          const dir = (t.includes("buy") || t === "0") ? "BUY" : (t.includes("sell") || t === "1") ? "SELL" : null;
+          return dir != null && dir !== rlDirection;
+        });
+        if (openOpposite.length > 0) {
+          rlReason = `Red Line ${rlDirection} blocked — an opposite position is already open on ${symbol}.`;
+          rlDirection = null;
+          rlBlockedBy = "opposite_position";
+        }
+      }
+    }
+
     const ema20 = num(ind?.ema_20 ?? ind?.ema20);
     const ema50 = num(ind?.ema_50 ?? ind?.ema50);
     const ema200 = num(ind?.ema_200 ?? ind?.ema200);
@@ -798,16 +907,24 @@ Deno.serve(async (req) => {
     const modeAdxPass = p4aAdx.score >= 0 || (num(ind?.adx) == null) ? true : (num(ind?.adx) ?? 0) >= modeAdxMin;
 
     // ── Hard gates: must ALL pass to even consider a trade ──
-    const hardPass = historyAvailable && p7Risk.pass && p8Session.pass && p6Spread.pass && p9News.pass && p2Trend.pass;
+    // On XAU the red line IS the direction gate; the EMA trend pillar stays
+    // visible but no longer decides direction and never overrides the red line.
+    const hardPass = historyAvailable && p7Risk.pass && p8Session.pass && p6Spread.pass && p9News.pass
+      && (redLineEnabled ? rlDirection != null : p2Trend.pass);
 
-    const direction = p2Trend.direction || (regimeDir === "Bullish" ? "BUY" : regimeDir === "Bearish" ? "SELL" : null);
+    const direction = redLineEnabled
+      ? rlDirection
+      : (p2Trend.direction || (regimeDir === "Bullish" ? "BUY" : regimeDir === "Bearish" ? "SELL" : null));
 
     let decision = "NO_TRADE";
     let reason = "";
     let tradeParams = null;
 
     // Find first failed gate for a clear rejection reason
-    if (!hardPass) {
+    if (redLineEnabled && !rlDirection) {
+      decision = "NO_TRADE";
+      reason = rlReason;
+    } else if (!hardPass) {
       const failedGate = pillars.find((p) => !p.pass && ["risk", "session", "spread", "news", "trend"].includes(p.key));
       decision = "NO_TRADE";
       reason = !historyAvailable
@@ -899,7 +1016,8 @@ Deno.serve(async (req) => {
           });
           if (!recoveryParams) {
             recoveryAction = { active: false, reason: "Recovery skipped — no valid risk-sized lot / ATR stop for this account." };
-          } else if (recoveryCount < recoveryMax && (trendConfirms || !requireConfirm)) {
+          } else if (recoveryCount < recoveryMax && (trendConfirms || !requireConfirm)
+            && (!redLineEnabled || dominantDir === rlDirection)) {
             const recoveryLotMult = 1; // no lot multiplier: risk-sized like any other trade
             const recoveryLot = recoveryParams.lot_size;
             const slDist = recoveryParams.sl_distance;
@@ -935,6 +1053,44 @@ Deno.serve(async (req) => {
             recoveryAction = { active: false, reason: `Drawdown ${drawdownPct.toFixed(1)}% but trend does not confirm ${dominantDir}. Waiting for confirmation signal.` };
           }
         }
+      }
+    }
+
+    // ── Red Line decision log — one entry per closed M1 candle ──
+    let redLineLog = null;
+    if (redLineEnabled) {
+      const isNewBar = rlBarTime == null || redLineCfg.last_bar_time == null
+        || String(rlBarTime) !== String(redLineCfg.last_bar_time);
+      const entry = {
+        bar_time: rlBarTime,
+        m1_close: rlClose,
+        sma_50_m1: rlSma,
+        bid: rlBid,
+        decision: rlDirection || "NO TRADE",
+        reason: rlReason,
+        at: new Date().toISOString(),
+      };
+      const prevLog = Array.isArray(redLineCfg.log) ? redLineCfg.log : [];
+      // Only a real closed candle creates a log entry — no duplicates while the
+      // EA has not published the SMA50 M1 fields yet.
+      redLineLog = (isNewBar && rlBarTime != null) ? [entry, ...prevLog].slice(0, 50) : prevLog;
+      const patch = {
+        last_bar_time: rlBarTime,
+        last_decision: entry.decision,
+        last_reason: rlReason,
+        last_m1_close: rlClose,
+        last_sma_50_m1: rlSma,
+        last_sma_50_m1_now: rlSmaNow,
+        last_bid: rlBid,
+        evaluated_at: entry.at,
+        log: redLineLog,
+      };
+      if (redLineCfg.id) {
+        await base44.asServiceRole.entities.RedLineSettings.update(redLineCfg.id, patch).catch(() => {});
+      } else {
+        await base44.asServiceRole.entities.RedLineSettings.create({
+          ...RED_LINE_DEFAULTS, ...patch, created_by_id: userId,
+        }).catch(() => {});
       }
     }
 
@@ -985,6 +1141,27 @@ Deno.serve(async (req) => {
       news_safe: p9News.pass,
       safety,
       recovery: recoveryAction,
+      red_line: redLineEnabled ? {
+        enabled: true,
+        sma_period: redLineCfg.sma_period ?? 50,
+        timeframe: redLineCfg.timeframe ?? "M1",
+        method: redLineCfg.method ?? "Simple",
+        allowed_direction: redLineCfg.allowed_direction ?? "BOTH",
+        sma_50_m1: rlSma,
+        sma_50_m1_now: rlSmaNow,
+        m1_close: rlClose,
+        m1_bar_time: rlBarTime,
+        bid: rlBid,
+        decision: rlDirection || "NO TRADE",
+        reason: rlReason,
+        blocked_by: rlBlockedBy,
+        data_available: rlClose != null && rlSma != null && rlBarTime != null,
+        log: redLineLog,
+      } : {
+        enabled: false,
+        decision: "NO TRADE",
+        reason: isGold ? "Red Line rule disabled in settings." : "Red Line rule applies to XAU symbols only.",
+      },
       robot_running: robotRunning,
       checked_at: new Date().toISOString(),
     });

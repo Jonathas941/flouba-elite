@@ -22,6 +22,7 @@ import AccountSwitcher from "@/components/dashboard/AccountSwitcher";
 import TradeManagerCard from "@/components/dashboard/TradeManagerCard";
 import TrailingStopSettings from "@/components/settings/TrailingStopSettings";
 import BasketExitSettings from "@/components/settings/BasketExitSettings";
+import RedLineSettingsPanel from "@/components/settings/RedLineSettingsPanel";
 
 export default function Settings() {
   const [s, setS] = useState(null);
@@ -240,6 +241,8 @@ export default function Settings() {
 
         {/* Strategy Timeframe Engine */}
         <StrategyTimeframePanel settings={botSettings} />
+
+        <RedLineSettingsPanel />
 
         {/* Adaptive Strategy Manager */}
         <AdaptiveStrategyPanel connected={connected} settings={botSettings} />
