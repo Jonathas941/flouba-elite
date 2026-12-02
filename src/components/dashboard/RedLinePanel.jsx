@@ -31,7 +31,7 @@ export default function RedLinePanel() {
   const hasData = sma != null && close != null;
 
   let badge = {
-    label: "WAITING FOR SMA50 M1 DATA FROM EA",
+    label: "WAITING FOR SMA50 M1 DATA — FILTER INACTIVE",
     color: "#9ca3af",
     bg: "rgba(255,255,255,0.04)",
     border: "rgba(255,255,255,0.14)",

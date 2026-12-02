@@ -126,7 +126,7 @@ export default function RedLineSettingsPanel() {
         <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,204,66,0.07)", border: "1px solid rgba(255,204,66,0.28)" }}>
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
           <p className="text-[10px] text-amber-200/80 leading-relaxed">
-            Waiting for SMA50 M1 data from EA. While these values are missing the engine takes no XAU trades.
+            Waiting for SMA50 M1 data from EA. Until it sends them the red line filter stays inactive and the trend logic decides.
           </p>
         </div>
       )}

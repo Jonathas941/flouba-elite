@@ -750,20 +750,22 @@ Deno.serve(async (req) => {
       rlReason = sameBar ? (redLineCfg.last_reason || bar.reason) : bar.reason;
 
       if (rlClose == null || rlSma == null || rlBarTime == null) {
+        // EA does not publish the SMA50 M1 fields yet. The rule cannot decide, so
+        // it stays INACTIVE (never blocks) instead of halting every XAU trade.
         rlDirection = null;
-        rlReason = "Waiting for SMA50 M1 data from EA";
+        rlReason = "Waiting for SMA50 M1 data from EA — red line inactive, trend logic decides.";
         rlBlockedBy = "no_data";
       } else if (!rlDirection) {
         rlBlockedBy = "on_line";
-      } else if (rlSmaNow == null || rlBid == null) {
+      } else if (rlBid == null) {
         rlDirection = null;
-        rlReason = "Waiting for SMA50 M1 data from EA — current SMA50 or price missing.";
+        rlReason = "Waiting for price from EA — red line cannot be confirmed.";
         rlBlockedBy = "no_data";
-      } else if (rlDirection === "BUY" && !(rlBid > rlSmaNow)) {
+      } else if (rlDirection === "BUY" && !(rlBid > (rlSmaNow ?? rlSma))) {
         rlDirection = null;
         rlReason = "Price crossed back below the SMA50 M1 — BUY blocked.";
         rlBlockedBy = "price_crossed";
-      } else if (rlDirection === "SELL" && !(rlBid < rlSmaNow)) {
+      } else if (rlDirection === "SELL" && !(rlBid < (rlSmaNow ?? rlSma))) {
         rlDirection = null;
         rlReason = "Price crossed back above the SMA50 M1 — SELL blocked.";
         rlBlockedBy = "price_crossed";
@@ -793,6 +795,10 @@ Deno.serve(async (req) => {
         }
       }
     }
+
+    // The rule is only ARMED once the EA actually publishes the SMA50 M1 fields.
+    // Missing data means "inactive", never "no trade".
+    const redLineArmed = redLineEnabled && rlClose != null && rlSma != null && rlBarTime != null;
 
     const ema20 = num(ind?.ema_20 ?? ind?.ema20);
     const ema50 = num(ind?.ema_50 ?? ind?.ema50);
@@ -907,12 +913,13 @@ Deno.serve(async (req) => {
     const modeAdxPass = p4aAdx.score >= 0 || (num(ind?.adx) == null) ? true : (num(ind?.adx) ?? 0) >= modeAdxMin;
 
     // ── Hard gates: must ALL pass to even consider a trade ──
-    // On XAU the red line IS the direction gate; the EMA trend pillar stays
-    // visible but no longer decides direction and never overrides the red line.
+    // When the red line is ARMED on XAU it IS the direction gate; the EMA trend
+    // pillar stays visible but never overrides it. When it has no data it is
+    // inactive and the normal trend logic decides, so the robot keeps trading.
     const hardPass = historyAvailable && p7Risk.pass && p8Session.pass && p6Spread.pass && p9News.pass
-      && (redLineEnabled ? rlDirection != null : p2Trend.pass);
+      && (redLineArmed ? rlDirection != null : p2Trend.pass);
 
-    const direction = redLineEnabled
+    const direction = redLineArmed
       ? rlDirection
       : (p2Trend.direction || (regimeDir === "Bullish" ? "BUY" : regimeDir === "Bearish" ? "SELL" : null));
 
@@ -921,7 +928,7 @@ Deno.serve(async (req) => {
     let tradeParams = null;
 
     // Find first failed gate for a clear rejection reason
-    if (redLineEnabled && !rlDirection) {
+    if (redLineArmed && !rlDirection) {
       decision = "NO_TRADE";
       reason = rlReason;
     } else if (!hardPass) {
@@ -1017,7 +1024,7 @@ Deno.serve(async (req) => {
           if (!recoveryParams) {
             recoveryAction = { active: false, reason: "Recovery skipped — no valid risk-sized lot / ATR stop for this account." };
           } else if (recoveryCount < recoveryMax && (trendConfirms || !requireConfirm)
-            && (!redLineEnabled || dominantDir === rlDirection)) {
+            && (!redLineArmed || dominantDir === rlDirection)) {
             const recoveryLotMult = 1; // no lot multiplier: risk-sized like any other trade
             const recoveryLot = recoveryParams.lot_size;
             const slDist = recoveryParams.sl_distance;
@@ -1143,6 +1150,7 @@ Deno.serve(async (req) => {
       recovery: recoveryAction,
       red_line: redLineEnabled ? {
         enabled: true,
+        armed: redLineArmed,
         sma_period: redLineCfg.sma_period ?? 50,
         timeframe: redLineCfg.timeframe ?? "M1",
         method: redLineCfg.method ?? "Simple",
