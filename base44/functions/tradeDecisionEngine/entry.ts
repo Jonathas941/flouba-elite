@@ -435,6 +435,14 @@ async function getAiSlTp(ind, regime, regimeDir, cfg) {
 }
 
 // ── SL / TP / Lot calculation ─────────────────────────────────────────────
+// Broker prices must sit on the symbol's tick grid: a gold price with five
+// decimals (3617.70857) is rejected by the bridge as an invalid stop loss.
+function priceDecimals(symbol) {
+  const s = String(symbol || "").toUpperCase();
+  if (/^(XAU|XAG|NAS|US30|US500|US2000|UK100|GER|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS|BTC|ETH)/.test(s)) return 2;
+  return 5;
+}
+
 function computeTradeParams(args) {
   const { direction, price, atr, spread, balance, cfg, symbol, aiSlMult, aiRr } = args;
   if (!direction || !price || !atr || !balance) return null;
@@ -478,13 +486,29 @@ function computeTradeParams(args) {
   lot = Math.min(lot, maxLot);
   if (!Number.isFinite(lot) || lot < 0.01) return null;
 
+  // The bridge enforces a hard 2% per-trade risk cap. On a small account the
+  // ATR stop risks more than that at the broker minimum lot, and the order is
+  // rejected (RISK_CAP_EXCEEDED). Tighten the stop to the cap instead of
+  // dropping the signal.
+  const SERVER_RISK_CAP_PCT = 2;
+  const serverBudget = balance * (SERVER_RISK_CAP_PCT / 100);
+  const riskPerPriceUnit = lot * dollarsPerLotPerPrice;
+  const maxSlDistance = riskPerPriceUnit > 0 ? serverBudget / riskPerPriceUnit : slDistance;
+  const capped = maxSlDistance < slDistance - 1e-9;
+  const finalSlDistance = capped ? maxSlDistance : slDistance;
+  const finalSlPrice = direction === "BUY" ? price - finalSlDistance : price + finalSlDistance;
+  const finalTpDistance = finalSlDistance * rr;
+  const finalTpPrice = direction === "BUY" ? price + finalTpDistance : price - finalTpDistance;
+
+  const priceFactor = Math.pow(10, priceDecimals(symbol));
   return {
     direction,
-    entry: price,
-    stop_loss: Math.round(slPrice * 100000) / 100000,
-    take_profit: Math.round(tpPrice * 100000) / 100000,
-    sl_distance: Math.round(slDistance * 100000) / 100000,
-    tp_distance: Math.round(tpDistance * 100000) / 100000,
+    entry: Math.round(price * priceFactor) / priceFactor,
+    stop_loss: Math.round(finalSlPrice * priceFactor) / priceFactor,
+    take_profit: Math.round(finalTpPrice * priceFactor) / priceFactor,
+    sl_distance: Math.round(finalSlDistance * 100000) / 100000,
+    tp_distance: Math.round(finalTpDistance * 100000) / 100000,
+    sl_capped: capped,
     risk_reward: rr,
     risk_amount: Math.round(riskAmount * 100) / 100,
     lot_size: lot,
