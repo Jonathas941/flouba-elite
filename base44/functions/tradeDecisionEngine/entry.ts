@@ -490,23 +490,31 @@ function computeTradeParams(args) {
   // ATR stop risks more than that at the broker minimum lot, and the order is
   // rejected (RISK_CAP_EXCEEDED). Tighten the stop to the cap instead of
   // dropping the signal.
+  // The bridge measures that cap from the LIVE price at validation time, not from
+  // the snapshot we sized against, so we only use a share of the budget: price
+  // drift between our quote and the server's check can never push us over it.
+  // The stop is also rounded TOWARD the market, so rounding never adds risk.
   const SERVER_RISK_CAP_PCT = 2;
-  const serverBudget = balance * (SERVER_RISK_CAP_PCT / 100);
+  const SAFETY_SHARE = 0.6;
+  const serverBudget = balance * (SERVER_RISK_CAP_PCT / 100) * SAFETY_SHARE;
   const riskPerPriceUnit = lot * dollarsPerLotPerPrice;
   const maxSlDistance = riskPerPriceUnit > 0 ? serverBudget / riskPerPriceUnit : slDistance;
   const capped = maxSlDistance < slDistance - 1e-9;
   const finalSlDistance = capped ? maxSlDistance : slDistance;
-  const finalSlPrice = direction === "BUY" ? price - finalSlDistance : price + finalSlDistance;
-  const finalTpDistance = finalSlDistance * rr;
-  const finalTpPrice = direction === "BUY" ? price + finalTpDistance : price - finalTpDistance;
-
   const priceFactor = Math.pow(10, priceDecimals(symbol));
+  const rawSl = direction === "BUY" ? price - finalSlDistance : price + finalSlDistance;
+  const finalSlPrice = direction === "BUY"
+    ? Math.ceil(rawSl * priceFactor) / priceFactor
+    : Math.floor(rawSl * priceFactor) / priceFactor;
+  const finalSlDistanceRounded = Math.abs(price - finalSlPrice);
+  const finalTpDistance = finalSlDistanceRounded * rr;
+  const finalTpPrice = direction === "BUY" ? price + finalTpDistance : price - finalTpDistance;
   return {
     direction,
     entry: Math.round(price * priceFactor) / priceFactor,
     stop_loss: Math.round(finalSlPrice * priceFactor) / priceFactor,
     take_profit: Math.round(finalTpPrice * priceFactor) / priceFactor,
-    sl_distance: Math.round(finalSlDistance * 100000) / 100000,
+    sl_distance: Math.round(finalSlDistanceRounded * 100000) / 100000,
     tp_distance: Math.round(finalTpDistance * 100000) / 100000,
     sl_capped: capped,
     risk_reward: rr,
