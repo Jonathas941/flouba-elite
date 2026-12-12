@@ -234,8 +234,6 @@ Deno.serve(async (req) => {
     let body = {};
     try { body = JSON.parse(bodyText); } catch { body = {}; }
     const { action, ...params } = body;
-    // Call-volume trace (who/what is polling): action + caller + page that sent it.
-    console.log(`[mt5Bridge] call action=${action} user=${String(user.id).slice(-6)} ref=${(req.headers.get("referer") || "-").replace(/^https?:\/\/[^/]+/, "").slice(0, 60)}`);
 
     // The bridge host comes ONLY from the FLOUBA_BACKEND_URL secret. When it is
     // missing or empty we fail fast: no retry, no fallback host, no other call.
