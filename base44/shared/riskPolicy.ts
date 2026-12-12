@@ -159,7 +159,7 @@ export function contractSizeFor(symbol) {
   if (s.startsWith("XAU")) return 100;
   if (s.startsWith("XAG")) return 5000;
   if (s.startsWith("BTC") || s.startsWith("ETH")) return 1;
-  if (/^(NAS|US30|US500|US2000|UK100|GER|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS)/.test(s)) return 1;
+  if (/^(NAS|USTEC|US100|NDX|US30|DJ30|WS30|US500|SPX|US2000|UK100|GER|DE30|DE40|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS)/.test(s)) return 1;
   if (/^[A-Z]{6}$/.test(s)) return 100000;
   return 100;
 }
