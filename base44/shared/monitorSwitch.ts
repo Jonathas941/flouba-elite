@@ -9,7 +9,9 @@
 // workflow keeps whatever status it has.
 
 const APP_ID = "6a437ad84dc8721fedd64296";
-const TRAILING_WORKFLOW_ID = "6a72d9e3b3f32095713fd5c7";
+// Recreated 2026-12-12 (the old 6a72d9e3b3f32095713fd5c7 no longer existed, so the
+// monitor never ran). Override with the TRAILING_WORKFLOW_ID secret if it is recreated again.
+const TRAILING_WORKFLOW_ID = (Deno.env.get("TRAILING_WORKFLOW_ID") || "6b1cf48a390c2ffafee1780d").trim();
 
 export async function setTrailingMonitor(active: boolean): Promise<{ ok: boolean; status?: string; error?: string }> {
   const token = (Deno.env.get("BASE44_PAT") || "").trim();
