@@ -116,13 +116,10 @@ export default function Layout() {
     <div className="min-h-screen relative">
       <Sidebar />
 
-      <main
-        className={cn(
-          "relative mx-auto lg:ml-[232px] pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-6",
-          isDashboard ? "w-full" : "max-w-md lg:max-w-3xl lg:mx-auto lg:pl-[232px] lg:ml-0"
-        )}
-      >
-        <Outlet />
+      <main className="relative lg:pl-[232px] pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-6">
+        <div className={cn("relative mx-auto", isDashboard ? "w-full max-w-[1280px]" : "max-w-md lg:max-w-3xl")}>
+          <Outlet />
+        </div>
       </main>
 
       {/* Mobile bottom bar */}
