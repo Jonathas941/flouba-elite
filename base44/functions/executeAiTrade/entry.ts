@@ -6,7 +6,7 @@ import { sizeLotForRisk, contractSizeFor, MAX_RISK_PERCENTAGE, effectivePerTrade
 // 5 for FX), otherwise the stop is rejected as invalid or lands off-market.
 function priceDecimals(symbol) {
   const s = String(symbol || "").toUpperCase();
-  if (/^(XAU|XAG|NAS|US30|US500|US2000|UK100|GER|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS|BTC|ETH)/.test(s)) return 2;
+  if (/^(XAU|XAG|NAS|USTEC|US100|NDX|US30|DJ30|WS30|SPX|DE30|DE40|US500|US2000|UK100|GER|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS|BTC|ETH)/.test(s)) return 2;
   return 5;
 }
 
