@@ -147,7 +147,9 @@ Deno.serve(async (req) => {
       const isAuth = await base44.auth.isAuthenticated().catch(() => false);
       if (!isAuth) return Response.json({ error: "Unauthorized" }, { status: 401 });
       const user = await base44.auth.me().catch(() => null);
-      if (user) userId = user.id;
+      // The scheduled workflow runs as the app owner (admin): with no explicit
+      // user_id an admin run covers EVERY account. Anyone else only gets their own.
+      if (user && !(user.role === "admin" && !body.user_id)) userId = user.id;
     }
 
     let targetSettings;
