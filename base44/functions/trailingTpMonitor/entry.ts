@@ -575,6 +575,7 @@ Deno.serve(async (req) => {
       monitorSwitch = await setTrailingMonitor(false);
     }
 
+    console.log(`[trailingTpMonitor] scope=${userId ? "single-user" : "all"} fetched=${fetchedAccounts} flat=${flatAccounts} switch=${JSON.stringify(monitorSwitch)} results=${JSON.stringify(results.map(r => ({ skipped: r.skipped, positions: r.positions })))}`);
     return Response.json({
       ok: true,
       monitor_switch: monitorSwitch,
