@@ -853,7 +853,12 @@ Deno.serve(async (req) => {
 
     // ── risk_status: GET /risk/status — today's risk status (killed / active / limits hit) ──
     if (action === "risk_status") {
-      const r = await bridgeCall("GET", "/risk/status").catch(() => ({ ok: false, status: 0 }));
+      // The VPS server has no /risk/status route: once it answers 404, skip it
+      // for the life of this isolate and go straight to the fallback.
+      const r = (globalThis as any).__noRiskStatusRoute
+        ? { ok: false, status: 404 }
+        : await bridgeCall("GET", "/risk/status").catch(() => ({ ok: false, status: 0 }));
+      if (r.status === 404) (globalThis as any).__noRiskStatusRoute = true;
       if (r.ok) return Response.json({ ok: r.ok, status: r.status, data: r.data, error: r.error || null });
       // Fallback (VPS server has no /risk/status): build today's status from
       // account + positions + closed-trade history the EA already syncs.
