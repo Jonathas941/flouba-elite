@@ -11,6 +11,7 @@ import TerminalScanner from "@/components/dashboard/TerminalScanner";
 import RedLinePanel from "@/components/dashboard/RedLinePanel";
 import { getStrategyTimeframes } from "@/lib/strategyTimeframes";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
+import { loadOwnTvSettings } from "@/lib/tvSettings";
 
 const PAIR_META = {
   XAUUSD:   { label: "Gold / US Dollar",       icon: "🥇" },
@@ -350,8 +351,7 @@ export default function Home() {
       // signals. Without it, all incoming alerts are rejected at line 123.
       let tvEnabled = true;
       try {
-        const tvList = await base44.entities.TradingViewSettings.list("-created_date");
-        const tv = tvList?.[0];
+        const tv = await loadOwnTvSettings();
         if (tv) {
           await base44.entities.TradingViewSettings.update(tv.id, {
             auto_trading_enabled: true,
@@ -460,8 +460,7 @@ export default function Home() {
     // unexpectedly enable live trading.
     let tvDisabled = true;
     try {
-      const tvList = await base44.entities.TradingViewSettings.list("-created_date");
-      const tv = tvList?.[0];
+      const tv = await loadOwnTvSettings();
       if (tv && tv.auto_trading_enabled) {
         await base44.entities.TradingViewSettings.update(tv.id, { auto_trading_enabled: false });
       }
