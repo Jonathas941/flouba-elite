@@ -1,16 +1,14 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Play, Square, WifiOff } from "lucide-react";
+import { Play, Square, WifiOff, Crown, Bell, Wallet, TrendingUp, Trophy, BarChart3, Settings, ShieldCheck, CheckCircle2, Globe2, Star, Flower2, Shield, Scale, Gem, Infinity as InfinityIcon } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import { logNotification } from "@/lib/notifications";
 import RobotStartModal from "@/components/RobotStartModal";
-import HolographicHero from "@/components/dashboard/hud/HolographicHero";
 import TerminalScanner from "@/components/dashboard/TerminalScanner";
 import RedLinePanel from "@/components/dashboard/RedLinePanel";
-import HudPanel from "@/components/dashboard/hud/HudPanel";
 import { getStrategyTimeframes } from "@/lib/strategyTimeframes";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
 
@@ -32,7 +30,50 @@ const PAIR_META = {
   BTCUSDm:  { label: "Bitcoin / USD (Micro)",  icon: "₿" },
 };
 
-const ROBOT_IMG = "https://media.base44.com/images/public/6a437ad84dc8721fedd64296/586a57cc0_generated_image.png";
+const HERO_IMG = "https://media.base44.com/images/public/6a437ad84dc8721fedd64296/624f6ac6a2c5ec71e749be063095adfd_flouba_hero_angel.jpg";
+const FOOTER_IMG = "https://media.base44.com/images/public/6a437ad84dc8721fedd64296/ddbe5f5d5b529dff30a20813c48fec88_flouba_footer_2027.jpg";
+
+const VIRTUES = [
+  { label: "Spiritual Balance", Icon: Flower2 },
+  { label: "Protection", Icon: Shield },
+  { label: "Justice", Icon: Scale },
+  { label: "Wisdom", Icon: Gem },
+  { label: "Abundance", Icon: InfinityIcon },
+];
+
+const TIMEFRAMES = [
+  { l: "M1", v: "1" }, { l: "M5", v: "5" }, { l: "M15", v: "15" }, { l: "M30", v: "30" },
+  { l: "H1", v: "60" }, { l: "H4", v: "240" }, { l: "D1", v: "D" },
+];
+
+// MT5 symbol -> TradingView symbol for the embedded chart (no backend calls).
+function TV_SYMBOL(sym) {
+  const s = String(sym || "XAUUSD").toUpperCase().replace(/[MS]$/, "");
+  if (s.startsWith("XAU")) return "OANDA:XAUUSD";
+  if (s.startsWith("XAG")) return "OANDA:XAGUSD";
+  if (/^(NAS|USTEC|US100|NDX)/.test(s)) return "OANDA:NAS100USD";
+  if (/^(US30|DJ30|WS30)/.test(s)) return "OANDA:US30USD";
+  if (/^(US500|SPX)/.test(s)) return "OANDA:SPX500USD";
+  if (s.startsWith("BTC")) return "BITSTAMP:BTCUSD";
+  if (s.startsWith("ETH")) return "BITSTAMP:ETHUSD";
+  if (/^[A-Z]{6}$/.test(s)) return "FX:" + s;
+  return "OANDA:XAUUSD";
+}
+
+function computePerf(closed) {
+  if (!closed?.length) return { totalProfit: null, winRate: null, profitFactor: null, trades: 0 };
+  const profits = closed.map((t) => Number(t.profit) || 0);
+  const wins = profits.filter((p) => p > 0);
+  const losses = profits.filter((p) => p < 0);
+  const grossWin = wins.reduce((a, b) => a + b, 0);
+  const grossLoss = Math.abs(losses.reduce((a, b) => a + b, 0));
+  return {
+    totalProfit: profits.reduce((a, b) => a + b, 0),
+    winRate: (wins.length / closed.length) * 100,
+    profitFactor: grossLoss > 0 ? grossWin / grossLoss : wins.length > 0 ? 999 : 0,
+    trades: closed.length,
+  };
+}
 
 function isCreditLimitError(error) {
   const message = typeof error === "string"
@@ -58,6 +99,8 @@ export default function Home() {
   const [botSettings, setBotSettings] = useState(null);
   const [riskKilled, setRiskKilled] = useState(false);
   const [backendNotConfigured, setBackendNotConfigured] = useState(false);
+  const [perf, setPerf] = useState({ totalProfit: null, winRate: null, profitFactor: null, trades: null });
+  const [tf, setTf] = useState("60");
 
   const pollRef = useRef(null);
   const slowPollRef = useRef(null);
@@ -155,6 +198,9 @@ export default function Home() {
       base44.functions.invoke("mt5Bridge", { action: "risk_status" }).then((r) => {
         setRiskKilled(r?.data?.ok && (r.data.data?.killed === true || r.data.data?.status === "killed"));
       }).catch(() => {});
+      base44.entities.Trade.filter({ status: "Closed" }, "-closed_at", 1000)
+        .then((rows) => setPerf(computePerf(rows || [])))
+        .catch(() => {});
       if (settingsRes?.length > 0) {
         settingsRef.current = settingsRes[0];
         setBotSettings(settingsRes[0]);
@@ -445,10 +491,10 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" style={{ boxShadow: "0 0 18px rgba(255,0,0,0.4)" }} />
-          <p className="font-heading text-[10px] tracking-[0.3em] text-red-500/70">FLOUBA ELITE</p>
+          <div className="w-12 h-12 border-2 border-[#F5C542]/25 border-t-[#F5C542] rounded-full animate-spin" style={{ boxShadow: "0 0 22px rgba(245,197,66,0.45)" }} />
+          <p className="font-heading text-xs tracking-[0.4em] gold-text">FLOUBA ELITE</p>
         </div>
       </div>
     );
@@ -456,13 +502,10 @@ export default function Home() {
 
   const active = connected && ["Running", "Scanning Market", "Entering Trade", "Managing Position", "Signal Found", "Sending Order", "Trade Opened"].includes(robotStatus);
 
-  const fmt = (val) =>
-    connected && val != null ? `$${Number(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "--";
-  const fmtProfit = (val) => {
-    if (!connected || val == null) return "--";
-    const n = Number(val);
-    return (n >= 0 ? "+" : "-") + `$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const money = (val) => `$${Math.abs(Number(val)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (val) => (connected && val != null ? money(val) : "--");
+  const signed = (n) => `${n >= 0 ? "+" : "-"}${money(n)}`;
+  const pct = (n, digits = 2) => `${n >= 0 ? "+" : ""}${n.toFixed(digits)}%`;
 
   const pair = activePair || "XAUUSD";
   const pairMeta = PAIR_META[pair] || { label: pair, icon: "📊" };
@@ -474,6 +517,11 @@ export default function Home() {
   const startOfDayBalance = dailyPnl != null && account?.balance != null ? account.balance - dailyPnl : null;
   const changePct = connected && startOfDayBalance != null && startOfDayBalance > 0 ? (dailyPnl / startOfDayBalance) * 100 : null;
 
+  // Lifetime performance from the closed-trade journal (Trade entity)
+  const balance = account?.balance != null ? Number(account.balance) : null;
+  const startCapital = balance != null && perf.totalProfit != null ? balance - perf.totalProfit : null;
+  const totalReturnPct = startCapital && startCapital > 0 && perf.totalProfit != null ? (perf.totalProfit / startCapital) * 100 : null;
+
   const statusLabel = backendNotConfigured ? "BRIDGE NOT CONFIGURED"
     : active
     ? (robotStatus === "Running" ? "ROBOT IS RUNNING" : robotStatus.toUpperCase())
@@ -483,218 +531,326 @@ export default function Home() {
     : active
     ? "AI system is analyzing the market..."
     : reconnecting ? "Restoring MT5 link automatically…"
-    : connected ? "Press START to activate the robot." : "Connect your MT5 account to begin.";
-  const statusColor = backendNotConfigured ? "text-[#FF3131]" : active ? "text-[#F5C542]" : (reconnecting || connected) ? "text-amber-400" : "text-[#FF3131]";
-  const statusDot = backendNotConfigured ? "bg-[#FF3131]" : active ? "bg-[#F5C542]" : (reconnecting || connected) ? "bg-amber-400" : "bg-[#FF3131]";
+    : connected ? "Press BOT to activate the robot." : "Connect your MT5 account to begin.";
+  const statusColor = backendNotConfigured ? "text-[#FF4D5E]" : active ? "text-[#3BE477]" : (reconnecting || connected) ? "text-[#F5C542]" : "text-[#FF4D5E]";
+  const statusDot = backendNotConfigured ? "bg-[#FF4D5E]" : active ? "bg-[#3BE477]" : (reconnecting || connected) ? "bg-[#F5C542]" : "bg-[#FF4D5E]";
+
+  const autoMode = botSettings?.ai_auto_execute_enabled === true;
+  const riskProfile = botSettings?.trading_mode || "Balanced";
+  const riskPct = botSettings?.risk_percentage;
+  const dailyGoal = botSettings?.daily_profit_target_percent != null
+    ? `+${botSettings.daily_profit_target_percent}%`
+    : botSettings?.daily_profit_target_amount != null ? `+$${botSettings.daily_profit_target_amount}`
+    : botSettings?.daily_profit_target != null ? `+$${botSettings.daily_profit_target}` : "--";
+  const newsOn = botSettings?.news_filter !== false;
+  const tvSymbol = TV_SYMBOL(pair);
+
+  const banners = [
+    reconnecting && { key: "rc", tone: "gold", text: "RECONNECTING MT5…", icon: true },
+    backendNotConfigured && { key: "bk", tone: "red", text: "BRIDGE SERVER NOT CONFIGURED", icon: true },
+    dangerMode && { key: "dg", tone: "red", text: "DANGER MODE ACTIVE" },
+    riskKilled && { key: "ks", tone: "red", text: "KILL SWITCH ACTIVE" },
+  ].filter(Boolean);
 
   return (
     <div
-      className="min-h-screen bg-black flex flex-col w-full max-w-md sm:max-w-lg md:max-w-2xl lg:max-w-3xl xl:max-w-4xl mx-auto relative overflow-x-hidden transition-all"
+      className="relative min-h-screen w-full overflow-x-hidden px-3 sm:px-5 pt-3 pb-6 text-white"
       onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}
-      style={dangerMode ? { boxShadow: "inset 0 0 0 2px rgba(255,49,49,0.45), inset 0 0 80px rgba(255,49,49,0.12)" } : undefined}
+      style={dangerMode ? { boxShadow: "inset 0 0 0 2px rgba(255,77,94,0.45), inset 0 0 80px rgba(255,77,94,0.12)" } : undefined}
     >
       {pullY > 0 && (
         <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50" style={{ opacity: pullY / 60 }}>
-          <div className={`w-6 h-6 border-2 border-red-500/40 border-t-red-500 rounded-full ${refreshing ? "animate-spin" : ""}`} />
+          <div className={`w-6 h-6 border-2 border-[#F5C542]/40 border-t-[#F5C542] rounded-full ${refreshing ? "animate-spin" : ""}`} />
         </div>
       )}
 
-      {reconnecting && (
-        <motion.div
-          className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md z-[60] px-4 pt-2"
-          initial={{ y: -60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -60, opacity: 0 }}
-        >
-          <div className="rounded-xl flex items-center justify-center gap-2 py-2"
-            style={{ background: "rgba(255,204,66,0.15)", border: "1px solid rgba(255,204,66,0.45)", backdropFilter: "blur(12px)" }}>
-            <motion.span className="w-2 h-2 rounded-full bg-amber-400"
-              animate={{ opacity: [1, 0.2, 1], scale: [1, 1.4, 1] }}
-              transition={{ duration: 0.8, repeat: Infinity }}
-              style={{ boxShadow: "0 0 10px rgba(255,204,66,0.7)" }}
-            />
-            <WifiOff className="w-3.5 h-3.5 text-amber-400" />
-            <span className="font-heading font-black text-[11px] tracking-[0.25em] text-amber-400"
-              style={{ textShadow: "0 0 12px rgba(255,204,66,0.5)" }}>
-              RECONNECTING MT5…
-            </span>
-          </div>
-        </motion.div>
+      {banners.length > 0 && (
+        <div className="sticky top-2 z-[60] flex flex-col gap-2 mb-3">
+          {banners.map((b) => (
+            <motion.div key={b.key} initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+              className="rounded-xl flex items-center justify-center gap-2 py-2"
+              style={b.tone === "red"
+                ? { background: "rgba(179,18,31,0.25)", border: "1px solid rgba(255,77,94,0.6)", backdropFilter: "blur(12px)" }
+                : { background: "rgba(245,197,66,0.15)", border: "1px solid rgba(245,197,66,0.5)", backdropFilter: "blur(12px)" }}>
+              <motion.span className={`w-2 h-2 rounded-full ${b.tone === "red" ? "bg-[#FF4D5E]" : "bg-[#F5C542]"}`}
+                animate={{ opacity: [1, 0.2, 1], scale: [1, 1.4, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+              {b.icon && <WifiOff className={`w-3.5 h-3.5 ${b.tone === "red" ? "text-[#FF4D5E]" : "text-[#F5C542]"}`} />}
+              <span className={`font-heading font-black text-[11px] tracking-[0.25em] ${b.tone === "red" ? "text-[#FF4D5E]" : "text-[#F5C542]"}`}>{b.text}</span>
+            </motion.div>
+          ))}
+        </div>
       )}
 
-      {backendNotConfigured && (
-        <motion.div
-          className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md z-[60] px-4 pt-2"
-          initial={{ y: -60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-        >
-          <div className="rounded-xl flex items-center justify-center gap-2 py-2"
-            style={{ background: "rgba(255,49,49,0.18)", border: "1px solid rgba(255,49,49,0.55)", backdropFilter: "blur(12px)" }}>
-            <WifiOff className="w-3.5 h-3.5 text-[#FF3131]" />
-            <span className="font-heading font-black text-[11px] tracking-[0.25em] text-[#FF3131]">
-              BRIDGE SERVER NOT CONFIGURED
-            </span>
+      {/* ══════════ HERO — Yelahiah, Angel No. 44 ══════════ */}
+      <section className="relative overflow-hidden rounded-2xl"
+        style={{ border: "1.5px solid rgba(245,197,66,0.45)", boxShadow: "0 0 30px rgba(245,197,66,0.15)", background: "radial-gradient(ellipse at 50% 30%, rgba(245,140,40,0.25), transparent 60%), linear-gradient(180deg,#120406,#070304)" }}>
+        <div className="grid lg:grid-cols-[1fr_minmax(0,600px)_1fr] items-stretch">
+          {/* left: brand + angel */}
+          <div className="order-2 lg:order-1 relative z-10 flex flex-col justify-center gap-3 px-5 py-5 lg:py-8 text-center lg:text-left">
+            <div className="flex items-center justify-between lg:block">
+              <div>
+                <Crown className="hidden lg:block w-10 h-10 text-[#F5C542] mb-1" style={{ filter: "drop-shadow(0 0 10px rgba(245,197,66,0.7))" }} />
+                <h1 className="gold-text font-heading font-black text-4xl lg:text-5xl leading-none">FLOUBA</h1>
+                <p className="font-heading text-[#F5C542] tracking-[0.55em] text-lg lg:text-xl mt-1">ELITE</p>
+                <p className="text-[11px] lg:text-xs tracking-[0.25em] text-white/85 mt-2 font-semibold">TRADE • PROTECT • PROSPER</p>
+              </div>
+              <button onClick={() => navigate("/notifications")} className="lg:hidden relative w-10 h-10 rounded-full flex items-center justify-center"
+                style={{ border: "1px solid rgba(245,197,66,0.5)", background: "rgba(245,197,66,0.08)" }}>
+                <Bell className="w-5 h-5 text-[#F5C542]" />
+                {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B3121F] text-[10px] font-bold flex items-center justify-center">{unreadCount}</span>}
+              </button>
+            </div>
+            <div className="gold-rule my-2 hidden lg:block" />
+            <div>
+              <h2 className="gold-text font-heading font-black text-3xl lg:text-[40px] leading-tight">YELAHIAH</h2>
+              <p className="font-heading text-[#F5C542] text-lg lg:text-xl">ANGEL No. 44</p>
+              <p className="text-[#F5C542] font-semibold text-sm mt-1">Courage • Justice • Protection</p>
+              <p className="italic text-white/85 text-sm mt-3 leading-relaxed">“With divine guidance,<br />we trade, we grow,<br />and we win.”</p>
+            </div>
           </div>
-        </motion.div>
-      )}
 
-      {dangerMode && (
-        <motion.div
-          className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md z-[60] px-4 pt-2"
-          initial={{ y: -60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        >
-          <div className="rounded-xl flex items-center justify-center gap-2 py-2"
-            style={{ background: "rgba(255,49,49,0.18)", border: "1px solid rgba(255,49,49,0.50)", backdropFilter: "blur(12px)" }}>
-            <motion.span className="w-2 h-2 rounded-full bg-[#FF3131]"
-              animate={{ opacity: [1, 0.2, 1], scale: [1, 1.4, 1] }}
-              transition={{ duration: 0.9, repeat: Infinity }}
-              style={{ boxShadow: "0 0 10px rgba(255,49,49,0.8)" }}
-            />
-            <span className="font-heading font-black text-[11px] tracking-[0.25em] text-[#FF3131]"
-              style={{ textShadow: "0 0 12px rgba(255,49,49,0.6)" }}>
-              DANGER MODE ACTIVE
-            </span>
-            <motion.span className="w-2 h-2 rounded-full bg-[#FF3131]"
-              animate={{ opacity: [1, 0.2, 1], scale: [1, 1.4, 1] }}
-              transition={{ duration: 0.9, repeat: Infinity, delay: 0.45 }}
-              style={{ boxShadow: "0 0 10px rgba(255,49,49,0.8)" }}
+          {/* center: angel art */}
+          <div className="order-1 lg:order-2 relative h-[300px] sm:h-[380px] lg:h-[460px]">
+            <img src={HERO_IMG} alt="Yelahiah — Angel No. 44" className="absolute inset-0 w-full h-full object-cover object-top"
+              style={{ WebkitMaskImage: "linear-gradient(180deg,#000 70%,transparent 100%), linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%)", WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
+          </div>
+
+          {/* right: motto + virtues */}
+          <div className="order-3 relative z-10 flex flex-col justify-center gap-4 px-5 pb-5 lg:py-8">
+            <p className="font-script gold-text text-3xl lg:text-4xl leading-tight text-center lg:text-right">Powered by Faith<br />Driven by Vision</p>
+            <ul className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-1 gap-2.5 lg:gap-3">
+              {VIRTUES.map(({ label, Icon }) => (
+                <li key={label} className="flex items-center gap-3 lg:pl-6">
+                  <Icon className="w-7 h-7 text-[#F5C542] flex-shrink-0" style={{ filter: "drop-shadow(0 0 6px rgba(245,197,66,0.6))" }} />
+                  <span className="font-semibold text-[15px] text-white/95">{label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════ STAT CARDS ══════════ */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <StatCard Icon={Wallet} label="Account Balance" value={fmt(account?.balance)}
+          sub={changePct != null ? `${changePct >= 0 ? "↑" : "↓"} ${pct(changePct)}` : null} positive={changePct == null || changePct >= 0} />
+        <StatCard Icon={TrendingUp} label="Total Profit"
+          value={perf.totalProfit != null ? signed(perf.totalProfit) : "--"} valueTone={perf.totalProfit == null ? null : perf.totalProfit >= 0 ? "up" : "down"}
+          sub={totalReturnPct != null ? `${totalReturnPct >= 0 ? "↑" : "↓"} ${pct(totalReturnPct)}` : null} positive={totalReturnPct == null || totalReturnPct >= 0} />
+        <StatCard Icon={Trophy} label="Win Rate" value={perf.winRate != null ? `${perf.winRate.toFixed(2)}%` : "--"} />
+        <StatCard Icon={BarChart3} label="Profit Factor" value={perf.profitFactor != null ? (perf.profitFactor >= 999 ? "∞" : perf.profitFactor.toFixed(2)) : "--"} />
+      </section>
+
+      {/* ══════════ CHART + CONTROL COLUMN ══════════ */}
+      <section className="grid lg:grid-cols-[1fr_280px] gap-3 mt-3">
+        <div className="gold-card p-3 sm:p-4 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div className="flex items-center gap-2.5">
+              <span className="text-2xl" aria-hidden>{pairMeta.icon}</span>
+              <span className="font-bold text-lg">{pair}</span>
+              <span className="text-white/70 text-sm hidden sm:inline">{pairMeta.label}</span>
+            </div>
+            <div className="flex gap-1">
+              {TIMEFRAMES.map((t) => (
+                <button key={t.v} onClick={() => setTf(t.v)}
+                  className={`px-2 py-1 rounded-md text-xs font-semibold transition ${tf === t.v ? "text-[#FFE29A]" : "text-white/75 hover:text-white"}`}
+                  style={tf === t.v ? { border: "1px solid rgba(245,197,66,0.85)", background: "rgba(245,197,66,0.15)", boxShadow: "0 0 10px rgba(245,197,66,0.3)" } : { border: "1px solid transparent" }}>
+                  {t.l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="relative rounded-xl overflow-hidden flex-1 min-h-[300px] lg:min-h-[360px]" style={{ border: "1px solid rgba(245,197,66,0.2)" }}>
+            <iframe
+              key={`${tvSymbol}-${tf}`}
+              title={`${pair} chart`}
+              src={`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSymbol)}&interval=${tf}&theme=dark&style=1&hide_top_toolbar=1&hide_side_toolbar=1&saveimage=0&toolbarbg=070304&withdateranges=0&locale=en&timezone=America%2FNew_York`}
+              className="absolute inset-0 w-full h-full"
+              loading="lazy"
             />
           </div>
-        </motion.div>
-      )}
-
-      {riskKilled && (
-        <motion.div
-          className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md z-[60] px-4 pt-2"
-          initial={{ y: -60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-        >
-          <div className="rounded-xl flex items-center justify-center gap-2 py-2"
-            style={{ background: "rgba(255,49,49,0.20)", border: "1px solid rgba(255,49,49,0.60)", backdropFilter: "blur(12px)" }}>
-            <motion.span className="w-2 h-2 rounded-full bg-[#FF3131]"
-              animate={{ opacity: [1, 0.2, 1], scale: [1, 1.4, 1] }}
-              transition={{ duration: 0.8, repeat: Infinity }}
-            />
-            <span className="font-heading font-black text-[11px] tracking-[0.25em] text-[#FF3131]"
-              style={{ textShadow: "0 0 12px rgba(255,49,49,0.6)" }}>
-              KILL SWITCH ACTIVE
-            </span>
+          <div className="flex justify-center -mb-1 mt-3">
+            <div className="flex items-center gap-2 px-5 py-1.5 rounded-full" style={{ border: "1.5px solid rgba(245,197,66,0.75)", background: "linear-gradient(180deg,rgba(60,15,10,0.95),rgba(15,5,5,0.95))", boxShadow: "0 0 18px rgba(245,197,66,0.3)" }}>
+              <Crown className="w-4 h-4 text-[#F5C542]" />
+              <span className="gold-text font-heading font-bold tracking-wider text-sm sm:text-base">{(botSettings?.strategy || "FLOUBA GOLD SCALPER V4.6").toUpperCase()}</span>
+            </div>
           </div>
-        </motion.div>
-      )}
+        </div>
 
-      <HolographicHero
-        connected={connected}
-        account={account}
-        openPnl={openPnl}
-        active={active}
-        robotStatus={robotStatus}
-        unreadCount={unreadCount}
-        onNotifications={() => navigate("/notifications")}
-        onConnectMT5={() => navigate("/connect-mt5")}
-      />
+        <div className="flex flex-col gap-3">
+          {/* Trading mode + BOT switch */}
+          <div className="gold-card p-4">
+            <div className="flex items-center gap-3">
+              <Settings className="w-9 h-9 text-[#F5C542]" style={{ filter: "drop-shadow(0 0 8px rgba(245,197,66,0.6))" }} />
+              <div>
+                <p className="text-xs text-white/80 font-semibold">Trading Mode</p>
+                <p className="gold-text font-heading font-black text-2xl leading-tight">{autoMode ? "AUTO" : "SEMI-AUTO"}</p>
+                <p className="text-[#F5C542] text-sm">{riskProfile} Risk</p>
+              </div>
+            </div>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={active ? undefined : handleStart} disabled={active}
+              className="mt-3 w-full rounded-xl py-3 px-4 flex items-center gap-3 text-left disabled:cursor-default"
+              style={active
+                ? { background: "linear-gradient(180deg,rgba(20,90,40,0.55),rgba(5,30,12,0.9))", border: "2px solid #3BE477", boxShadow: "0 0 20px rgba(59,228,119,0.45), inset 0 0 14px rgba(59,228,119,0.2)" }
+                : { background: "linear-gradient(180deg,rgba(120,80,10,0.45),rgba(30,12,4,0.9))", border: "2px solid #F5C542", boxShadow: "0 0 18px rgba(245,197,66,0.35)" }}>
+              <Play className={`w-8 h-8 fill-current ${active ? "text-[#3BE477]" : "text-[#F5C542]"}`} />
+              <div className="flex-1">
+                <p className="font-heading font-black text-xl tracking-wide">{active ? "BOT ON" : connected ? "BOT OFF" : "CONNECT MT5"}</p>
+                <p className="text-xs text-white/80">{active ? "Active & Protected" : connected ? "Tap to start the robot" : "Link your account first"}</p>
+              </div>
+              {active && <ShieldCheck className="w-6 h-6 text-[#3BE477]" />}
+            </motion.button>
+            {active && (
+              <button onClick={handleStop}
+                className="mt-2 w-full rounded-lg py-2 flex items-center justify-center gap-2 text-sm font-bold tracking-widest text-[#FF4D5E]"
+                style={{ border: "1px solid rgba(255,77,94,0.55)", background: "rgba(179,18,31,0.12)" }}>
+                <Square className="w-3.5 h-3.5 fill-current" /> STOP ROBOT
+              </button>
+            )}
+          </div>
 
-      {/* ── CONTROLS ── */}
-      <div className="relative z-10 px-4 sm:px-5 md:px-6 -mt-4 space-y-2.5 pt-2 pb-6 grid-lines"
-        style={{ background: "#050505" }}>
+          {/* Risk management */}
+          <div className="gold-card p-4 flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              <ShieldCheck className="w-5 h-5 text-[#F5C542]" />
+              <p className="gold-text font-bold text-base">Risk Management</p>
+            </div>
+            <ul className="space-y-1.5 text-sm">
+              {[
+                ["Capital", fmt(account?.balance)],
+                ["Leverage", account?.leverage ? `1:${account.leverage}` : "--"],
+                ["Mode", autoMode ? "Auto" : "Semi-Auto"],
+                ["Max Risk", riskPct != null ? `${riskPct}%` : "--"],
+                ["Daily Goal", dailyGoal],
+                ["Open Trades", connected ? `${positions.length} (${signed(openPnl)})` : "--"],
+              ].map(([k, v]) => (
+                <li key={k} className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#3BE477] flex-shrink-0" />
+                  <span className="text-white/85">{k}:</span>
+                  <span className="font-semibold ml-auto">{v}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
 
-        {/* START ROBOT */}
-        <motion.button
-          onClick={handleStart}
-          disabled={connected && active}
-          whileTap={{ scale: 0.97 }}
-          className="w-full h-14 hud-hex flex items-center justify-center gap-3 font-mono font-black tracking-[0.25em] text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          style={{
-            background: "rgba(245,197,66,0.07)",
-            color: "#F5C542",
-            border: "1.5px solid rgba(245,197,66,0.5)",
-            boxShadow: active ? "0 0 12px rgba(245,197,66,0.12)" : "0 0 22px rgba(245,197,66,0.18), inset 0 0 12px rgba(245,197,66,0.04)",
-            textShadow: "0 0 10px rgba(245,197,66,0.5)",
-          }}
-        >
-          <Play className="w-4 h-4 fill-current" />
-          <span>{active ? "ROBOT ACTIVE" : "INITIATE ROBOT"}</span>
-        </motion.button>
+      {/* ══════════ NEWS · PERFORMANCE · FEATURES ══════════ */}
+      <section className="grid md:grid-cols-3 gap-3 mt-3">
+        <button onClick={() => navigate("/ai-analyst")} className="gold-card p-4 text-left relative overflow-hidden">
+          <div className="flex items-center gap-3 mb-3">
+            <Globe2 className="w-9 h-9 text-[#F5C542]" style={{ filter: "drop-shadow(0 0 8px rgba(245,197,66,0.6))" }} />
+            <div>
+              <p className="gold-text font-bold text-lg leading-tight">News Watch AI</p>
+              <p className="text-xs text-white/80">Real-Time Market News</p>
+            </div>
+          </div>
+          <div className="flex justify-between">
+            <ul className="space-y-1.5">
+              {["XAUUSD", "DXY", "FOMC", "NFP", "CPI"].map((n) => (
+                <li key={n} className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 className={`w-4 h-4 ${newsOn ? "text-[#3BE477]" : "text-white/35"}`} /> {n}
+                </li>
+              ))}
+            </ul>
+            <ul className="space-y-1.5 text-sm self-end">
+              {[["🇺🇸", "EN"], ["🇭🇹", "Kreyòl"], ["🇫🇷", "FR"], ["🇪🇸", "ES"]].map(([f, l]) => (
+                <li key={l} className="flex items-center gap-2"><span>{f}</span>{l}</li>
+              ))}
+            </ul>
+          </div>
+          <Globe2 className="absolute -right-6 top-10 w-36 h-36 text-[#F5C542]/10" />
+        </button>
 
-        {/* STOP ROBOT */}
-        <motion.button
-          onClick={handleStop}
-          disabled={!connected || !active}
-          whileTap={{ scale: 0.97 }}
-          className="w-full h-14 hud-hex flex items-center justify-center gap-3 font-mono font-black tracking-[0.25em] text-sm text-[#FF3131] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          style={{
-            background: "rgba(255,49,49,0.04)",
-            border: "1.5px solid rgba(255,49,49,0.5)",
-            boxShadow: active ? "0 0 18px rgba(255,49,49,0.15)" : "none",
-            textShadow: "0 0 10px rgba(255,49,49,0.4)",
-          }}
-        >
-          <Square className="w-4 h-4 fill-current" />
-          <span>TERMINATE</span>
-        </motion.button>
-
-        {/* ACCOUNT OVERVIEW */}
-        <HudPanel label="Account Overview">
-          <div className="grid grid-cols-3 divide-x divide-[#F5C542]/10">
+        <div className="gold-card p-4">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-[#F5C542]" />
+            <p className="gold-text font-bold text-lg">Performance Overview</p>
+          </div>
+          <div className="flex items-end justify-between mt-2">
+            <div className="text-center">
+              <p className={`font-black text-4xl ${totalReturnPct == null ? "text-white/40" : totalReturnPct >= 0 ? "text-[#3BE477]" : "text-[#FF4D5E]"}`}
+                style={totalReturnPct != null && totalReturnPct >= 0 ? { textShadow: "0 0 14px rgba(59,228,119,0.45)" } : undefined}>
+                {totalReturnPct != null ? pct(totalReturnPct) : "--"}
+              </p>
+              <p className="text-white/90 font-semibold">Total Return</p>
+            </div>
+            <div className="flex items-end gap-1 h-16" aria-hidden>
+              {[20, 32, 44, 58, 74, 100].map((h, i) => (
+                <div key={i} className="w-3.5 rounded-sm" style={{ height: `${h}%`, background: "linear-gradient(180deg,#FFE29A,#B8860B)", boxShadow: "0 0 8px rgba(245,197,66,0.4)" }} />
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-3 mt-4 pt-3 border-t border-[#F5C542]/25 text-center divide-x divide-[#F5C542]/25">
             {[
-              { label: "BALANCE", value: fmt(account?.balance) },
-              { label: "EQUITY",  value: fmt(account?.equity) },
-              { label: "PROFIT",  value: fmtProfit(connected ? (openPnl || account?.profit_today) : null), profit: true },
-            ].map(({ label, value, profit }) => (
-              <div key={label} className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-                <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">{label}</span>
-                <span className={`font-mono font-bold text-sm ${
-                  value === "--" ? "text-white/25" :
-                  profit ? (value.startsWith("+") ? "text-[#3BE477]" : "text-[#FF3131]") : "text-white"
-                }`} style={profit && value !== "--" && value.startsWith("+") ? { textShadow: "0 0 6px rgba(59,228,119,0.4)" } : {}}>{value}</span>
+              ["Win Rate", perf.winRate != null ? `${perf.winRate.toFixed(2)}%` : "--"],
+              ["Trades", perf.trades != null ? String(perf.trades) : "--"],
+              ["Profit Factor", perf.profitFactor != null ? (perf.profitFactor >= 999 ? "∞" : perf.profitFactor.toFixed(2)) : "--"],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <p className="text-xs text-white/80">{k}</p>
+                <p className="font-bold text-lg">{v}</p>
               </div>
             ))}
           </div>
-        </HudPanel>
+        </div>
 
-        {/* ACTIVE PAIR */}
-        <HudPanel label="Active Pair" accent="#FFCC42">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 hud-clip-sm flex items-center justify-center text-lg"
-                style={{ background: "rgba(255,204,66,0.1)", border: "1px solid rgba(255,204,66,0.25)" }}>
-                {pairMeta.icon}
+        <div className="gold-card p-4 relative overflow-hidden">
+          <div className="flex items-center gap-2 mb-2">
+            <Star className="w-5 h-5 text-[#F5C542] fill-[#F5C542]" />
+            <p className="gold-text font-bold text-lg">Key Features</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ul className="space-y-1.5 text-sm flex-1">
+              {["Advanced AI Engine", "Smart Risk Control", "Multi-Language Support", "Real-Time Alerts", "Secure & Reliable"].map((f) => (
+                <li key={f} className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#3BE477]" />{f}</li>
+              ))}
+            </ul>
+            <div className="flex flex-col items-center gap-1">
+              <div className="w-20 h-20 rounded-full flex items-center justify-center"
+                style={{ border: "2px solid rgba(245,197,66,0.8)", background: "radial-gradient(circle,rgba(60,15,10,0.95),rgba(10,3,4,1))", boxShadow: "0 0 18px rgba(245,197,66,0.35)" }}>
+                <span className="gold-text font-heading font-black text-3xl">44</span>
               </div>
-              <div>
-                <p className="font-mono font-bold text-white text-sm tracking-[0.1em]">{pair}</p>
-                <p className="text-[9px] font-mono text-white/35">{pairMeta.label}</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/35">CHANGE</p>
-              <p className={`font-mono font-bold text-sm ${changePct == null ? "text-white/25" : changePct >= 0 ? "text-[#3BE477]" : "text-[#FF3131]"}`}
-                style={changePct != null && changePct >= 0 ? { textShadow: "0 0 6px rgba(59,228,119,0.3)" } : {}}>
-                {changePct == null ? "--" : `${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%`}
-              </p>
+              <span className="font-script gold-text text-xl leading-none text-center">Built for<br />MT5</span>
             </div>
           </div>
-        </HudPanel>
+        </div>
+      </section>
 
-        {/* ROBOT STATUS — Terminal Scanner */}
-        <HudPanel label="Robot Status" accent={active ? "#F5C542" : "#FF3131"}>
-          <TerminalScanner
-            active={active}
-            statusLabel={statusLabel}
-            statusDesc={statusDesc}
-            statusColor={statusColor}
-            statusDot={statusDot}
-            connected={connected}
-          />
-        </HudPanel>
+      {/* ══════════ ROBOT STATUS + RED LINE ══════════ */}
+      <section className="grid lg:grid-cols-2 gap-3 mt-3">
+        <div className="gold-card p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className={`w-2.5 h-2.5 rounded-full ${statusDot}`} />
+            <p className="gold-text font-bold text-lg">Robot Status</p>
+          </div>
+          <TerminalScanner active={active} statusLabel={statusLabel} statusDesc={statusDesc}
+            statusColor={statusColor} statusDot={statusDot} connected={connected} />
+        </div>
+        <div className="gold-card p-2">
+          <RedLinePanel />
+        </div>
+      </section>
 
-        {/* RED LINE SMA50 M1 — primary direction filter for XAU */}
-        <RedLinePanel />
-
-      </div>
+      {/* ══════════ PROJECT 2027 ══════════ */}
+      <section className="mt-4 rounded-2xl overflow-hidden" style={{ border: "1.5px solid rgba(245,197,66,0.4)", boxShadow: "0 0 24px rgba(179,18,31,0.35)" }}>
+        <img src={FOOTER_IMG} alt="Project 2027 — Discipline · Wealth · Purpose · Spiritual Growth — Believe · Focus · Achieve" className="w-full h-auto block" loading="lazy" />
+      </section>
 
       <RobotStartModal open={showStartModal} onClose={() => setShowStartModal(false)} onStart={handleLaunchRobot} />
+    </div>
+  );
+}
+
+function StatCard({ Icon, label, value, sub, positive = true, valueTone = null }) {
+  return (
+    <div className="gold-card px-3 sm:px-4 py-3 flex items-center gap-3">
+      <Icon className="w-9 h-9 sm:w-10 sm:h-10 text-[#F5C542] flex-shrink-0" style={{ filter: "drop-shadow(0 0 8px rgba(245,197,66,0.55))" }} />
+      <div className="min-w-0">
+        <p className="text-[11px] sm:text-xs text-white/85 font-semibold truncate">{label}</p>
+        <p className={`font-bold text-lg sm:text-2xl leading-tight truncate ${valueTone === "up" ? "text-[#3BE477]" : valueTone === "down" ? "text-[#FF4D5E]" : "text-white"}`}>{value}</p>
+        {sub && <p className={`text-xs font-semibold ${positive ? "text-[#3BE477]" : "text-[#FF4D5E]"}`}>{sub}</p>}
+      </div>
     </div>
   );
 }
