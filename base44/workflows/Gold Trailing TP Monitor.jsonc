@@ -1,13 +1,13 @@
 {
   "name": "Gold Trailing TP Monitor",
-  "description": "Every 5 minutes: candle trailing stop for the owner's FBS account. Once a trade is in profit, the SL follows closed M5 candles (behind last 3 lows/highs + 0.5 ATR) and the TP is removed so the trade stays open. Pinned to one user.",
+  "description": "Runs trailingTpMonitor every 5 minutes while trades are open: candle trailing stop, trailing TP, basket exit, pyramiding. Switches itself off when no account has open positions (needs BASE44_PAT); the next entry order switches it back on.",
   "trigger": {
     "condition": null,
     "config": {
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "*/5 * * * 1-5",
+      "cron_expression": "*/5 * * * *",
       "one_time_date": null,
       "timezone": "America/Detroit",
       "interval_value": null,
@@ -25,9 +25,7 @@
           "call": "invoke_backend_function",
           "then": "end",
           "with": {
-            "args": {
-              "user_id": "6a437ad84dc8721fedd64297"
-            },
+            "args": {},
             "function_name": "trailingTpMonitor"
           }
         }
@@ -37,7 +35,7 @@
       "dsl": "1.0.0",
       "name": "gold_trailing_tp_monitor",
       "namespace": "base44",
-      "version": "1.1"
+      "version": "1.0"
     }
   }
 }
