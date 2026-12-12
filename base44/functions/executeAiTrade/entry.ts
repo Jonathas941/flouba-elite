@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { postCommand, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
-import { sizeLotForRisk, contractSizeFor, MAX_RISK_PERCENTAGE, effectivePerTradeRisk } from '../../shared/riskPolicy.ts';
+import { sizeLotForRisk, contractSizeFor, MAX_RISK_PERCENTAGE, effectivePerTradeRisk, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
 
 // Broker prices must sit on the symbol's tick grid (2 decimals for gold/indices,
 // 5 for FX), otherwise the stop is rejected as invalid or lands off-market.
@@ -213,7 +213,7 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
   const contract = contractSizeFor(symbol);
   // Balance comes from the live account, not BotSettings (which often has none).
   const liveBalance = Number(decision?.account?.balance ?? config.balance) || 0;
-  const budget = 0.02 * liveBalance * 0.6;
+  const budget = (BRIDGE_RISK_CAP_PCT / 100) * liveBalance * 0.6;
   const maxDist = ((lot * contract) > 0 && budget > 0) ? budget / (lot * contract) : null;
   const factor = Math.pow(10, priceDecimals(symbol));
 
