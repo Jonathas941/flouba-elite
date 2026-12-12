@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { base44 } from "@/api/base44Client";
+import { pickOwnTvSettings } from "@/lib/tvSettings";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import GlassCard from "@/components/GlassCard";
