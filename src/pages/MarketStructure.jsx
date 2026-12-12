@@ -12,10 +12,10 @@ import MobileHeader from "@/components/MobileHeader";
 
 const STATUS_COLORS = {
   "Scanning": "text-cyan-400",
-  "Signal Found": "text-[#00FF41]",
+  "Signal Found": "text-[#F5C542]",
   "Waiting Approval": "text-amber-400",
   "Pending Order Placed": "text-blue-400",
-  "Activated": "text-[#00FF41]",
+  "Activated": "text-[#F5C542]",
   "Canceled": "text-red-400",
   "Expired": "text-white/40",
   "Rejected": "text-red-400",
@@ -169,7 +169,7 @@ export default function MarketStructure() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="w-8 h-8 border-2 border-[#00FF41]/30 border-t-[#00FF41] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
       </div>
     );
   }
@@ -184,7 +184,7 @@ export default function MarketStructure() {
           className={`px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold tracking-wider transition-all ${
             cfg.scanner_active
               ? "bg-[#FF3131]/10 text-[#FF3131] border border-[#FF3131]/40"
-              : "bg-[#00FF41]/10 text-[#00FF41] border border-[#00FF41]/40"
+              : "bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/40"
           }`}
         >
           {cfg.scanner_active ? "STOP" : "START"}
@@ -193,11 +193,11 @@ export default function MarketStructure() {
       <div className="px-4 py-4 space-y-3">
 
       {/* A. SCANNER STATUS */}
-      <HudPanel label="Scanner Status" accent={cfg.scanner_active ? "#00FF41" : "#FF3131"}>
+      <HudPanel label="Scanner Status" accent={cfg.scanner_active ? "#F5C542" : "#FF3131"}>
         <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
           {[
-            { label: "Scanner", value: cfg.scanner_active ? "Active" : "Stopped", color: cfg.scanner_active ? "text-[#00FF41]" : "text-[#FF3131]" },
-            { label: "MT5", value: connected ? "Connected" : "Disconnected", color: connected ? "text-[#00FF41]" : "text-[#FF3131]" },
+            { label: "Scanner", value: cfg.scanner_active ? "Active" : "Stopped", color: cfg.scanner_active ? "text-[#F5C542]" : "text-[#FF3131]" },
+            { label: "MT5", value: connected ? "Connected" : "Disconnected", color: connected ? "text-[#F5C542]" : "text-[#FF3131]" },
             { label: "Auto Exec", value: cfg.auto_execution_enabled ? "ON" : "OFF", color: cfg.auto_execution_enabled ? "text-amber-400" : "text-white/40" },
             { label: "Last Scan", value: cfg.last_scan_time ? new Date(cfg.last_scan_time).toLocaleTimeString() : "--", color: "text-white/60" },
             { label: "Last Signal", value: cfg.last_signal_time ? new Date(cfg.last_signal_time).toLocaleTimeString() : "--", color: "text-white/60" },
@@ -218,13 +218,13 @@ export default function MarketStructure() {
           whileTap={{ scale: 0.97 }}
           className="flex-1 h-12 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-sm disabled:opacity-40"
           style={{
-            background: "rgba(0,255,65,0.07)",
-            color: "#00FF41",
-            border: "1.5px solid rgba(0,255,65,0.4)",
-            boxShadow: "0 0 18px rgba(0,255,65,0.12)",
+            background: "rgba(245,197,66,0.07)",
+            color: "#F5C542",
+            border: "1.5px solid rgba(245,197,66,0.4)",
+            boxShadow: "0 0 18px rgba(245,197,66,0.12)",
           }}
         >
-          {scanning ? <div className="w-4 h-4 border-2 border-[#00FF41]/30 border-t-[#00FF41] rounded-full animate-spin" /> : <Activity className="w-4 h-4" />}
+          {scanning ? <div className="w-4 h-4 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" /> : <Activity className="w-4 h-4" />}
           <span>{scanning ? "SCANNING…" : "SCAN NOW"}</span>
         </motion.button>
         <motion.button
@@ -249,12 +249,12 @@ export default function MarketStructure() {
       </HudPanel>
 
       {/* C. SCANNER SETTINGS */}
-      <HudPanel label="Scanner Settings" accent="#00FF41">
+      <HudPanel label="Scanner Settings" accent="#F5C542">
         <MarketStructureSettingsEditor settings={settings} onUpdated={setSettings} />
       </HudPanel>
 
       {/* C. CURRENT SETUPS */}
-      <HudPanel label="Current Setups" accent="#00FF41">
+      <HudPanel label="Current Setups" accent="#F5C542">
         {setups.length === 0 ? (
           <div className="py-6 text-center text-[10px] font-mono text-white/25">No active setups — scanner monitoring market.</div>
         ) : (
@@ -263,7 +263,7 @@ export default function MarketStructure() {
               <div key={s.id} className="p-2 rounded-lg border border-white/5 bg-white/2">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
-                    <span className={`font-mono font-bold text-xs ${s.direction === "BUY" ? "text-[#00FF41]" : "text-[#FF3131]"}`}>
+                    <span className={`font-mono font-bold text-xs ${s.direction === "BUY" ? "text-[#F5C542]" : "text-[#FF3131]"}`}>
                       {s.direction}
                     </span>
                     <span className="font-mono text-[10px] text-white/60">{s.symbol}</span>
@@ -276,7 +276,7 @@ export default function MarketStructure() {
                 <div className="grid grid-cols-4 gap-1 text-[9px] font-mono">
                   <div><span className="text-white/30">Entry:</span> <span className="text-white/80">{s.entry_price?.toFixed(2)}</span></div>
                   <div><span className="text-white/30">SL:</span> <span className="text-[#FF3131]/80">{s.stop_loss?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">TP:</span> <span className="text-[#00FF41]/80">{s.take_profit?.toFixed(2)}</span></div>
+                  <div><span className="text-white/30">TP:</span> <span className="text-[#3BE477]/80">{s.take_profit?.toFixed(2)}</span></div>
                   <div><span className="text-white/30">Score:</span> <span className="text-amber-400">{s.signal_score}</span></div>
                 </div>
                 <div className="flex items-center justify-between mt-1.5 text-[9px] font-mono text-white/25">
@@ -288,7 +288,7 @@ export default function MarketStructure() {
                   <div className="flex gap-2 mt-2">
                     <button
                       onClick={() => handleApprove(s.setup_id)}
-                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#00FF41]/10 text-[#00FF41] border border-[#00FF41]/30 hover:bg-[#00FF41]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
                     >
                       <Check className="w-3 h-3" /> APPROVE
                     </button>
@@ -329,7 +329,7 @@ export default function MarketStructure() {
             {activity.slice(0, 20).map((s) => (
               <div key={s.id} className="flex items-center justify-between py-1 px-1 text-[9px] font-mono border-b border-white/5">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className={`font-bold ${s.direction === "BUY" ? "text-[#00FF41]/70" : "text-[#FF3131]/70"}`}>
+                  <span className={`font-bold ${s.direction === "BUY" ? "text-[#F5C542]/70" : "text-[#FF3131]/70"}`}>
                     {s.direction || "--"}
                   </span>
                   <span className="text-white/40">{s.symbol}</span>

@@ -8,7 +8,7 @@ export default function CollapsibleSection({ title, defaultOpen = false, accent 
     accent === "red" ? "text-red-400"
     : accent === "blue" ? "text-blue-400"
     : accent === "purple" ? "text-purple-400"
-    : accent === "green" ? "text-[#00FF41]"
+    : accent === "green" ? "text-[#F5C542]"
     : accent === "gold" ? "text-[#FFCC42]"
     : "text-white/45";
   return (

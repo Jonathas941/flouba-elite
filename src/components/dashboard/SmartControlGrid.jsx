@@ -70,9 +70,9 @@ export default function SmartControlGrid({ connected, robotStatus, account, posi
 }
 
 const TONE = {
-  cyan: { glow: "rgba(0,255,65,0.5)", color: "#00FF41" },
+  cyan: { glow: "rgba(245,197,66,0.5)", color: "#F5C542" },
   gold: { glow: "rgba(255,140,66,0.5)", color: "#ff8c42" },
-  green: { glow: "rgba(0,255,65,0.5)", color: "#00FF41" },
+  green: { glow: "rgba(245,197,66,0.5)", color: "#F5C542" },
   red: { glow: "rgba(255,49,49,0.5)", color: "#FF3131" },
   muted: { glow: "rgba(100,100,100,0.3)", color: "#666666" },
 };

@@ -47,7 +47,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
       <div className="space-y-2">
         <p className="text-[10px] text-white/30 uppercase tracking-wider">Live Webhook URL</p>
         <div className="bg-black/40 rounded-lg p-3 border border-white/5">
-          <p className="text-[11px] text-[#00FF41] font-mono break-all leading-relaxed">{WEBHOOK_URL}</p>
+          <p className="text-[11px] text-[#F5C542] font-mono break-all leading-relaxed">{WEBHOOK_URL}</p>
         </div>
         <Button
           onClick={() => copy(WEBHOOK_URL, "Webhook URL")}
@@ -148,7 +148,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
             onClick={() => onUpdateField("trading_mode", "test")}
             className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold transition-all ${
               settings.trading_mode === "test"
-                ? "bg-[#00FF41]/15 text-[#00FF41] border border-[#00FF41]/40"
+                ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40"
                 : "bg-black/30 text-white/40 border border-white/5"
             }`}
           >
@@ -201,7 +201,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
           <p className="text-[10px] text-white/30">Single-leg execution only</p>
         </div>
         <div className="bg-black/40 rounded-lg px-3 py-2 border border-white/5">
-          <p className="text-[11px] text-[#00FF41] font-mono font-bold">1</p>
+          <p className="text-[11px] text-[#F5C542] font-mono font-bold">1</p>
         </div>
       </div>
 
@@ -212,7 +212,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
           <p className="text-[10px] text-white/30">Auto = bridge (MT5 robot if connected)</p>
         </div>
         <div className="bg-black/40 rounded-lg px-3 py-2 border border-white/5">
-          <p className="text-[11px] text-[#00FF41] font-mono font-bold">{settings.execution_target || "auto"}</p>
+          <p className="text-[11px] text-[#F5C542] font-mono font-bold">{settings.execution_target || "auto"}</p>
         </div>
       </div>
 

@@ -484,8 +484,8 @@ export default function Home() {
     ? "AI system is analyzing the market..."
     : reconnecting ? "Restoring MT5 link automatically…"
     : connected ? "Press START to activate the robot." : "Connect your MT5 account to begin.";
-  const statusColor = backendNotConfigured ? "text-[#FF3131]" : active ? "text-[#00FF41]" : (reconnecting || connected) ? "text-amber-400" : "text-[#FF3131]";
-  const statusDot = backendNotConfigured ? "bg-[#FF3131]" : active ? "bg-[#00FF41]" : (reconnecting || connected) ? "bg-amber-400" : "bg-[#FF3131]";
+  const statusColor = backendNotConfigured ? "text-[#FF3131]" : active ? "text-[#F5C542]" : (reconnecting || connected) ? "text-amber-400" : "text-[#FF3131]";
+  const statusDot = backendNotConfigured ? "bg-[#FF3131]" : active ? "bg-[#F5C542]" : (reconnecting || connected) ? "bg-amber-400" : "bg-[#FF3131]";
 
   return (
     <div
@@ -607,11 +607,11 @@ export default function Home() {
           whileTap={{ scale: 0.97 }}
           className="w-full h-14 hud-hex flex items-center justify-center gap-3 font-mono font-black tracking-[0.25em] text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           style={{
-            background: "rgba(0,255,65,0.07)",
-            color: "#00FF41",
-            border: "1.5px solid rgba(0,255,65,0.5)",
-            boxShadow: active ? "0 0 12px rgba(0,255,65,0.12)" : "0 0 22px rgba(0,255,65,0.18), inset 0 0 12px rgba(0,255,65,0.04)",
-            textShadow: "0 0 10px rgba(0,255,65,0.5)",
+            background: "rgba(245,197,66,0.07)",
+            color: "#F5C542",
+            border: "1.5px solid rgba(245,197,66,0.5)",
+            boxShadow: active ? "0 0 12px rgba(245,197,66,0.12)" : "0 0 22px rgba(245,197,66,0.18), inset 0 0 12px rgba(245,197,66,0.04)",
+            textShadow: "0 0 10px rgba(245,197,66,0.5)",
           }}
         >
           <Play className="w-4 h-4 fill-current" />
@@ -637,18 +637,18 @@ export default function Home() {
 
         {/* ACCOUNT OVERVIEW */}
         <HudPanel label="Account Overview">
-          <div className="grid grid-cols-3 divide-x divide-[#00FF41]/10">
+          <div className="grid grid-cols-3 divide-x divide-[#F5C542]/10">
             {[
               { label: "BALANCE", value: fmt(account?.balance) },
               { label: "EQUITY",  value: fmt(account?.equity) },
               { label: "PROFIT",  value: fmtProfit(connected ? (openPnl || account?.profit_today) : null), profit: true },
             ].map(({ label, value, profit }) => (
               <div key={label} className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-                <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#00FF41]/40">{label}</span>
+                <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">{label}</span>
                 <span className={`font-mono font-bold text-sm ${
                   value === "--" ? "text-white/25" :
-                  profit ? (value.startsWith("+") ? "text-[#00FF41]" : "text-[#FF3131]") : "text-white"
-                }`} style={profit && value !== "--" && value.startsWith("+") ? { textShadow: "0 0 6px rgba(0,255,65,0.4)" } : {}}>{value}</span>
+                  profit ? (value.startsWith("+") ? "text-[#3BE477]" : "text-[#FF3131]") : "text-white"
+                }`} style={profit && value !== "--" && value.startsWith("+") ? { textShadow: "0 0 6px rgba(59,228,119,0.4)" } : {}}>{value}</span>
               </div>
             ))}
           </div>
@@ -668,9 +668,9 @@ export default function Home() {
               </div>
             </div>
             <div className="text-right">
-              <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#00FF41]/35">CHANGE</p>
-              <p className={`font-mono font-bold text-sm ${changePct == null ? "text-white/25" : changePct >= 0 ? "text-[#00FF41]" : "text-[#FF3131]"}`}
-                style={changePct != null && changePct >= 0 ? { textShadow: "0 0 6px rgba(0,255,65,0.3)" } : {}}>
+              <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/35">CHANGE</p>
+              <p className={`font-mono font-bold text-sm ${changePct == null ? "text-white/25" : changePct >= 0 ? "text-[#3BE477]" : "text-[#FF3131]"}`}
+                style={changePct != null && changePct >= 0 ? { textShadow: "0 0 6px rgba(59,228,119,0.3)" } : {}}>
                 {changePct == null ? "--" : `${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%`}
               </p>
             </div>
@@ -678,7 +678,7 @@ export default function Home() {
         </HudPanel>
 
         {/* ROBOT STATUS — Terminal Scanner */}
-        <HudPanel label="Robot Status" accent={active ? "#00FF41" : "#FF3131"}>
+        <HudPanel label="Robot Status" accent={active ? "#F5C542" : "#FF3131"}>
           <TerminalScanner
             active={active}
             statusLabel={statusLabel}

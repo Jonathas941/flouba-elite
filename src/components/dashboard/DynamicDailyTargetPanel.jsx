@@ -6,10 +6,10 @@ import { useToast } from "@/components/ui/use-toast";
 import { pollInterval } from "@/lib/visibleInterval";
 
 const TIER_META = {
-  pre_target:    { label: "PRE-TARGET",   color: "#00FF41", desc: "Normal risk — trade freely" },
+  pre_target:    { label: "PRE-TARGET",   color: "#F5C542", desc: "Normal risk — trade freely" },
   tier_1:        { label: "TIER 1",       color: "#FFCC42", desc: "Risk reduced 50% — A+ only" },
   tier_2:        { label: "TIER 2",       color: "#FF8C42", desc: "Score ≥85 required — cautious" },
-  final_reached: { label: "TARGET HIT",   color: "#00FF41", desc: "Locked — next NY day" },
+  final_reached: { label: "TARGET HIT",   color: "#F5C542", desc: "Locked — next NY day" },
   loss_stopped:  { label: "LOSS STOP",    color: "#FF3131", desc: "Capital protection active" },
 };
 
@@ -54,7 +54,7 @@ function EditableField({ label, value, onChange, step, min, max = undefined, pre
         {prefix && <span className="text-[10px] font-mono text-white/50">{prefix}</span>}
         <input type="number" value={value} step={step} min={min} max={max}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="w-full bg-black/50 border border-[#00FF41]/20 rounded px-2 py-1 text-[12px] font-mono font-bold text-white focus:outline-none focus:border-[#00FF41]/50" />
+          className="w-full bg-black/50 border border-[#F5C542]/20 rounded px-2 py-1 text-[12px] font-mono font-bold text-white focus:outline-none focus:border-[#F5C542]/50" />
       </div>
     </div>
   );
@@ -153,8 +153,8 @@ export default function DynamicDailyTargetPanel() {
   if (loading) {
     return (
       <div className="hud-clip p-4 flex items-center justify-center"
-        style={{ background: "rgba(11,18,22,0.55)", border: "1px solid rgba(0,255,65,0.15)" }}>
-        <div className="w-5 h-5 border-2 border-[#00FF41]/30 border-t-[#00FF41] rounded-full animate-spin" />
+        style={{ background: "rgba(11,18,22,0.55)", border: "1px solid rgba(245,197,66,0.15)" }}>
+        <div className="w-5 h-5 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
       </div>
     );
   }
@@ -188,11 +188,11 @@ export default function DynamicDailyTargetPanel() {
         <button onClick={handleToggle}
           className="flex items-center gap-1 px-2 py-1 hud-clip-sm transition-all"
           style={{
-            background: enabled ? "rgba(0,255,65,0.1)" : "rgba(255,255,255,0.05)",
-            border: `1px solid ${enabled ? "rgba(0,255,65,0.3)" : "rgba(255,255,255,0.1)"}`,
+            background: enabled ? "rgba(245,197,66,0.1)" : "rgba(255,255,255,0.05)",
+            border: `1px solid ${enabled ? "rgba(245,197,66,0.3)" : "rgba(255,255,255,0.1)"}`,
           }}>
-          <Power className="w-3 h-3" style={{ color: enabled ? "#00FF41" : "rgba(255,255,255,0.4)" }} />
-          <span className="text-[8px] font-mono font-bold" style={{ color: enabled ? "#00FF41" : "rgba(255,255,255,0.4)" }}>
+          <Power className="w-3 h-3" style={{ color: enabled ? "#F5C542" : "rgba(255,255,255,0.4)" }} />
+          <span className="text-[8px] font-mono font-bold" style={{ color: enabled ? "#F5C542" : "rgba(255,255,255,0.4)" }}>
             {enabled ? "ON" : "OFF"}
           </span>
         </button>
@@ -208,7 +208,7 @@ export default function DynamicDailyTargetPanel() {
             <div className="text-center">
               <p className="text-[8px] font-mono text-white/35 uppercase tracking-wider">Realized</p>
               <p className="font-mono font-bold text-sm"
-                style={{ color: realized >= 0 ? "#00FF41" : "#FF3131", textShadow: `0 0 6px ${realized >= 0 ? "rgba(0,255,65,0.4)" : "rgba(255,49,49,0.4)"}` }}>
+                style={{ color: realized >= 0 ? "#3BE477" : "#FF3131", textShadow: `0 0 6px ${realized >= 0 ? "rgba(59,228,119,0.4)" : "rgba(255,49,49,0.4)"}` }}>
                 {fmtMoney(realized)}
               </p>
             </div>
@@ -231,7 +231,7 @@ export default function DynamicDailyTargetPanel() {
           <div className="space-y-1.5 pt-1">
             <TierBar label="T1" target={status?.targets?.target_1 ?? 75} current={realized} color="#FFCC42" />
             <TierBar label="T2" target={status?.targets?.target_2 ?? 120} current={realized} color="#FF8C42" />
-            <TierBar label="FIN" target={status?.targets?.target_final ?? 200} current={realized} color="#00FF41" />
+            <TierBar label="FIN" target={status?.targets?.target_final ?? 200} current={realized} color="#F5C542" />
             <TierBar label="LOSS" target={status?.targets?.hard_loss_stop ?? 60} current={realized} color="#FF3131" isLoss />
           </div>
 
@@ -265,11 +265,11 @@ export default function DynamicDailyTargetPanel() {
                 className="overflow-hidden">
                 <div className="flex items-center gap-2 px-3 py-2 hud-clip-sm"
                   style={{
-                    background: tier === "loss_stopped" ? "rgba(255,49,49,0.1)" : "rgba(0,255,65,0.08)",
-                    border: tier === "loss_stopped" ? "1px solid rgba(255,49,49,0.35)" : "1px solid rgba(0,255,65,0.3)",
+                    background: tier === "loss_stopped" ? "rgba(255,49,49,0.1)" : "rgba(245,197,66,0.08)",
+                    border: tier === "loss_stopped" ? "1px solid rgba(255,49,49,0.35)" : "1px solid rgba(245,197,66,0.3)",
                   }}>
-                  <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#00FF41" }} />
-                  <p className="text-[9px] font-mono font-bold" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#00FF41" }}>
+                  <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }} />
+                  <p className="text-[9px] font-mono font-bold" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }}>
                     {locked}
                   </p>
                 </div>
@@ -299,8 +299,8 @@ export default function DynamicDailyTargetPanel() {
                 <div className="flex gap-2">
                   <button onClick={saveEdit} disabled={saving}
                     className="flex-1 h-8 hud-clip-sm flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold tracking-wider disabled:opacity-50"
-                    style={{ background: "rgba(0,255,65,0.1)", border: "1px solid rgba(0,255,65,0.35)", color: "#00FF41" }}>
-                    {saving ? <div className="w-3 h-3 border-2 border-[#00FF41]/40 border-t-[#00FF41] rounded-full animate-spin" /> : <><Check className="w-3 h-3" /> SAVE</>}
+                    style={{ background: "rgba(245,197,66,0.1)", border: "1px solid rgba(245,197,66,0.35)", color: "#F5C542" }}>
+                    {saving ? <div className="w-3 h-3 border-2 border-[#F5C542]/40 border-t-[#F5C542] rounded-full animate-spin" /> : <><Check className="w-3 h-3" /> SAVE</>}
                   </button>
                   <button onClick={() => setEditing(false)}
                     className="h-8 px-4 hud-clip-sm text-[10px] font-mono font-bold tracking-wider"

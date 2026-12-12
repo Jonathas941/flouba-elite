@@ -73,7 +73,7 @@ export default function MarketChartCard({ connected, account, activePair, setAct
   const first = series[0]?.price;
   const last = series[series.length - 1]?.price;
   const up = first != null && last != null && last >= first;
-  const lineColor = !connected ? "#5fe8ff" : up ? "#00ff9d" : "#ff4d4d";
+  const lineColor = !connected ? "#5fe8ff" : up ? "#FFD77A" : "#ff4d4d";
 
   return (
     <motion.div
@@ -112,7 +112,7 @@ export default function MarketChartCard({ connected, account, activePair, setAct
                 {currentPrice != null ? Number(currentPrice).toFixed(decimals) : "--"}
               </span>
               {pnl != null && (
-                <span className={`flex items-center gap-0.5 text-[11px] font-bold ${pnl >= 0 ? "text-[#00ff9d]" : "text-[#ff4d4d]"}`}>
+                <span className={`flex items-center gap-0.5 text-[11px] font-bold ${pnl >= 0 ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>
                   {pnl >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                   {pnl >= 0 ? "+" : ""}{pnl.toFixed(2)}
                 </span>

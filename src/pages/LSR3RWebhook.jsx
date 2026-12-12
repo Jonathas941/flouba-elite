@@ -70,13 +70,13 @@ export default function LSR3RWebhook() {
       </div>
 
       {/* Status card */}
-      <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: `1px solid ${form.webhook_enabled && form.last_webhook_update ? "rgba(0,255,65,0.20)" : "rgba(255,49,49,0.20)"}` }}>
+      <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: `1px solid ${form.webhook_enabled && form.last_webhook_update ? "rgba(245,197,66,0.20)" : "rgba(255,49,49,0.20)"}` }}>
         <div className="flex items-center justify-between mb-3">
           <span className="text-[10px] font-heading font-bold tracking-wider uppercase text-white/60">Connection Status</span>
           <span className="text-[10px] font-heading font-bold px-2.5 py-1 rounded-full tracking-wider"
             style={{
-              background: form.webhook_enabled && form.last_webhook_update ? "rgba(0,255,65,0.12)" : "rgba(255,49,49,0.12)",
-              color: form.webhook_enabled && form.last_webhook_update ? "#00FF41" : "#FF3131",
+              background: form.webhook_enabled && form.last_webhook_update ? "rgba(245,197,66,0.12)" : "rgba(255,49,49,0.12)",
+              color: form.webhook_enabled && form.last_webhook_update ? "#F5C542" : "#FF3131",
             }}>
             {form.webhook_enabled && form.last_webhook_update ? "● CONNECTED" : "● DISCONNECTED"}
           </span>

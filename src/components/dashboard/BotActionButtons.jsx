@@ -26,10 +26,10 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
           disabled={!connected || !active || busy}
           className="h-14 rounded-2xl flex items-center justify-center gap-2 font-heading font-bold tracking-widest text-[11px] disabled:opacity-35 transition-all"
           style={{
-            background: "rgba(0,255,65,0.06)",
-            border: "1.5px solid rgba(0,255,65,0.5)",
-            color: "#00FF41",
-            boxShadow: "0 0 16px rgba(0,255,65,0.18)",
+            background: "rgba(245,197,66,0.06)",
+            border: "1.5px solid rgba(245,197,66,0.5)",
+            color: "#F5C542",
+            boxShadow: "0 0 16px rgba(245,197,66,0.18)",
           }}
         >
           <Pause className="w-4 h-4 fill-current" />

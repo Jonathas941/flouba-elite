@@ -52,7 +52,7 @@ function fmtET(ms) {
 function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
-    up: "text-[#00ff9d] bg-[#00ff9d]/10 border-[#00ff9d]/25",
+    up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
     down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-cyan-300 bg-cyan-500/10 border-cyan-500/25",
@@ -204,7 +204,7 @@ export default function SwingPullbackLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#00ff9d] animate-pulse" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
             <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
           </div>
         </div>
@@ -212,7 +212,7 @@ export default function SwingPullbackLiveCard() {
         {/* Live message banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: blocked ? "rgba(255,77,77,0.08)" : "rgba(0,255,157,0.07)", border: `1px solid ${blocked ? "rgba(255,77,77,0.25)" : "rgba(0,255,157,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-[#00ff9d]" />}
+          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-[#FFD77A]" />}
           <p className="text-[11px] font-heading tracking-wide text-white/85">{msg}</p>
         </div>
 
@@ -276,7 +276,7 @@ export default function SwingPullbackLiveCard() {
         )}
         {!blocked && connected && (
           <div className="mx-4 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d] shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
             <p className="text-[10px] text-[#9dffd4]">Engine ready — scanning closed candles for valid setups.</p>
           </div>
         )}
@@ -286,7 +286,7 @@ export default function SwingPullbackLiveCard() {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#00ff9d]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : "text-white/70";
   return (
     <div className="flex items-center justify-between py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">

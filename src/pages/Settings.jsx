@@ -270,7 +270,7 @@ export default function Settings() {
                 finally { setTelegramSaving(false); }
               }}
               disabled={telegramSaving}
-              className="flex-1 h-11 rounded-xl bg-[#00FF41] hover:bg-[#00CC33] text-black"
+              className="flex-1 h-11 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black"
             >
               {telegramSaving ? "Saving…" : "Save"}
             </Button>

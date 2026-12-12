@@ -8,7 +8,7 @@ function LegRow({ leg, label, fallbackTp }) {
   const isSimulated = status === "simulated";
   const isPending = status === "pending" || !leg;
 
-  const color = isOpen ? "#00FF41" : isFailed ? "#FF3131" : isSimulated ? "#FFCC42" : "#888";
+  const color = isOpen ? "#F5C542" : isFailed ? "#FF3131" : isSimulated ? "#FFCC42" : "#888";
   const Icon = isOpen ? "✓" : isFailed ? "✗" : isSimulated ? "◇" : "○";
 
   return (

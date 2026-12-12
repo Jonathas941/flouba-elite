@@ -125,7 +125,7 @@ export default function PipelineStatusCard({ onSignals }) {
         </div>
         <div className="bg-black/30 rounded-lg p-2.5 border border-white/5 text-center">
           <p className="text-[9px] text-white/30 uppercase tracking-wider">Accepted</p>
-          <p className="text-lg font-bold text-[#00FF41]">{todayAccepted}</p>
+          <p className="text-lg font-bold text-[#F5C542]">{todayAccepted}</p>
         </div>
         <div className="bg-black/30 rounded-lg p-2.5 border border-white/5 text-center">
           <p className="text-[9px] text-white/30 uppercase tracking-wider">Rejected</p>
@@ -139,7 +139,7 @@ export default function PipelineStatusCard({ onSignals }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {bridgeConnected ? (
-              <CheckCircle className="w-4 h-4 text-[#00FF41]" />
+              <CheckCircle className="w-4 h-4 text-[#F5C542]" />
             ) : (
               <XCircle className="w-4 h-4 text-[#FF3131]" />
             )}

@@ -14,8 +14,8 @@ function fmtTime(d) {
 function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
-    up: "text-[#00ff9d] bg-[#00ff9d]/10 border-[#00ff9d]/25",
-    cool: "text-[#00FF41] bg-[#00FF41]/10 border-[#00FF41]/25",
+    up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
+    cool: "text-[#F5C542] bg-[#F5C542]/10 border-[#F5C542]/25",
     warn: "text-orange-400 bg-orange-500/10 border-orange-500/25",
   };
   return (
@@ -68,15 +68,15 @@ export default function StrategyTimeframePanel({ settings: propSettings }) {
       <GlassCard className="p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#00FF41]/15 flex items-center justify-center">
-              <Layers className="w-4 h-4 text-[#00FF41]" />
+            <div className="w-9 h-9 rounded-xl bg-[#F5C542]/15 flex items-center justify-center">
+              <Layers className="w-4 h-4 text-[#F5C542]" />
             </div>
             <div>
               <h3 className="font-heading text-[13px] font-black text-white tracking-wide leading-tight">Strategy Timeframe Engine</h3>
               <p className="text-[10px] text-white/40">Internal timeframes — independent of chart</p>
             </div>
           </div>
-          <span className={`text-[9px] font-heading tracking-widest px-2 py-1 rounded-full ${running ? "text-[#00ff9d] bg-[#00ff9d]/10" : "text-white/40 bg-white/5"}`}>
+          <span className={`text-[9px] font-heading tracking-widest px-2 py-1 rounded-full ${running ? "text-[#FFD77A] bg-[#FFD77A]/10" : "text-white/40 bg-white/5"}`}>
             {running ? "ACTIVE" : "IDLE"}
           </span>
         </div>
@@ -93,10 +93,10 @@ export default function StrategyTimeframePanel({ settings: propSettings }) {
 
         <div className="flex items-center justify-between py-1.5 border-t border-white/5">
           <div className="flex items-center gap-2">
-            <Clock className="w-3.5 h-3.5 text-[#00FF41]" />
+            <Clock className="w-3.5 h-3.5 text-[#F5C542]" />
             <span className="text-[11px] text-white/55">Last completed signal candle</span>
           </div>
-          <span className="text-[11px] font-heading font-bold text-[#00FF41]">{fmtTime(lastClose)}</span>
+          <span className="text-[11px] font-heading font-bold text-[#F5C542]">{fmtTime(lastClose)}</span>
         </div>
         <div className="flex items-center justify-between py-1.5 border-t border-white/5">
           <div className="flex items-center gap-2">
@@ -109,14 +109,14 @@ export default function StrategyTimeframePanel({ settings: propSettings }) {
         </div>
 
         {tf.note && (
-          <div className="flex items-start gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,65,0.05)", border: "1px solid rgba(0,255,65,0.15)" }}>
-            <Activity className="w-3.5 h-3.5 text-[#00FF41] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(245,197,66,0.05)", border: "1px solid rgba(245,197,66,0.15)" }}>
+            <Activity className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" />
             <p className="text-[10px] text-white/65 leading-relaxed">{tf.note}</p>
           </div>
         )}
 
         <div className="flex items-start gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.05)", border: "1px solid rgba(0,255,157,0.18)" }}>
-          <Info className="w-3.5 h-3.5 text-[#00ff9d] shrink-0 mt-0.5" />
+          <Info className="w-3.5 h-3.5 text-[#FFD77A] shrink-0 mt-0.5" />
           <p className="text-[10px] text-[#9dffd4] leading-relaxed">
             Bot uses internal strategy timeframe automatically — M{tf.main?.replace("M", "")}, {tf.htf || "—"} data is read explicitly, so the chart timeframe never changes the strategy result.
           </p>

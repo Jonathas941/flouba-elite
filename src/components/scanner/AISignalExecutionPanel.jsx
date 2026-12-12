@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/use-toast";
 const STATUS_COLORS = {
   WAITING_FOR_ENTRY: "text-amber-400",
   CONFIRMED: "text-blue-400",
-  EXECUTED: "text-[#00FF41]",
+  EXECUTED: "text-[#F5C542]",
   EXPIRED: "text-white/40",
   CANCELLED: "text-red-400",
 };
@@ -152,7 +152,7 @@ export default function AISignalExecutionPanel() {
         <div className="space-y-2">
           {signals.map((s, i) => {
             const isBuy = s.direction === "BUY";
-            const color = isBuy ? "#00FF41" : "#FF3131";
+            const color = isBuy ? "#F5C542" : "#FF3131";
             return (
               <motion.div key={s.id || i}
                 initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
@@ -183,7 +183,7 @@ export default function AISignalExecutionPanel() {
                 <div className="grid grid-cols-4 gap-1 text-[9px] font-mono mb-2">
                   <div><span className="text-white/30">Entry:</span> <span className="text-white/80">{s.entry_price?.toFixed(2)}</span></div>
                   <div><span className="text-white/30">SL:</span> <span className="text-[#FF3131]/80">{s.stop_loss?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">TP:</span> <span className="text-[#00FF41]/80">{s.take_profit?.toFixed(2)}</span></div>
+                  <div><span className="text-white/30">TP:</span> <span className="text-[#3BE477]/80">{s.take_profit?.toFixed(2)}</span></div>
                   <div><span className="text-white/30">Lot:</span> <span className="text-white/80">{s.lot_size}</span></div>
                 </div>
 
@@ -196,7 +196,7 @@ export default function AISignalExecutionPanel() {
                     <button
                       onClick={() => handleExecute(s.id)}
                       disabled={acting}
-                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#00FF41]/10 text-[#00FF41] border border-[#00FF41]/30 hover:bg-[#00FF41]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
                     >
                       <Check className="w-3 h-3" /> EXECUTE TRADE
                     </button>

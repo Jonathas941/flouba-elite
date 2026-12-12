@@ -49,7 +49,7 @@ export default function EmaIndicatorPanel() {
   let TrendIcon = Minus;
   let accent = "#FFCC42";
   if (ema20 != null && ema200 != null) {
-    if (ema20 > ema200) { trend = "bull"; trendLabel = "BULLISH"; TrendIcon = TrendingUp; accent = "#00FF41"; }
+    if (ema20 > ema200) { trend = "bull"; trendLabel = "BULLISH"; TrendIcon = TrendingUp; accent = "#F5C542"; }
     else if (ema20 < ema200) { trend = "bear"; trendLabel = "BEARISH"; TrendIcon = TrendingDown; accent = "#FF3131"; }
   }
 
@@ -85,10 +85,10 @@ export default function EmaIndicatorPanel() {
         </div>
 
         {/* EMA values grid */}
-        <div className="grid grid-cols-3 divide-x divide-[#00FF41]/10">
+        <div className="grid grid-cols-3 divide-x divide-[#F5C542]/10">
           <div className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#00FF41]/40">EMA 20</span>
-            <span className="font-mono font-bold text-sm text-white" style={connected && ema20 != null ? { textShadow: "0 0 6px rgba(0,255,65,0.3)" } : {}}>
+            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">EMA 20</span>
+            <span className="font-mono font-bold text-sm text-white" style={connected && ema20 != null ? { textShadow: "0 0 6px rgba(245,197,66,0.3)" } : {}}>
               {connected ? fmt(ema20) : "--"}
             </span>
           </div>
@@ -110,9 +110,9 @@ export default function EmaIndicatorPanel() {
         {connected && price != null && ema20 != null && ema200 != null && (
           <div className="flex items-center gap-1.5 text-[9px] font-mono">
             <span className="text-white/30">Price</span>
-            <span className={price > ema20 ? "text-[#00FF41]" : "text-[#FF3131]"}>{price > ema20 ? "▲" : "▼"}</span>
+            <span className={price > ema20 ? "text-[#F5C542]" : "text-[#FF3131]"}>{price > ema20 ? "▲" : "▼"}</span>
             <span className="text-white/25">EMA20</span>
-            <span className={ema20 > ema200 ? "text-[#00FF41]" : "text-[#FF3131]"}>{ema20 > ema200 ? "▲" : "▼"}</span>
+            <span className={ema20 > ema200 ? "text-[#F5C542]" : "text-[#FF3131]"}>{ema20 > ema200 ? "▲" : "▼"}</span>
             <span className="text-white/25">EMA200</span>
           </div>
         )}

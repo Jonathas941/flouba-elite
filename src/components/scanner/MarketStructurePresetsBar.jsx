@@ -83,7 +83,7 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <Bookmark className="w-3.5 h-3.5 text-[#00FF41]" />
+        <Bookmark className="w-3.5 h-3.5 text-[#F5C542]" />
         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-white/70">Presets</span>
       </div>
 
@@ -96,7 +96,7 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
               key={preset.id}
               className={`flex items-center justify-between rounded-md px-2 py-1.5 border transition-all ${
                 activePresetId === preset.id
-                  ? "border-[#00FF41]/40 bg-[#00FF41]/5"
+                  ? "border-[#F5C542]/40 bg-[#F5C542]/5"
                   : "border-white/8 bg-white/[0.02]"
               }`}
             >
@@ -105,11 +105,11 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
                 className="flex items-center gap-1.5 min-w-0 flex-1"
               >
                 {activePresetId === preset.id ? (
-                  <BookmarkCheck className="w-3 h-3 text-[#00FF41] flex-shrink-0" />
+                  <BookmarkCheck className="w-3 h-3 text-[#F5C542] flex-shrink-0" />
                 ) : (
                   <Bookmark className="w-3 h-3 text-white/40 flex-shrink-0" />
                 )}
-                <span className={`text-[10px] font-mono truncate ${activePresetId === preset.id ? "text-[#00FF41]" : "text-white/70"}`}>
+                <span className={`text-[10px] font-mono truncate ${activePresetId === preset.id ? "text-[#F5C542]" : "text-white/70"}`}>
                   {preset.name}
                 </span>
               </button>
@@ -133,12 +133,12 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
             placeholder="Preset name…"
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") setShowSaveInput(false); }}
-            className="flex-1 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white focus:outline-none focus:border-[#00FF41]/50"
+            className="flex-1 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white focus:outline-none focus:border-[#F5C542]/50"
           />
           <button
             onClick={handleSave}
             disabled={!newName.trim()}
-            className="px-2 py-1 rounded-md text-[9px] font-mono font-bold bg-[#00FF41]/10 text-[#00FF41] border border-[#00FF41]/30 disabled:opacity-30"
+            className="px-2 py-1 rounded-md text-[9px] font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 disabled:opacity-30"
           >
             <Check className="w-3 h-3" />
           </button>
@@ -146,7 +146,7 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
       ) : (
         <button
           onClick={() => setShowSaveInput(true)}
-          className="flex items-center gap-1.5 py-1 text-[10px] font-mono text-[#00FF41]/70 hover:text-[#00FF41] transition-colors"
+          className="flex items-center gap-1.5 py-1 text-[10px] font-mono text-[#F5C542]/70 hover:text-[#F5C542] transition-colors"
         >
           <Plus className="w-3 h-3" />
           <span>Save current as preset</span>

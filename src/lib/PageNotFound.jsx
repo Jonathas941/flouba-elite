@@ -25,8 +25,8 @@ export default function PageNotFound({}) {
                 <div className="text-center space-y-6">
                     {/* 404 Error Code */}
                     <div className="space-y-2">
-                        <h1 className="text-7xl font-light text-[#00FF41]/30">404</h1>
-                        <div className="h-0.5 w-16 mx-auto" style={{ background: "rgba(0,255,65,0.3)" }}></div>
+                        <h1 className="text-7xl font-light text-[#F5C542]/30">404</h1>
+                        <div className="h-0.5 w-16 mx-auto" style={{ background: "rgba(245,197,66,0.3)" }}></div>
                     </div>
                     
                     {/* Main Message */}
@@ -35,7 +35,7 @@ export default function PageNotFound({}) {
                             Page Not Found
                         </h2>
                         <p className="text-white/60 leading-relaxed">
-                            The page <span className="font-medium text-[#00FF41]">"{pageName}"</span> could not be found in this application.
+                            The page <span className="font-medium text-[#F5C542]">"{pageName}"</span> could not be found in this application.
                         </p>
                     </div>
                     
@@ -61,7 +61,7 @@ export default function PageNotFound({}) {
                         <button 
                             onClick={() => window.location.href = '/'} 
                             className="inline-flex items-center px-4 py-2 text-sm font-heading font-bold text-[#0a0a0a] rounded-lg transition-colors duration-200 focus:outline-none"
-                            style={{ background: "#00FF41" }}
+                            style={{ background: "#F5C542" }}
                         >
                             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />

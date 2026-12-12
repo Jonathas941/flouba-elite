@@ -70,7 +70,7 @@ export default function RedLineSettingsPanel() {
         </div>
         <span className="text-[9px] font-heading tracking-widest px-2 py-1 rounded-full"
           style={rec.enabled !== false
-            ? { color: "#00FF41", background: "rgba(0,255,65,0.1)" }
+            ? { color: "#F5C542", background: "rgba(245,197,66,0.1)" }
             : { color: "rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.05)" }}>
           {rec.enabled !== false ? "ON" : "OFF"}
         </span>
@@ -111,7 +111,7 @@ export default function RedLineSettingsPanel() {
       <div className="rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
         <p className="text-[9px] uppercase tracking-[0.15em] text-white/35 mb-1">Last decision</p>
         <p className="text-[11px] font-heading font-bold"
-          style={{ color: rec.last_decision === "BUY" ? "#00FF41" : rec.last_decision === "SELL" ? "#FF3131" : "rgba(255,255,255,0.55)" }}>
+          style={{ color: rec.last_decision === "BUY" ? "#F5C542" : rec.last_decision === "SELL" ? "#FF3131" : "rgba(255,255,255,0.55)" }}>
           {rec.last_decision || "NO TRADE"}
         </p>
         <p className="text-[10px] text-white/45 mt-0.5 leading-relaxed">{rec.last_reason || "No decision logged yet."}</p>

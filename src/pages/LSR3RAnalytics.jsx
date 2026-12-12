@@ -51,12 +51,12 @@ export default function LSR3RAnalytics() {
       <div className="grid grid-cols-2 gap-2.5">
         <MetricCard label="Total Signals" value={data.total_signals} />
         <MetricCard label="Completed Trades" value={data.total_completed} />
-        <MetricCard label="Win Rate" value={`${data.win_rate.toFixed(1)}%`} accent={data.win_rate >= 50 ? "#00FF41" : "#FF3131"} />
-        <MetricCard label="Profit Factor" value={data.profit_factor >= 99 ? "∞" : data.profit_factor.toFixed(2)} accent={data.profit_factor >= 1 ? "#00FF41" : "#FF3131"} />
-        <MetricCard label="Avg Win" value={`$${data.avg_win.toFixed(2)}`} accent="#00FF41" />
+        <MetricCard label="Win Rate" value={`${data.win_rate.toFixed(1)}%`} accent={data.win_rate >= 50 ? "#3BE477" : "#FF3131"} />
+        <MetricCard label="Profit Factor" value={data.profit_factor >= 99 ? "∞" : data.profit_factor.toFixed(2)} accent={data.profit_factor >= 1 ? "#3BE477" : "#FF3131"} />
+        <MetricCard label="Avg Win" value={`$${data.avg_win.toFixed(2)}`} accent="#3BE477" />
         <MetricCard label="Avg Loss" value={`$${data.avg_loss.toFixed(2)}`} accent="#FF3131" />
         <MetricCard label="Max Drawdown" value={`$${data.max_drawdown.toFixed(2)}`} accent="#FF3131" />
-        <MetricCard label="Net Profit" value={`$${data.net_profit.toFixed(2)}`} accent={data.net_profit >= 0 ? "#00FF41" : "#FF3131"} />
+        <MetricCard label="Net Profit" value={`$${data.net_profit.toFixed(2)}`} accent={data.net_profit >= 0 ? "#3BE477" : "#FF3131"} />
       </div>
 
       {/* By pair */}
@@ -81,7 +81,7 @@ export default function LSR3RAnalytics() {
       {Object.keys(data.by_direction).length > 0 && (
         <Section title="BUY vs SELL">
           {Object.entries(data.by_direction).map(([dir, d]) => (
-            <BreakdownRow key={dir} label={dir} wins={d.wins} losses={d.losses} pnl={d.pnl} accent={dir === "BUY" ? "#00FF41" : "#FF3131"} />
+            <BreakdownRow key={dir} label={dir} wins={d.wins} losses={d.losses} pnl={d.pnl} accent={dir === "BUY" ? "#3BE477" : "#FF3131"} />
           ))}
         </Section>
       )}
@@ -125,7 +125,7 @@ function BreakdownRow({ label, wins, losses, pnl, accent = "#ffffff" }) {
       <div className="flex items-center gap-3">
         <span className="text-[10px] text-white/50">{wins}W / {losses}L</span>
         <span className="text-[10px] text-white/40">{wr.toFixed(0)}%</span>
-        <span className="text-[11px] font-mono font-bold w-16 text-right" style={{ color: pnl >= 0 ? "#00FF41" : "#FF3131" }}>
+        <span className="text-[11px] font-mono font-bold w-16 text-right" style={{ color: pnl >= 0 ? "#3BE477" : "#FF3131" }}>
           {pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}
         </span>
       </div>

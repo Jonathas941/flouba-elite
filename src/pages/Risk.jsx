@@ -142,13 +142,13 @@ export default function Risk() {
         {/* Today's Status */}
         <GlassCard>
           <div className="flex items-center gap-2 mb-3">
-            <Shield className="w-4 h-4 text-[#00FF41]" />
+            <Shield className="w-4 h-4 text-[#F5C542]" />
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Today's Risk Status</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="text-center p-2 rounded-lg bg-white/5">
               <p className="text-[8px] uppercase tracking-widest text-white/40">Status</p>
-              <p className={`text-sm font-bold ${killed ? "text-[#FF3131]" : "text-[#00FF41]"}`}>
+              <p className={`text-sm font-bold ${killed ? "text-[#FF3131]" : "text-[#F5C542]"}`}>
                 {killed ? "KILLED" : "ACTIVE"}
               </p>
             </div>
@@ -180,7 +180,7 @@ export default function Risk() {
           {num("max_concurrent_trades", "Max Concurrent Trades")}
         </GlassCard>
 
-        <Button onClick={handleSave} disabled={saving} className="w-full h-12 rounded-2xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-heading tracking-widest">
+        <Button onClick={handleSave} disabled={saving} className="w-full h-12 rounded-2xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-heading tracking-widest">
           <Save className="w-4 h-4 mr-2" /> {saving ? "SAVING…" : "SAVE LIMITS"}
         </Button>
 
@@ -220,7 +220,7 @@ export default function Risk() {
             <Button
               onClick={handleResume}
               disabled={resuming}
-              className="w-full h-12 mt-3 rounded-2xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-heading tracking-widest"
+              className="w-full h-12 mt-3 rounded-2xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-heading tracking-widest"
             >
               <Play className="w-4 h-4 mr-2" /> {resuming ? "RESUMING…" : "RESUME TRADING"}
             </Button>

@@ -54,7 +54,7 @@ export default function DecisionGate() {
 
   const isTrade = data.decision === "TRADE";
   const isLocked = data.decision === "NO_TRADE" && data.pillars?.some((p) => p.key === "risk" && !p.pass && p.block);
-  const decisionColor = isTrade ? "#00FF41" : isLocked ? "#FF3131" : data.connected ? "#FFCC42" : "#FF3131";
+  const decisionColor = isTrade ? "#F5C542" : isLocked ? "#FF3131" : data.connected ? "#FFCC42" : "#FF3131";
 
   // Bot status state machine
   let botState = "WAITING";
@@ -82,7 +82,7 @@ export default function DecisionGate() {
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-[8px] text-white/30 uppercase tracking-wider font-heading">Trade Quality</p>
-            <p className="text-[14px] font-mono font-black" style={{ color: data.score >= data.min_score ? "#00FF41" : "#FF3131" }}>
+            <p className="text-[14px] font-mono font-black" style={{ color: data.score >= data.min_score ? "#F5C542" : "#FF3131" }}>
               {data.score}<span className="text-[9px] text-white/30">/{data.min_score}</span>
             </p>
           </div>
@@ -110,7 +110,7 @@ export default function DecisionGate() {
         <div className="grid grid-cols-3 gap-1.5 mt-2">
           <StatChip label="Mode" value={data.trading_mode} color="#FFCC42" />
           <StatChip label="Regime" value={data.regime} color="#8888FF" />
-          <StatChip label="Trend" value={ind.ema_direction || data.regime_dir || "Flat"} color={ind.ema_direction === "BUY" ? "#00FF41" : ind.ema_direction === "SELL" ? "#FF3131" : "#999"} />
+          <StatChip label="Trend" value={ind.ema_direction || data.regime_dir || "Flat"} color={ind.ema_direction === "BUY" ? "#F5C542" : ind.ema_direction === "SELL" ? "#FF3131" : "#999"} />
         </div>
 
         {/* Trade params when signal */}
@@ -118,7 +118,7 @@ export default function DecisionGate() {
           <div className="grid grid-cols-4 gap-2 mt-3 pt-3" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
             <MiniStat label="Entry" value={fmtPrice(data.trade.entry)} accent={decisionColor} />
             <MiniStat label="SL" value={fmtPrice(data.trade.stop_loss)} accent="#FF3131" />
-            <MiniStat label="TP" value={fmtPrice(data.trade.take_profit)} accent="#00FF41" />
+            <MiniStat label="TP" value={fmtPrice(data.trade.take_profit)} accent="#3BE477" />
             <MiniStat label="Lot" value={data.trade.lot_size?.toFixed(2)} accent="#FFCC42" />
           </div>
         )}
@@ -147,7 +147,7 @@ export default function DecisionGate() {
       {/* ── Account + Risk Snapshot ── */}
       {data.connected && data.account && (
         <div className="px-4 py-3 grid grid-cols-3 gap-2" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-          <MiniStat label="Daily P&L" value={fmtPnl(acct.daily_pnl)} accent={acct.daily_pnl >= 0 ? "#00FF41" : "#FF3131"} />
+          <MiniStat label="Daily P&L" value={fmtPnl(acct.daily_pnl)} accent={acct.daily_pnl >= 0 ? "#3BE477" : "#FF3131"} />
           <MiniStat label="Drawdown" value={`${drawdownPct.toFixed(2)}%`} accent={drawdownPct > 2 ? "#FF3131" : "#999"} />
           <MiniStat label="Open Trades" value={`${acct.open_positions}/${acct.max_concurrent}`} accent="#FFCC42" />
           <MiniStat label="Consec. Losses" value={`${acct.consec_losses}`} accent={acct.consec_losses >= 2 ? "#FF3131" : "#999"} />
@@ -159,14 +159,14 @@ export default function DecisionGate() {
       {/* ── Session + News Status ── */}
       <div className="px-4 py-2.5 flex items-center justify-between" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
         <div className="flex items-center gap-1.5">
-          <Radio className="w-3 h-3" style={{ color: sess.open ? "#00FF41" : "#FF3131" }} />
-          <span className="text-[9px] font-heading tracking-wider" style={{ color: sess.open ? "#00FF41" : "#FF3131" }}>
+          <Radio className="w-3 h-3" style={{ color: sess.open ? "#F5C542" : "#FF3131" }} />
+          <span className="text-[9px] font-heading tracking-wider" style={{ color: sess.open ? "#F5C542" : "#FF3131" }}>
             {sess.open ? `${sess.name} SESSION` : "MARKET CLOSED"}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Newspaper className="w-3 h-3" style={{ color: data.news_safe ? "#00FF41" : "#FF3131" }} />
-          <span className="text-[9px] font-heading tracking-wider" style={{ color: data.news_safe ? "#00FF41" : "#FF3131" }}>
+          <Newspaper className="w-3 h-3" style={{ color: data.news_safe ? "#F5C542" : "#FF3131" }} />
+          <span className="text-[9px] font-heading tracking-wider" style={{ color: data.news_safe ? "#F5C542" : "#FF3131" }}>
             {data.news_safe ? "NEWS SAFE" : "NEWS RISK"}
           </span>
         </div>
@@ -175,7 +175,7 @@ export default function DecisionGate() {
       {/* ── Safety Guarantees ── */}
       {data.safety && (
         <div className="px-4 py-2.5 flex items-center gap-1.5 flex-wrap" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-          <Shield className="w-3 h-3 shrink-0" style={{ color: "#00FF41" }} />
+          <Shield className="w-3 h-3 shrink-0" style={{ color: "#F5C542" }} />
           {[
             { k: "no_martingale", label: "No Martingale" },
             { k: "no_revenge", label: "No Revenge" },
@@ -185,8 +185,8 @@ export default function DecisionGate() {
           ].map((s) => (
             <span key={s.k} className="text-[8px] px-1.5 py-0.5 rounded font-heading tracking-wider"
               style={{
-                background: data.safety[s.k] ? "rgba(0,255,65,0.08)" : "rgba(255,49,49,0.08)",
-                color: data.safety[s.k] ? "#00FF41" : "#FF3131",
+                background: data.safety[s.k] ? "rgba(245,197,66,0.08)" : "rgba(255,49,49,0.08)",
+                color: data.safety[s.k] ? "#F5C542" : "#FF3131",
               }}>
               {s.label}
             </span>
@@ -222,7 +222,7 @@ export default function DecisionGate() {
 }
 
 function PillarRow({ pillar }) {
-  const color = pillar.pass ? "#00FF41" : "#FF3131";
+  const color = pillar.pass ? "#F5C542" : "#FF3131";
   const pts = Math.round((pillar.score / 100) * (pillar.weight || 0));
   return (
     <div className="flex items-center gap-2">
@@ -235,7 +235,7 @@ function PillarRow({ pillar }) {
         <p className="text-[9px] text-white/35 leading-tight truncate">{pillar.reason}</p>
       </div>
       {pillar.pass
-        ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: "#00FF41" }} />
+        ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: "#F5C542" }} />
         : <XCircle className="w-3.5 h-3.5 shrink-0" style={{ color: "#FF3131" }} />}
     </div>
   );
@@ -254,7 +254,7 @@ function IndicatorTile({ label, value, ok }) {
   return (
     <div className="text-center">
       <p className="text-[8px] text-white/30 uppercase tracking-wider font-heading mb-0.5">{label}</p>
-      <p className="text-[11px] font-mono font-bold" style={{ color: ok ? "#00FF41" : "#FF3131" }}>{value}</p>
+      <p className="text-[11px] font-mono font-bold" style={{ color: ok ? "#F5C542" : "#FF3131" }}>{value}</p>
     </div>
   );
 }

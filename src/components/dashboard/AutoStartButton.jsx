@@ -43,9 +43,9 @@ export default function AutoStartButton({ settings, onUpdate }) {
   return (
     <div className="w-full rounded-2xl overflow-hidden transition-all"
       style={{
-        background: enabled ? "linear-gradient(135deg, rgba(0,255,65,0.12), rgba(0,255,65,0.03))" : "rgba(255,255,255,0.03)",
-        border: enabled ? "1.5px solid rgba(0,255,65,0.45)" : "1px solid rgba(255,255,255,0.07)",
-        boxShadow: enabled ? "0 0 18px rgba(0,255,65,0.15)" : "none",
+        background: enabled ? "linear-gradient(135deg, rgba(245,197,66,0.12), rgba(245,197,66,0.03))" : "rgba(255,255,255,0.03)",
+        border: enabled ? "1.5px solid rgba(245,197,66,0.45)" : "1px solid rgba(255,255,255,0.07)",
+        boxShadow: enabled ? "0 0 18px rgba(245,197,66,0.15)" : "none",
       }}>
       <motion.button
         onClick={toggle}
@@ -55,23 +55,23 @@ export default function AutoStartButton({ settings, onUpdate }) {
       >
         <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
           style={{
-            background: enabled ? "rgba(0,255,65,0.12)" : "rgba(255,255,255,0.04)",
-            border: enabled ? "1px solid rgba(0,255,65,0.35)" : "1px solid rgba(255,255,255,0.08)",
+            background: enabled ? "rgba(245,197,66,0.12)" : "rgba(255,255,255,0.04)",
+            border: enabled ? "1px solid rgba(245,197,66,0.35)" : "1px solid rgba(255,255,255,0.08)",
           }}>
           {enabled
-            ? <Clock3 className="w-5 h-5" style={{ color: "#00FF41" }} />
+            ? <Clock3 className="w-5 h-5" style={{ color: "#F5C542" }} />
             : <Clock className="w-5 h-5 text-white/30" />}
         </div>
         <div className="flex-1 text-left">
-          <p className="font-heading font-bold text-sm tracking-wider" style={{ color: enabled ? "#00FF41" : "#fff" }}>
+          <p className="font-heading font-bold text-sm tracking-wider" style={{ color: enabled ? "#F5C542" : "#fff" }}>
             {enabled ? "AUTO-START ON" : "AUTO-START"}
           </p>
-          <p className="text-[10px]" style={{ color: enabled ? "rgba(0,255,65,0.70)" : "rgba(255,255,255,0.35)" }}>
+          <p className="text-[10px]" style={{ color: enabled ? "rgba(245,197,66,0.70)" : "rgba(255,255,255,0.35)" }}>
             {enabled ? `Launches daily at ${startTime}` : "Auto-launch robot at scheduled time"}
           </p>
         </div>
         <div className="w-11 h-6 rounded-full flex items-center px-0.5 transition-all shrink-0"
-          style={{ background: enabled ? "#00FF41" : "rgba(255,255,255,0.10)", justifyContent: enabled ? "flex-end" : "flex-start" }}>
+          style={{ background: enabled ? "#F5C542" : "rgba(255,255,255,0.10)", justifyContent: enabled ? "flex-end" : "flex-start" }}>
           <motion.div className="w-5 h-5 rounded-full bg-white shadow"
             layout transition={{ type: "spring", stiffness: 500, damping: 30 }} />
         </div>
@@ -92,7 +92,7 @@ export default function AutoStartButton({ settings, onUpdate }) {
                 value={startTime}
                 onChange={onTimeChange}
                 onBlur={onTimeBlur}
-                className="flex-1 h-9 rounded-lg px-3 text-sm font-heading text-white bg-black/40 border border-white/10 focus:border-[#00FF41]/40 focus:outline-none"
+                className="flex-1 h-9 rounded-lg px-3 text-sm font-heading text-white bg-black/40 border border-white/10 focus:border-[#F5C542]/40 focus:outline-none"
                 style={{ colorScheme: "dark" }}
               />
             </div>

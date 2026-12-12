@@ -67,7 +67,7 @@ export default function TestSignalButton({ settings }) {
       <Button
         onClick={handleTest}
         disabled={testing}
-        className="w-full bg-[#00FF41] hover:bg-[#00FF41]/80 text-black font-bold"
+        className="w-full bg-[#F5C542] hover:bg-[#F5C542]/80 text-black font-bold"
       >
         {testing ? (
           <>
@@ -92,7 +92,7 @@ export default function TestSignalButton({ settings }) {
             <>
               <div className="flex items-center gap-2">
                 {result.success ? (
-                  <CheckCircle className="w-4 h-4 text-[#00FF41]" />
+                  <CheckCircle className="w-4 h-4 text-[#F5C542]" />
                 ) : (
                   <XCircle className="w-4 h-4 text-[#FF3131]" />
                 )}

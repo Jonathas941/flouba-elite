@@ -39,7 +39,7 @@ function sessionState() {
 function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
-    up: "text-[#00ff9d] bg-[#00ff9d]/10 border-[#00ff9d]/25",
+    up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
     down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-cyan-300 bg-cyan-500/10 border-cyan-500/25",
@@ -53,7 +53,7 @@ function Chip({ label, value, tone = "neutral" }) {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#00ff9d]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-cyan-300" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-cyan-300" : "text-white/70";
   return (
     <div className="flex items-center justify-between py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ function StatusRow({ icon: Icon, label, value, tone }) {
 
 function ScoreBar({ label, value, max }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
-  const tone = pct >= 80 ? "#00ff9d" : pct >= 50 ? "#ffce4d" : "#ff6b6b";
+  const tone = pct >= 80 ? "#FFD77A" : pct >= 50 ? "#ffce4d" : "#ff6b6b";
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
@@ -321,7 +321,7 @@ export default function HybridConfluenceLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#00ff9d] animate-pulse" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
             <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
           </div>
         </div>
@@ -329,7 +329,7 @@ export default function HybridConfluenceLiveCard() {
         {/* Mode status banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : modeStatus === "Active" ? "rgba(0,255,157,0.08)" : "rgba(0,229,255,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : modeStatus === "Active" ? "rgba(0,255,157,0.25)" : "rgba(0,229,255,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#00ff9d]" /> : <Activity className="w-4 h-4 text-cyan-300" />}
+          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-cyan-300" />}
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-heading tracking-widest" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#7dd8ff" }}>HYBRID MODE: {modeStatus.toUpperCase()}</p>
             <p className="text-[10px] text-white/60 truncate">{msg}</p>
@@ -360,7 +360,7 @@ export default function HybridConfluenceLiveCard() {
         <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-2" style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.18)" }}>
           <div className="flex items-center justify-between mb-1">
             <p className="text-[10px] font-heading tracking-wider text-cyan-300">CONFLUENCE SCORE</p>
-            <p className="text-[12px] font-heading font-black" style={{ color: totalScore >= minScore ? "#00ff9d" : totalScore >= 50 ? "#ffce4d" : "#ff6b6b" }}>
+            <p className="text-[12px] font-heading font-black" style={{ color: totalScore >= minScore ? "#FFD77A" : totalScore >= 50 ? "#ffce4d" : "#ff6b6b" }}>
               {totalScore}/{minScore} min
             </p>
           </div>
@@ -377,7 +377,7 @@ export default function HybridConfluenceLiveCard() {
           <div className="space-y-1.5">
             {layers.map((l, i) => (
               <div key={i} className="flex items-center gap-2">
-                {l.ok ? <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d] shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-white/25 shrink-0" />}
+                {l.ok ? <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-white/25 shrink-0" />}
                 <span className={`text-[11px] ${l.ok ? "text-white/85" : "text-white/40"}`}>{l.name}</span>
               </div>
             ))}
@@ -419,7 +419,7 @@ export default function HybridConfluenceLiveCard() {
           </div>
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d] shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
             <p className="text-[10px] text-[#9dffd4]">All confirmation layers agree — high-quality {trendDir.toLowerCase()} entry valid.</p>
           </div>
         ) : (

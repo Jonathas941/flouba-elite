@@ -11,7 +11,7 @@ export default function TradingHoursCard() {
   return (
     <GlassCard className="p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Clock className="w-3.5 h-3.5 text-[#00FF41]" />
+        <Clock className="w-3.5 h-3.5 text-[#F5C542]" />
         <h2 className="text-xs font-heading font-bold text-white/60 uppercase tracking-wider">
           XAUUSD Entry Windows
         </h2>

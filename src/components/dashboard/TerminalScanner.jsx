@@ -145,9 +145,9 @@ export default function TerminalScanner({ active, statusLabel, statusDesc, statu
     <div className="space-y-2">
       {/* Status header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 hud-clip-sm flex items-center justify-center shrink-0 bg-[#00FF41]/12"
-          style={{ border: "1px solid rgba(0,255,65,0.3)", boxShadow: "0 0 14px rgba(0,255,65,0.3)" }}>
-          <motion.div className="w-2.5 h-2.5 rounded-full bg-[#00FF41]"
+        <div className="w-10 h-10 hud-clip-sm flex items-center justify-center shrink-0 bg-[#F5C542]/12"
+          style={{ border: "1px solid rgba(245,197,66,0.3)", boxShadow: "0 0 14px rgba(245,197,66,0.3)" }}>
+          <motion.div className="w-2.5 h-2.5 rounded-full bg-[#F5C542]"
             animate={{ scale: [1, 1.5, 1], opacity: [1, 0.3, 1] }}
             transition={{ duration: 1.2, repeat: Infinity }} />
         </div>
@@ -160,12 +160,12 @@ export default function TerminalScanner({ active, statusLabel, statusDesc, statu
       {/* Terminal output */}
       <div
         ref={scrollRef}
-        className="hud-scanline rounded-lg bg-black/70 border border-[#00FF41]/15 overflow-hidden"
+        className="hud-scanline rounded-lg bg-black/70 border border-[#F5C542]/15 overflow-hidden"
         style={{ height: "140px", overflowY: "auto" }}
       >
         <div className="px-2.5 py-2 space-y-0.5 font-mono text-[9px] leading-tight">
           {lines.length === 0 && (
-            <p className="text-[#00FF41]/40">{" > booting scanner…"}</p>
+            <p className="text-[#F5C542]/40">{" > booting scanner…"}</p>
           )}
           {lines.map((line, i) => {
             const isLast = i === lines.length - 1;
@@ -174,7 +174,7 @@ export default function TerminalScanner({ active, statusLabel, statusDesc, statu
               tag === "SMC" || tag === "FVG" || tag === "SND" ? "text-amber-400" :
               tag === "RISK" ? "text-red-400" :
               tag === "CONF" ? "text-cyan-400" :
-              tag === "SCAN" ? "text-[#00FF41]" :
+              tag === "SCAN" ? "text-[#F5C542]" :
               "text-white/50";
             return (
               <motion.div
@@ -187,7 +187,7 @@ export default function TerminalScanner({ active, statusLabel, statusDesc, statu
                 <span className="text-white/20 shrink-0">{line.ts}</span>
                 <span className={`shrink-0 ${tagColor}`}>[{tag}]</span>
                 <span className={`text-white/70 ${isLast ? "neon-text-green" : ""}`}>{line.text.replace(/^\[\w+\]\s*/, "")}</span>
-                {isLast && <span className="text-[#00FF41] animate-pulse">{"█"}</span>}
+                {isLast && <span className="text-[#F5C542] animate-pulse">{"█"}</span>}
               </motion.div>
             );
           })}

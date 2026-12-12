@@ -1,7 +1,7 @@
 import React from "react";
 
 const RESULT_STYLES = {
-  TP:          { bg: "rgba(0,255,65,0.12)",  border: "rgba(0,255,65,0.35)",  text: "#00FF41", label: "TP HIT" },
+  TP:          { bg: "rgba(245,197,66,0.12)",  border: "rgba(245,197,66,0.35)",  text: "#F5C542", label: "TP HIT" },
   SL:          { bg: "rgba(255,49,49,0.12)", border: "rgba(255,49,49,0.35)", text: "#FF3131", label: "SL HIT" },
   Pending:     { bg: "rgba(255,204,66,0.10)",border: "rgba(255,204,66,0.30)",text: "#FFCC42", label: "PENDING" },
   Expired:     { bg: "rgba(255,255,255,0.06)",border:"rgba(255,255,255,0.15)",text:"#999",   label: "EXPIRED" },
@@ -14,7 +14,7 @@ export default function SignalCard({ signal, onClick }) {
   const fmt = (v) => v != null ? Number(v).toFixed(digits) : "--";
   const rs = RESULT_STYLES[signal.result] || RESULT_STYLES.Pending;
   const isBuy = signal.direction === "BUY";
-  const dirColor = isBuy ? "#00FF41" : "#FF3131";
+  const dirColor = isBuy ? "#F5C542" : "#FF3131";
 
   return (
     <button onClick={onClick}
@@ -44,7 +44,7 @@ export default function SignalCard({ signal, onClick }) {
         </div>
         <div>
           <p className="text-[8px] text-white/30 uppercase tracking-wider font-heading">TP</p>
-          <p className="text-xs font-mono" style={{ color: "#00FF41" }}>{fmt(signal.take_profit)}</p>
+          <p className="text-xs font-mono" style={{ color: "#3BE477" }}>{fmt(signal.take_profit)}</p>
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export default function SignalCard({ signal, onClick }) {
         </span>
         <div className="flex items-center gap-2">
           {signal.pnl != null && (
-            <span className="text-[10px] font-mono font-bold" style={{ color: signal.pnl >= 0 ? "#00FF41" : "#FF3131" }}>
+            <span className="text-[10px] font-mono font-bold" style={{ color: signal.pnl >= 0 ? "#3BE477" : "#FF3131" }}>
               {signal.pnl >= 0 ? "+" : ""}${signal.pnl.toFixed(2)}
             </span>
           )}

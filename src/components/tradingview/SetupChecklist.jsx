@@ -48,13 +48,13 @@ export default function SetupChecklist() {
 
       <div className="bg-black/40 rounded-lg p-3 border border-white/5">
         <p className="text-[9px] text-white/30 uppercase tracking-wider mb-1">Expected JSON</p>
-        <pre className="text-[10px] text-[#00FF41] font-mono whitespace-pre-wrap break-all leading-relaxed">{JSON_EXAMPLE}</pre>
+        <pre className="text-[10px] text-[#F5C542] font-mono whitespace-pre-wrap break-all leading-relaxed">{JSON_EXAMPLE}</pre>
       </div>
       <Button
         onClick={copy}
         variant="outline"
         size="sm"
-        className="w-full border-[#00FF41]/20 text-[#00FF41]/80 hover:bg-[#00FF41]/5"
+        className="w-full border-[#F5C542]/20 text-[#F5C542]/80 hover:bg-[#F5C542]/5"
       >
         <Copy className="w-3.5 h-3.5 mr-2" /> Copy JSON Example
       </Button>

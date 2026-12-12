@@ -4,10 +4,10 @@
 // "Open" = trade is actually open on MT5.
 
 const STATUS_COLORS = {
-  Accepted: "text-[#00FF41] bg-[#00FF41]/10",
+  Accepted: "text-[#F5C542] bg-[#F5C542]/10",
   Queued: "text-blue-400 bg-blue-400/10",
   Executing: "text-cyan-400 bg-cyan-400/10",
-  Open: "text-[#00FF41] bg-[#00FF41]/10",
+  Open: "text-[#F5C542] bg-[#F5C542]/10",
   "Partially Open": "text-amber-400 bg-amber-400/10",
   Rejected: "text-orange-400 bg-orange-400/10",
   "Reconciliation Required": "text-[#FF3131] bg-[#FF3131]/10",

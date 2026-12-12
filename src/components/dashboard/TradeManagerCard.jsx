@@ -4,7 +4,7 @@ import { Shield, Layers, TrendingUp, Crosshair } from "lucide-react";
 
 export default function TradeManagerCard() {
   const phases = [
-    { icon: Crosshair, label: "TP1 — 1R", desc: "Close 40% + move SL to break-even", color: "#00FF41" },
+    { icon: Crosshair, label: "TP1 — 1R", desc: "Close 40% + move SL to break-even", color: "#F5C542" },
     { icon: Layers, label: "TP2 — 2R", desc: "Close 30% + lock TP1 as new floor", color: "#FFCC42" },
     { icon: TrendingUp, label: "Trail", desc: "ATR(14, M5) × 1.5 trailing on the rest", color: "#3B82F6" },
     { icon: Shield, label: "TP3", desc: "Final target = signal TP (full exit)", color: "#A855F7" },
@@ -13,7 +13,7 @@ export default function TradeManagerCard() {
   return (
     <GlassCard>
       <div className="flex items-center gap-2 mb-3">
-        <Shield className="w-4 h-4 text-[#00FF41]" />
+        <Shield className="w-4 h-4 text-[#F5C542]" />
         <p className="text-sm font-heading font-bold text-white">Trade Manager</p>
         <span className="ml-auto text-[8px] font-heading tracking-widest text-white/30 px-1.5 py-0.5 rounded bg-white/5">
           EA ON VPS · READ-ONLY

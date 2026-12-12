@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function HudPanel({ label, accent = "#00FF41", children, className = "", bodyClassName = "" }) {
+export default function HudPanel({ label, accent = "#F5C542", children, className = "", bodyClassName = "" }) {
   return (
     <div className={`hud-clip ${className}`}
       style={{

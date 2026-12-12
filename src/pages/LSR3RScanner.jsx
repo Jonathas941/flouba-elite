@@ -61,7 +61,7 @@ export default function LSR3RScanner() {
 
   const connected = status?.connected !== false;
   const hasSignal = status?.setup_status === "Entry signal ready" && status?.entry != null;
-  const dirColor = status?.direction === "BUY" ? "#00FF41" : "#FF3131";
+  const dirColor = status?.direction === "BUY" ? "#F5C542" : "#FF3131";
 
   return (
     <div className="space-y-4 pb-4">
@@ -106,7 +106,7 @@ export default function LSR3RScanner() {
       <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: `1px solid ${connected ? "rgba(255,204,66,0.12)" : "rgba(255,49,49,0.20)"}` }}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5" style={{ color: connected ? "#00FF41" : "#FF3131" }} />
+            <Activity className="w-3.5 h-3.5" style={{ color: connected ? "#F5C542" : "#FF3131" }} />
             <span className="text-[10px] font-heading font-bold tracking-wider uppercase text-white/60">Market Status</span>
           </div>
           <SetupStatusBadge status={status?.setup_status || "Waiting for anchor"} direction={status?.direction} size="sm" />
@@ -171,7 +171,7 @@ export default function LSR3RScanner() {
           <div className="grid grid-cols-3 gap-3 mb-3">
             <Stat label="Entry" value={fmt(status.entry)} accent={dirColor} />
             <Stat label="Stop Loss" value={fmt(status.stop_loss)} accent="#FF3131" />
-            <Stat label="Take Profit" value={fmt(status.take_profit)} accent="#00FF41" />
+            <Stat label="Take Profit" value={fmt(status.take_profit)} accent="#3BE477" />
           </div>
           <div className="grid grid-cols-3 gap-3 pt-3 border-t" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
             <Stat label="Risk/Reward" value={`1:${status.risk_reward}`} />

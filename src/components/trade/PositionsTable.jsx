@@ -34,7 +34,7 @@ function SlBadge({ pos, breakevenOffset = 0.1 }) {
 
   let label = "Initial SL";
   let color = "#8c8c8c";
-  if (isTrailing) { label = "Trailing"; color = "#00FF41"; }
+  if (isTrailing) { label = "Trailing"; color = "#F5C542"; }
   else if (isBreakeven) { label = "Break-even"; color = "#FFCC42"; }
 
   return (

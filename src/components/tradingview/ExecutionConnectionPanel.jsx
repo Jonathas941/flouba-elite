@@ -220,7 +220,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
   const statusLabel = connection?.connection_status === "Disconnected" ? "Not Connected" : (connection?.connection_status || "Not Connected");
 
   const statusColor = (status) => {
-    if (status === "Connected") return "text-[#00FF41] bg-[#00FF41]/10";
+    if (status === "Connected") return "text-[#F5C542] bg-[#F5C542]/10";
     if (status === "Authorization Required") return "text-yellow-400 bg-yellow-400/10";
     if (status === "Token Expired") return "text-orange-400 bg-orange-400/10";
     if (status === "Account Not Found") return "text-blue-400 bg-blue-400/10";
@@ -252,7 +252,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
       {/* OAuth loading */}
       {oauthLoading && (
         <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 text-[#00FF41] animate-spin" />
+          <Loader2 className="w-5 h-5 text-[#F5C542] animate-spin" />
           <span className="ml-2 text-[11px] text-white/60">Authenticating with cTrader…</span>
         </div>
       )}
@@ -300,7 +300,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                   onClick={() => setProviderType("oanda")}
                   className={`py-2 rounded-lg text-[11px] font-bold transition-all ${
                     providerType === "oanda"
-                      ? "bg-[#00FF41]/15 text-[#00FF41] border border-[#00FF41]/40"
+                      ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40"
                       : "bg-black/30 text-white/40 border border-white/5"
                   }`}
                 >
@@ -357,7 +357,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                   <div>
                     <Label className="text-[11px] text-white/70 mb-2 block">Environment</Label>
                     <div className="grid grid-cols-2 gap-2">
-                      <button onClick={() => setOandaForm(p => ({ ...p, environment: "test" }))} className={`py-2 rounded-lg text-[11px] font-bold ${oandaForm.environment === "test" ? "bg-[#00FF41]/15 text-[#00FF41] border border-[#00FF41]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Test</button>
+                      <button onClick={() => setOandaForm(p => ({ ...p, environment: "test" }))} className={`py-2 rounded-lg text-[11px] font-bold ${oandaForm.environment === "test" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Test</button>
                       <button onClick={() => setOandaForm(p => ({ ...p, environment: "live" }))} className={`py-2 rounded-lg text-[11px] font-bold ${oandaForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Live</button>
                     </div>
                   </div>
@@ -384,7 +384,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
               <div>
                 <Label className="text-[11px] text-white/70 mb-2 block">Environment</Label>
                 <div className="grid grid-cols-2 gap-2">
-                  <button onClick={() => setCtraderForm(p => ({ ...p, environment: "demo" }))} className={`py-2 rounded-lg text-[11px] font-bold ${ctraderForm.environment === "demo" ? "bg-[#00FF41]/15 text-[#00FF41] border border-[#00FF41]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Demo</button>
+                  <button onClick={() => setCtraderForm(p => ({ ...p, environment: "demo" }))} className={`py-2 rounded-lg text-[11px] font-bold ${ctraderForm.environment === "demo" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Demo</button>
                   <button onClick={() => setCtraderForm(p => ({ ...p, environment: "live" }))} className={`py-2 rounded-lg text-[11px] font-bold ${ctraderForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Live</button>
                 </div>
               </div>
@@ -401,7 +401,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
               </div>
               <div className="bg-black/30 rounded-lg p-2.5 border border-white/5">
                 <p className="text-[9px] text-white/30 uppercase tracking-wider mb-1">OAuth Redirect URL (auto-generated)</p>
-                <p className="text-[10px] text-[#00FF41] font-mono break-all">{redirectUri}</p>
+                <p className="text-[10px] text-[#F5C542] font-mono break-all">{redirectUri}</p>
               </div>
               <Button onClick={handleConnectCtrader} disabled={oauthLoading} size="sm" className="w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
                 {oauthLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <ExternalLink className="w-3.5 h-3.5 mr-1" />} Connect cTrader Account
@@ -423,7 +423,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                 key={i}
                 onClick={() => handleSelectAccount(acct.accountId || acct.account_id || acct.id)}
                 disabled={saving}
-                className="w-full flex items-center justify-between bg-black/30 border border-white/5 rounded-lg p-3 hover:border-[#00FF41]/30 transition-all text-left"
+                className="w-full flex items-center justify-between bg-black/30 border border-white/5 rounded-lg p-3 hover:border-[#F5C542]/30 transition-all text-left"
               >
                 <div className="flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-white/40" />

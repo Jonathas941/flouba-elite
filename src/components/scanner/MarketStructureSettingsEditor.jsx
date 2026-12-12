@@ -107,7 +107,7 @@ function NumberRow({ label, value, onChange, step = 1, min = 0, suffix = "" }) {
           step={step}
           min={min}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-          className="w-20 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white text-right focus:outline-none focus:border-[#00FF41]/50"
+          className="w-20 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white text-right focus:outline-none focus:border-[#F5C542]/50"
         />
       </div>
     </div>
@@ -135,9 +135,9 @@ function ToggleRow({ label, value, onChange }) {
       <button
         type="button"
         onClick={() => onChange(!value)}
-        className={`w-9 h-5 rounded-full transition-all relative ${value ? "bg-[#00FF41]/40" : "bg-white/10"}`}
+        className={`w-9 h-5 rounded-full transition-all relative ${value ? "bg-[#F5C542]/40" : "bg-white/10"}`}
       >
-        <span className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${value ? "left-4 bg-[#00FF41]" : "left-0.5 bg-white/40"}`} />
+        <span className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${value ? "left-4 bg-[#F5C542]" : "left-0.5 bg-white/40"}`} />
       </button>
     </div>
   );
@@ -206,7 +206,7 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
                 type="text"
                 value={cfg.symbols || "XAUUSD"}
                 onChange={(e) => setField("symbols", e.target.value)}
-                className="w-28 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white text-right focus:outline-none focus:border-[#00FF41]/50"
+                className="w-28 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white text-right focus:outline-none focus:border-[#F5C542]/50"
               />
             </div>
             <SelectRow label="Trend TF" value={cfg.trend_timeframe} options={TIMEFRAME_OPTIONS.trend.map(t => ({ value: t, label: t }))} onChange={(v) => setField("trend_timeframe", v)} />
@@ -277,13 +277,13 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
               disabled={!hasChanges || saving}
               className="flex-1 h-10 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-xs disabled:opacity-30 transition-all"
               style={{
-                background: "rgba(0,255,65,0.10)",
-                color: "#00FF41",
-                border: "1.5px solid rgba(0,255,65,0.4)",
-                boxShadow: hasChanges ? "0 0 14px rgba(0,255,65,0.15)" : "none",
+                background: "rgba(245,197,66,0.10)",
+                color: "#F5C542",
+                border: "1.5px solid rgba(245,197,66,0.4)",
+                boxShadow: hasChanges ? "0 0 14px rgba(245,197,66,0.15)" : "none",
               }}
             >
-              {saving ? <div className="w-3.5 h-3.5 border-2 border-[#00FF41]/30 border-t-[#00FF41] rounded-full animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              {saving ? <div className="w-3.5 h-3.5 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               SAVE PRESETS
             </button>
             <button

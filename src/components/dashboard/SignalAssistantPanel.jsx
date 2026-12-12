@@ -14,7 +14,7 @@ import {
 const STATUS_META = {
   WAITING_FOR_ENTRY: { label: "WAITING FOR ENTRY", color: "#FFCC42", bg: "rgba(255,204,66,0.08)" },
   CONFIRMED: { label: "CONFIRMED", color: "#00B4FF", bg: "rgba(0,180,255,0.08)" },
-  EXECUTED: { label: "EXECUTED", color: "#00FF41", bg: "rgba(0,255,65,0.08)" },
+  EXECUTED: { label: "EXECUTED", color: "#F5C542", bg: "rgba(245,197,66,0.08)" },
   EXPIRED: { label: "EXPIRED", color: "#FF3131", bg: "rgba(255,49,49,0.06)" },
   CANCELLED: { label: "CANCELLED", color: "#888", bg: "rgba(255,255,255,0.04)" },
 };
@@ -150,9 +150,9 @@ export default function SignalAssistantPanel({ connected }) {
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-                    style={{ background: currentSignal.direction === "BUY" ? "rgba(0,255,65,0.1)" : "rgba(255,49,49,0.1)" }}>
+                    style={{ background: currentSignal.direction === "BUY" ? "rgba(245,197,66,0.1)" : "rgba(255,49,49,0.1)" }}>
                     {currentSignal.direction === "BUY"
-                      ? <TrendingUp className="w-5 h-5 text-[#00FF41]" />
+                      ? <TrendingUp className="w-5 h-5 text-[#F5C542]" />
                       : <TrendingDown className="w-5 h-5 text-[#FF3131]" />}
                   </div>
                   <div>
@@ -181,7 +181,7 @@ export default function SignalAssistantPanel({ connected }) {
                 <ParamCell label="Entry" value={fmtPrice(currentSignal.entry_price)} />
                 <ParamCell label="Lot Size" value={currentSignal.lot_size ?? "--"} />
                 <ParamCell label="Stop Loss" value={fmtPrice(currentSignal.stop_loss)} color="#FF3131" />
-                <ParamCell label="Take Profit" value={fmtPrice(currentSignal.take_profit)} color="#00FF41" />
+                <ParamCell label="Take Profit" value={fmtPrice(currentSignal.take_profit)} color="#3BE477" />
                 <ParamCell label="Risk %" value={`${currentSignal.risk_percentage ?? "--"}%`} />
                 <ParamCell label="R:R" value={`1:${currentSignal.risk_reward ?? "--"}`} />
               </div>
@@ -201,7 +201,7 @@ export default function SignalAssistantPanel({ connected }) {
                     loading={acting === "execute"}
                     icon={<Zap className="w-3 h-3" />}
                     label={currentSignal.direction === "BUY" ? "BUY NOW" : "SELL NOW"}
-                    color={currentSignal.direction === "BUY" ? "#00FF41" : "#FF3131"}
+                    color={currentSignal.direction === "BUY" ? "#F5C542" : "#FF3131"}
                   />
                   <ActionButton
                     onClick={() => executeAction(currentSignal.id, "place_pending", "Pending Order Placed")}
@@ -259,7 +259,7 @@ export default function SignalAssistantPanel({ connected }) {
             {recentSignals.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  {s.status === "EXECUTED" ? <CheckCircle2 className="w-3 h-3 text-[#00FF41]" />
+                  {s.status === "EXECUTED" ? <CheckCircle2 className="w-3 h-3 text-[#F5C542]" />
                     : s.status === "EXPIRED" ? <Clock className="w-3 h-3 text-[#FF3131]/60" />
                     : <XCircle className="w-3 h-3 text-white/30" />}
                   <span className="text-[10px] font-mono text-white/40">{s.direction} {s.symbol}</span>

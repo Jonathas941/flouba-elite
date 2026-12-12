@@ -118,17 +118,17 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
         onClick={() => setOpen((o) => !o)}
         className="w-full hud-clip flex items-center gap-3 px-4 py-3.5 transition-all active:scale-[0.98]"
         style={{
-          background: "rgba(0,255,65,0.04)",
-          border: "1px solid rgba(0,255,65,0.18)",
+          background: "rgba(245,197,66,0.04)",
+          border: "1px solid rgba(245,197,66,0.18)",
           backdropFilter: "blur(12px)",
         }}
       >
         <div className="w-9 h-9 hud-clip-sm flex items-center justify-center shrink-0"
-          style={{ background: "rgba(0,255,65,0.1)", border: "1px solid rgba(0,255,65,0.25)" }}>
-          <Wallet className="w-4 h-4" style={{ color: "#00FF41" }} />
+          style={{ background: "rgba(245,197,66,0.1)", border: "1px solid rgba(245,197,66,0.25)" }}>
+          <Wallet className="w-4 h-4" style={{ color: "#F5C542" }} />
         </div>
         <div className="flex-1 text-left min-w-0">
-          <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#00FF41]/40">ACTIVE ACCOUNT</p>
+          <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">ACTIVE ACCOUNT</p>
           {loading ? (
             <p className="font-mono text-sm text-white/30">Loading…</p>
           ) : activeAccount ? (
@@ -142,12 +142,12 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
         <div className="flex items-center gap-2 shrink-0">
           {accounts.length > 0 && (
             <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
-              style={{ background: "rgba(0,255,65,0.1)", color: "#00FF41" }}>
+              style={{ background: "rgba(245,197,66,0.1)", color: "#F5C542" }}>
               {accounts.length}
             </span>
           )}
           <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
-            <ChevronDown className="w-4 h-4 text-[#00FF41]/50" />
+            <ChevronDown className="w-4 h-4 text-[#F5C542]/50" />
           </motion.div>
         </div>
       </button>
@@ -162,7 +162,7 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
             transition={{ duration: 0.18 }}
             className="absolute z-30 left-0 right-0 top-full mt-1.5 overflow-hidden"
           >
-            <div className="hud-clip hud-glass border border-[#00FF41]/20 shadow-2xl"
+            <div className="hud-clip hud-glass border border-[#F5C542]/20 shadow-2xl"
               style={{ background: "rgba(8,12,10,0.95)" }}>
               {accounts.length === 0 ? (
                 <div className="px-4 py-6 text-center">
@@ -170,7 +170,7 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
                   <button
                     onClick={() => { setOpen(false); navigate("/connect-mt5"); }}
                     className="hud-clip-sm px-4 py-2 font-mono font-bold text-[11px] tracking-wider"
-                    style={{ background: "rgba(0,255,65,0.1)", color: "#00FF41", border: "1px solid rgba(0,255,65,0.3)" }}
+                    style={{ background: "rgba(245,197,66,0.1)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.3)" }}
                   >
                     <Plus className="w-3 h-3 inline mr-1" /> LINK ACCOUNT
                   </button>
@@ -184,13 +184,13 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
                         key={a.id}
                         onClick={() => handleSwitch(a)}
                         disabled={switching}
-                        className="w-full flex items-center gap-3 px-4 py-3 transition-all hover:bg-[#00FF41]/5 text-left border-b border-white/5 last:border-0 disabled:opacity-50"
+                        className="w-full flex items-center gap-3 px-4 py-3 transition-all hover:bg-[#F5C542]/5 text-left border-b border-white/5 last:border-0 disabled:opacity-50"
                       >
                         <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-mono font-bold"
                           style={{
-                            background: isActive ? "rgba(0,255,65,0.15)" : "rgba(255,255,255,0.04)",
-                            color: isActive ? "#00FF41" : "rgba(255,255,255,0.4)",
-                            border: `1px solid ${isActive ? "rgba(0,255,65,0.3)" : "rgba(255,255,255,0.08)"}`,
+                            background: isActive ? "rgba(245,197,66,0.15)" : "rgba(255,255,255,0.04)",
+                            color: isActive ? "#F5C542" : "rgba(255,255,255,0.4)",
+                            border: `1px solid ${isActive ? "rgba(245,197,66,0.3)" : "rgba(255,255,255,0.08)"}`,
                           }}>
                           {(a.broker_name || "A").charAt(0).toUpperCase()}
                         </div>
@@ -207,7 +207,7 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           {isActive ? (
-                            <Check className="w-4 h-4" style={{ color: "#00FF41" }} />
+                            <Check className="w-4 h-4" style={{ color: "#F5C542" }} />
                           ) : switching ? (
                             <Loader2 className="w-3.5 h-3.5 text-white/30 animate-spin" />
                           ) : null}
@@ -229,8 +229,8 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
                   {/* Add account */}
                   <button
                     onClick={() => { setOpen(false); navigate("/connect-mt5"); }}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 font-mono font-bold text-[11px] tracking-wider text-[#00FF41] transition-all hover:bg-[#00FF41]/8"
-                    style={{ borderTop: "1px solid rgba(0,255,65,0.12)" }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 font-mono font-bold text-[11px] tracking-wider text-[#F5C542] transition-all hover:bg-[#F5C542]/8"
+                    style={{ borderTop: "1px solid rgba(245,197,66,0.12)" }}
                   >
                     <Plus className="w-3.5 h-3.5" /> ADD NEW ACCOUNT
                   </button>

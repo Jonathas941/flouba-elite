@@ -42,7 +42,7 @@ function minutesUntil(targetMin, now) {
 function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
-    up: "text-[#00ff9d] bg-[#00ff9d]/10 border-[#00ff9d]/25",
+    up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
     down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-amber-300 bg-amber-400/10 border-amber-400/25",
@@ -56,7 +56,7 @@ function Chip({ label, value, tone = "neutral" }) {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#00ff9d]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-amber-300" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-amber-300" : "text-white/70";
   return (
     <div className="flex items-center justify-between py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ export default function GoldMorningRangeLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#00ff9d] animate-pulse" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
             <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
           </div>
         </div>
@@ -273,7 +273,7 @@ export default function GoldMorningRangeLiveCard() {
         {/* Mode status banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : modeStatus === "Active" ? "rgba(0,255,157,0.08)" : "rgba(251,191,36,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : modeStatus === "Active" ? "rgba(0,255,157,0.25)" : "rgba(251,191,36,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#00ff9d]" /> : <Activity className="w-4 h-4 text-amber-300" />}
+          {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-amber-300" />}
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-heading tracking-widest" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#fcd34d" }}>MORNING RANGE: {modeStatus.toUpperCase()}</p>
             <p className="text-[10px] text-white/60 truncate">{msg}</p>
@@ -321,7 +321,7 @@ export default function GoldMorningRangeLiveCard() {
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(251,191,36,0.06)", border: "1px solid rgba(251,191,36,0.2)" }}>
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-heading tracking-wider text-amber-300">PLANNED TRADE</p>
-              <span className={`text-[10px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#00ff9d]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
+              <span className={`text-[10px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
             </div>
             <StatusRow icon={Crosshair} label="Entry" value={fmt(planned.entry, 2)} tone="cool" />
             <StatusRow icon={Lock} label="Stop Loss" value={fmt(planned.sl, 2)} tone="down" />
@@ -347,7 +347,7 @@ export default function GoldMorningRangeLiveCard() {
           </div>
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d] shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
             <p className="text-[10px] text-[#9dffd4]">Entry window open — watching for confirmed M5 breakout with volume.</p>
           </div>
         ) : (

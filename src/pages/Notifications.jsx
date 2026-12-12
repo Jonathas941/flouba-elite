@@ -13,14 +13,14 @@ import {
 const TYPE_META = {
   bot_action:  { icon: Bot,           color: "#5fe8ff", bg: "rgba(95,232,255,0.10)", ring: "rgba(95,232,255,0.35)" },
   alert:       { icon: AlertTriangle, color: "#ffce4d", bg: "rgba(255,206,77,0.10)", ring: "rgba(255,206,77,0.35)" },
-  connection:  { icon: Wifi,           color: "#00ff9d", bg: "rgba(0,255,157,0.10)",  ring: "rgba(0,255,157,0.35)" },
+  connection:  { icon: Wifi,           color: "#FFD77A", bg: "rgba(0,255,157,0.10)",  ring: "rgba(0,255,157,0.35)" },
   trade:       { icon: Activity,       color: "#a78bfa", bg: "rgba(167,139,250,0.10)", ring: "rgba(167,139,250,0.35)" },
   system:      { icon: Bell,           color: "#94a3b8", bg: "rgba(148,163,184,0.10)", ring: "rgba(148,163,184,0.30)" },
 };
 
 const CAT_TONE = {
   info:    "#5fe8ff",
-  success: "#00ff9d",
+  success: "#FFD77A",
   warning: "#ffce4d",
   danger:  "#ff4d4d",
 };

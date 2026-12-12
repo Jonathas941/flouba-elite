@@ -55,7 +55,7 @@ export default function Layout() {
           style={{
             background: "rgba(22,26,32,0.98)",
             backdropFilter: "blur(20px)",
-            border: "1px solid rgba(0,255,65,0.22)",
+            border: "1px solid rgba(245,197,66,0.22)",
             borderRadius: "22px",
             boxShadow: "0 -4px 24px rgba(0,0,0,0.38)",
           }}>
@@ -68,9 +68,9 @@ export default function Layout() {
                 className={cn(
                   "flex flex-col items-center justify-center gap-1 rounded-xl transition-all",
                   "flex-1 min-w-0 h-12 px-0.5",
-                  active ? "text-[#00FF41]" : "text-white/65 hover:text-white/85"
+                  active ? "text-[#F5C542]" : "text-white/65 hover:text-white/85"
                 )}
-                style={active ? { filter: "drop-shadow(0 0 6px rgba(0,255,65,0.5))" } : undefined}
+                style={active ? { filter: "drop-shadow(0 0 6px rgba(245,197,66,0.5))" } : undefined}
               >
                 <item.icon className="w-[18px] h-[18px] flex-shrink-0" />
                 <span className="text-[10px] font-semibold truncate w-full text-center leading-none">

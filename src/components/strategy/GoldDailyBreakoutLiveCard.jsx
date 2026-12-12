@@ -28,7 +28,7 @@ function nowET() {
 function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
-    up: "text-[#00ff9d] bg-[#00ff9d]/10 border-[#00ff9d]/25",
+    up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
     down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-yellow-300 bg-yellow-500/10 border-yellow-500/25",
@@ -42,7 +42,7 @@ function Chip({ label, value, tone = "neutral" }) {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#00ff9d]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-yellow-300" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-yellow-300" : "text-white/70";
   return (
     <div className="flex items-center justify-between py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
@@ -215,7 +215,7 @@ export default function GoldDailyBreakoutLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#00ff9d] animate-pulse" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
             <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
           </div>
         </div>
@@ -264,7 +264,7 @@ export default function GoldDailyBreakoutLiveCard() {
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(255,206,77,0.06)", border: "1px solid rgba(255,206,77,0.2)" }}>
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-heading tracking-wider text-yellow-300">PLANNED BUY STOP</p>
-              <span className="text-[10px] font-heading font-bold text-[#00ff9d]">{planned.dir}</span>
+              <span className="text-[10px] font-heading font-bold text-[#FFD77A]">{planned.dir}</span>
             </div>
             <StatusRow icon={Crosshair} label="Entry (Buy Stop)" value={fmt(planned.entry, 2)} tone="cool" />
             <StatusRow icon={Lock} label="Stop Loss" value={fmt(planned.sl, 2)} tone="down" />

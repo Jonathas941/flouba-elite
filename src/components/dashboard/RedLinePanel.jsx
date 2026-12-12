@@ -40,7 +40,7 @@ export default function RedLinePanel() {
     if (close === sma) {
       badge = { label: "NO TRADE", color: "#9ca3af", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.14)" };
     } else if (close > sma) {
-      badge = { label: "ABOVE RED LINE → BUY ALLOWED", color: "#00FF41", bg: "rgba(0,255,65,0.08)", border: "rgba(0,255,65,0.35)" };
+      badge = { label: "ABOVE RED LINE → BUY ALLOWED", color: "#F5C542", bg: "rgba(245,197,66,0.08)", border: "rgba(245,197,66,0.35)" };
     } else {
       badge = { label: "BELOW RED LINE → SELL ALLOWED", color: "#FF3131", bg: "rgba(255,49,49,0.08)", border: "rgba(255,49,49,0.35)" };
     }

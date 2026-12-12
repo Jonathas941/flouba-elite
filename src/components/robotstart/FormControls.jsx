@@ -20,7 +20,7 @@ export function NumberInput({ value, onChange, min, max = undefined, step = 1 })
       max={max}
       step={step}
       onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-      className="w-24 text-right px-2 py-1.5 rounded-lg font-heading font-bold text-xs text-white bg-white/5 border border-white/10 focus:border-[#00FF41]/40 focus:outline-none"
+      className="w-24 text-right px-2 py-1.5 rounded-lg font-heading font-bold text-xs text-white bg-white/5 border border-white/10 focus:border-[#F5C542]/40 focus:outline-none"
     />
   );
 }
@@ -41,7 +41,7 @@ export function Toggle({ value, onChange }) {
     <button
       type="button"
       onClick={() => onChange(!value)}
-      className={`w-11 h-6 rounded-full flex items-center transition-colors shrink-0 ${value ? "bg-[#00FF41]" : "bg-white/10"}`}
+      className={`w-11 h-6 rounded-full flex items-center transition-colors shrink-0 ${value ? "bg-[#F5C542]" : "bg-white/10"}`}
     >
       <motion.div
         layout

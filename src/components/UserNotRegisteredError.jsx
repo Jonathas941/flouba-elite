@@ -3,7 +3,7 @@ import React from 'react';
 const UserNotRegisteredError = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-[#0a0a0a] px-6">
-      <div className="max-w-md w-full p-8 rounded-2xl" style={{ background: "rgba(14,14,14,0.95)", border: "1px solid rgba(0,255,65,0.15)" }}>
+      <div className="max-w-md w-full p-8 rounded-2xl" style={{ background: "rgba(14,14,14,0.95)", border: "1px solid rgba(245,197,66,0.15)" }}>
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 mb-6 rounded-full" style={{ background: "rgba(255,49,49,0.10)" }}>
             <svg className="w-8 h-8 text-[#FF3131]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

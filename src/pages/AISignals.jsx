@@ -140,9 +140,9 @@ export default function AISignals() {
 
       {/* Connection status */}
       <div className="flex items-center justify-between gap-3">
-        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-heading tracking-widest ${connected ? "text-[#00FF41]" : "text-[#FF3131]"}`}
-          style={{ background: connected ? "rgba(0,255,65,0.08)" : "rgba(255,49,49,0.08)", border: `1px solid ${connected ? "rgba(0,255,65,0.3)" : "rgba(255,49,49,0.3)"}` }}>
-          <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#00FF41]" : "bg-[#FF3131]"} ${connected ? "animate-pulse" : ""}`} />
+        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-heading tracking-widest ${connected ? "text-[#F5C542]" : "text-[#FF3131]"}`}
+          style={{ background: connected ? "rgba(245,197,66,0.08)" : "rgba(255,49,49,0.08)", border: `1px solid ${connected ? "rgba(245,197,66,0.3)" : "rgba(255,49,49,0.3)"}` }}>
+          <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#F5C542]" : "bg-[#FF3131]"} ${connected ? "animate-pulse" : ""}`} />
           {connected ? "MT5 LIVE" : "OFFLINE"}
         </div>
         {autoExecEnabled && (
@@ -163,7 +163,7 @@ export default function AISignals() {
       {loading && !signal && (
         <GlassCard>
           <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <Loader2 className="w-6 h-6 text-[#00FF41] animate-spin" />
+            <Loader2 className="w-6 h-6 text-[#F5C542] animate-spin" />
             <p className="text-sm text-white/40 font-heading tracking-wide">Analyzing market across all strategies…</p>
           </div>
         </GlassCard>
@@ -205,7 +205,7 @@ export default function AISignals() {
               </div>
               <div className="text-right">
                 <div className="flex items-center gap-1 justify-end">
-                  <Target className="w-3 h-3 text-[#00FF41]" />
+                  <Target className="w-3 h-3 text-[#F5C542]" />
                   <span className="font-heading font-black text-lg neon-text-green">{signal.score}</span>
                   <span className="text-xs text-white/30">/{signal.minScore}</span>
                 </div>
@@ -214,14 +214,14 @@ export default function AISignals() {
             </div>
 
             {/* Strategy badge */}
-            <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl" style={{ background: "rgba(0,255,65,0.05)", border: "1px solid rgba(0,255,65,0.15)" }}>
-              <Brain className="w-3.5 h-3.5 text-[#00FF41] shrink-0" />
+            <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl" style={{ background: "rgba(245,197,66,0.05)", border: "1px solid rgba(245,197,66,0.15)" }}>
+              <Brain className="w-3.5 h-3.5 text-[#F5C542] shrink-0" />
               <div className="min-w-0">
                 <p className="text-[10px] text-white/40 uppercase tracking-wider">AI Best Strategy</p>
                 <p className="text-xs text-white/80 font-semibold truncate">{signal.bestStrategy}</p>
               </div>
               {signal.strategyConfidence != null && (
-                <span className="ml-auto text-[10px] font-heading font-bold text-[#00FF41] shrink-0">{signal.strategyConfidence}%</span>
+                <span className="ml-auto text-[10px] font-heading font-bold text-[#F5C542] shrink-0">{signal.strategyConfidence}%</span>
               )}
             </div>
 
@@ -266,11 +266,11 @@ export default function AISignals() {
                     <span className="text-[10px] text-white/50 flex-1 truncate">{p.label}</span>
                     <div className="w-16 h-1 rounded-full bg-white/5 overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${p.pass ? "bg-[#00FF41]" : "bg-red-500/60"}`}
+                        className={`h-full rounded-full ${p.pass ? "bg-[#F5C542]" : "bg-red-500/60"}`}
                         style={{ width: `${Math.min(100, p.score || 0)}%` }}
                       />
                     </div>
-                    <span className={`text-[10px] font-heading font-bold w-6 text-right ${p.pass ? "text-[#00FF41]" : "text-red-400"}`}>
+                    <span className={`text-[10px] font-heading font-bold w-6 text-right ${p.pass ? "text-[#F5C542]" : "text-red-400"}`}>
                       {p.score || 0}
                     </span>
                   </div>
@@ -284,8 +284,8 @@ export default function AISignals() {
               disabled={executing || executed || !connected}
               className="w-full h-12 rounded-xl font-heading font-black tracking-widest text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               style={executed
-                ? { background: "rgba(0,255,65,0.12)", border: "1px solid rgba(0,255,65,0.4)", color: "#00FF41" }
-                : { background: "linear-gradient(90deg, #00FF41, #00CC33)", color: "#050505", boxShadow: "0 0 16px rgba(0,255,65,0.35)" }}
+                ? { background: "rgba(245,197,66,0.12)", border: "1px solid rgba(245,197,66,0.4)", color: "#F5C542" }
+                : { background: "linear-gradient(90deg, #F5C542, #D4A017)", color: "#050505", boxShadow: "0 0 16px rgba(245,197,66,0.35)" }}
             >
               {executing ? <><Loader2 className="w-4 h-4 animate-spin" /> EXECUTING AI SIGNAL…</>
                 : executed ? <><CheckCircle2 className="w-4 h-4" /> TRADE EXECUTED</>
@@ -326,7 +326,7 @@ export default function AISignals() {
           </GlassCard>
           <GlassCard>
             <p className="text-[9px] text-white/30 uppercase tracking-widest font-heading mb-2">Robot Status</p>
-            <p className={`text-sm font-bold ${signal.robotRunning ? "text-[#00FF41]" : "text-white/40"}`}>
+            <p className={`text-sm font-bold ${signal.robotRunning ? "text-[#F5C542]" : "text-white/40"}`}>
               {signal.robotRunning ? "Running" : "Paused"}
             </p>
           </GlassCard>
@@ -340,7 +340,7 @@ export default function AISignals() {
 }
 
 function Stat({ label, value, color = "white" }) {
-  const colorClass = color === "green" ? "text-[#00FF41]" : color === "red" ? "text-[#FF3131]" : "text-white";
+  const colorClass = color === "green" ? "text-[#F5C542]" : color === "red" ? "text-[#FF3131]" : "text-white";
   return (
     <div>
       <p className="text-[9px] text-white/30 uppercase tracking-wider">{label}</p>

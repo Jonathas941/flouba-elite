@@ -195,7 +195,7 @@ export default function Onboarding() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-[#00FF41]/30 border-t-[#00FF41] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
       </div>
     );
   }
@@ -208,7 +208,7 @@ export default function Onboarding() {
   ];
 
   const StepIcon = ({ done, active }) => done
-    ? <CheckCircle className="w-5 h-5 text-[#00FF41]" />
+    ? <CheckCircle className="w-5 h-5 text-[#F5C542]" />
     : active
       ? <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1.5, repeat: Infinity }}>
           <Circle className="w-5 h-5 text-amber-400 fill-amber-400/20" />
@@ -226,7 +226,7 @@ export default function Onboarding() {
             {steps.map((s, i) => (
               <div key={i} className="flex items-center gap-3">
                 <StepIcon done={s.done} active={i === step} />
-                <span className={`text-sm ${s.done ? "text-[#00FF41]" : i === step ? "text-white" : "text-white/30"}`}>
+                <span className={`text-sm ${s.done ? "text-[#F5C542]" : i === step ? "text-white" : "text-white/30"}`}>
                   {s.label}
                 </span>
               </div>
@@ -238,7 +238,7 @@ export default function Onboarding() {
         {step === 0 && (
           <GlassCard>
             <div className="flex items-center gap-2 mb-2">
-              <Zap className="w-4 h-4 text-[#00FF41]" />
+              <Zap className="w-4 h-4 text-[#F5C542]" />
               <p className="text-sm font-bold text-white">Step 1: Account Provisioning</p>
             </div>
             <p className="text-xs text-white/60 mb-3">
@@ -254,13 +254,13 @@ export default function Onboarding() {
         {step === 1 && (
           <GlassCard>
             <div className="flex items-center gap-2 mb-2">
-              <Download className="w-4 h-4 text-[#00FF41]" />
+              <Download className="w-4 h-4 text-[#F5C542]" />
               <p className="text-sm font-bold text-white">Step 2: Download Your EA Preset</p>
             </div>
             <p className="text-xs text-white/60 mb-3">
               Download the Flouba Elite EA file and your pre-configured .set preset. Install both in MT5.
             </p>
-            <Button onClick={handleDownloadEa} disabled={busy} className="w-full h-12 rounded-xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-bold">
+            <Button onClick={handleDownloadEa} disabled={busy} className="w-full h-12 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-bold">
               <Download className="w-4 h-4 mr-2" /> {busy ? "DOWNLOADING…" : "DOWNLOAD EA & PRESET"}
             </Button>
           </GlassCard>
@@ -270,13 +270,13 @@ export default function Onboarding() {
         {step === 2 && (
           <GlassCard>
             <div className="flex items-center gap-2 mb-2">
-              <Link2 className="w-4 h-4 text-[#00FF41]" />
+              <Link2 className="w-4 h-4 text-[#F5C542]" />
               <p className="text-sm font-bold text-white">Step 3: Generate Your Webhook Secret</p>
             </div>
             <p className="text-xs text-white/60 mb-3">
               Create your unique TradingView webhook URL and configure your Gold Scalper alert.
             </p>
-            <Button onClick={handleGenerateWebhook} disabled={busy} className="w-full h-12 rounded-xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-bold">
+            <Button onClick={handleGenerateWebhook} disabled={busy} className="w-full h-12 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-bold">
               <Link2 className="w-4 h-4 mr-2" /> {busy ? "GENERATING…" : "GENERATE WEBHOOK SECRET"}
             </Button>
           </GlassCard>
@@ -286,19 +286,19 @@ export default function Onboarding() {
         {step === 3 && webhookUrl && (
           <GlassCard>
             <div className="flex items-center gap-2 mb-2">
-              <Link2 className="w-4 h-4 text-[#00FF41]" />
+              <Link2 className="w-4 h-4 text-[#F5C542]" />
               <p className="text-sm font-bold text-white">Step 4: Configure TradingView Alert</p>
             </div>
             <p className="text-xs text-white/60 mb-2">Copy this webhook URL into your TradingView alert:</p>
             <div className="flex items-center gap-2 mb-3">
-              <code className="flex-1 text-[10px] text-[#00FF41] bg-black/40 p-2 rounded-lg break-all border border-white/10">
+              <code className="flex-1 text-[10px] text-[#F5C542] bg-black/40 p-2 rounded-lg break-all border border-white/10">
                 {webhookUrl}
               </code>
               <Button size="sm" onClick={() => copyToClipboard(webhookUrl)} className="flex-shrink-0">Copy</Button>
             </div>
             <div className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-2">
               <p className="text-[10px] font-bold text-white/80 uppercase tracking-wider">Gold Scalper Alert Message:</p>
-              <pre className="text-[9px] text-[#00FF41]/80 whitespace-pre-wrap leading-relaxed">
+              <pre className="text-[9px] text-[#F5C542]/80 whitespace-pre-wrap leading-relaxed">
 {`{
   "secret": "${tvSettings?.webhook_secret?.slice(0, 8)}...",
   "action": "{{strategy.order.action}}",
@@ -312,7 +312,7 @@ export default function Onboarding() {
 }`}
               </pre>
             </div>
-            <Button onClick={handleCheckEa} disabled={busy} className="w-full h-12 mt-3 rounded-xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-bold">
+            <Button onClick={handleCheckEa} disabled={busy} className="w-full h-12 mt-3 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-bold">
               {busy ? "CHECKING…" : "CHECK EA CONNECTION"}
             </Button>
           </GlassCard>
@@ -330,11 +330,11 @@ export default function Onboarding() {
           <GlassCard>
             <div className="text-center py-4">
               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200 }}>
-                <CheckCircle className="w-12 h-12 text-[#00FF41] mx-auto mb-3" style={{ filter: "drop-shadow(0 0 12px rgba(0,255,65,0.5))" }} />
+                <CheckCircle className="w-12 h-12 text-[#F5C542] mx-auto mb-3" style={{ filter: "drop-shadow(0 0 12px rgba(245,197,66,0.5))" }} />
               </motion.div>
               <p className="text-sm font-bold text-white mb-1">Setup Complete!</p>
               <p className="text-xs text-white/60 mb-4">Your trading bot is ready to go.</p>
-              <Button onClick={() => navigate("/")} className="w-full h-12 rounded-xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-bold">
+              <Button onClick={() => navigate("/")} className="w-full h-12 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-bold">
                 Go to Dashboard <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>

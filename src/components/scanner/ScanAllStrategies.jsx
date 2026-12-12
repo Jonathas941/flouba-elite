@@ -107,7 +107,7 @@ export default function ScanAllStrategies() {
         {aiPick && (
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             className="rounded-2xl px-4 py-3 flex items-center gap-3"
-            style={{ background: "rgba(0,255,65,0.08)", border: "1px solid rgba(0,255,65,0.3)" }}>
+            style={{ background: "rgba(245,197,66,0.08)", border: "1px solid rgba(245,197,66,0.3)" }}>
             <div className="w-9 h-9 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center shrink-0">
               <Brain className="w-4 h-4 text-green-400" />
             </div>

@@ -25,9 +25,9 @@ export default function LSR3RChart({ status }) {
   add(status.choch_level, "CHOCH", "#A855F7", "left");
   add(status.fvg_high, "FVG Top", "rgba(168,85,247,0.5)", "left");
   add(status.fvg_low, "FVG Bot", "rgba(168,85,247,0.5)", "left");
-  add(status.entry, "Entry", status.direction === "SELL" ? "#FF3131" : "#00FF41", "right");
+  add(status.entry, "Entry", status.direction === "SELL" ? "#FF3131" : "#F5C542", "right");
   add(status.stop_loss, "SL", "#FF3131", "right");
-  add(status.take_profit, "TP", "#00FF41", "right");
+  add(status.take_profit, "TP", "#3BE477", "right");
 
   if (prices.length < 2) {
     return (
@@ -59,7 +59,7 @@ export default function LSR3RChart({ status }) {
     <div className="rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", border: "1px solid rgba(255,204,66,0.12)" }}>
       <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
         <span className="text-[10px] font-heading font-bold tracking-wider text-white/60 uppercase">{status.symbol} · M1</span>
-        <span className="text-[10px] font-heading tracking-wider" style={{ color: connected ? "#00FF41" : "#FF3131" }}>
+        <span className="text-[10px] font-heading tracking-wider" style={{ color: connected ? "#F5C542" : "#FF3131" }}>
           {connected ? "● LIVE" : "● DISCONNECTED"}
         </span>
       </div>

@@ -61,7 +61,7 @@ export default function StrategyPresetsPanel() {
   if (loading) {
     return (
       <div className="glass rounded-2xl p-6 flex items-center justify-center gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#00FF41]" />
+        <Loader2 className="w-4 h-4 animate-spin text-[#F5C542]" />
         <span className="font-mono text-[11px] tracking-[0.2em] text-white/40">LOADING PRESETS…</span>
       </div>
     );
@@ -70,7 +70,7 @@ export default function StrategyPresetsPanel() {
   return (
     <div className="space-y-3">
       <div className="glass rounded-2xl p-4 flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-[#00FF41] shrink-0 mt-0.5" />
+        <ShieldCheck className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed text-white/50 font-mono">
           Saving a preset only writes the robot configuration. Nothing is executed and no trade is placed until you start the robot.
         </p>
@@ -85,7 +85,7 @@ export default function StrategyPresetsPanel() {
             whileHover={{ y: -2 }}
             transition={{ duration: 0.18 }}
             className="glass rounded-2xl p-4 space-y-3"
-            style={isApplied ? { borderColor: "rgba(0,255,65,0.55)", boxShadow: "0 0 22px rgba(0,255,65,0.12)" } : undefined}
+            style={isApplied ? { borderColor: "rgba(245,197,66,0.55)", boxShadow: "0 0 22px rgba(245,197,66,0.12)" } : undefined}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -95,7 +95,7 @@ export default function StrategyPresetsPanel() {
               <span
                 className="shrink-0 px-2 py-1 rounded-md font-mono text-[9px] font-bold tracking-[0.15em]"
                 style={preset.direction === "buy"
-                  ? { background: "rgba(0,255,65,0.12)", color: "#00FF41", border: "1px solid rgba(0,255,65,0.35)" }
+                  ? { background: "rgba(245,197,66,0.12)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.35)" }
                   : { background: "rgba(255,204,66,0.10)", color: "#FFCC42", border: "1px solid rgba(255,204,66,0.3)" }}
               >
                 {preset.direction === "buy" ? "BUY" : "BUY + SELL"}
@@ -116,7 +116,7 @@ export default function StrategyPresetsPanel() {
               disabled={!!savingKey}
               className="w-full h-10 hud-clip-sm flex items-center justify-center gap-2 font-heading text-[11px] font-black uppercase tracking-[0.2em] transition-all disabled:opacity-50"
               style={isApplied
-                ? { background: "rgba(0,255,65,0.10)", color: "#00FF41", border: "1px solid rgba(0,255,65,0.45)" }
+                ? { background: "rgba(245,197,66,0.10)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.45)" }
                 : { background: "rgba(255,255,255,0.04)", color: "rgba(255,255,255,0.75)", border: "1px solid rgba(255,255,255,0.14)" }}
             >
               {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -126,7 +126,7 @@ export default function StrategyPresetsPanel() {
             </button>
 
             {isApplied && appliedAt && (
-              <p className="font-mono text-[9px] text-[#00FF41]/60 text-center">
+              <p className="font-mono text-[9px] text-[#F5C542]/60 text-center">
                 Applied {new Date(appliedAt).toLocaleString()}
               </p>
             )}

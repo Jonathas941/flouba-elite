@@ -62,19 +62,19 @@ export default function TradeJournal() {
       {/* Summary stats */}
       <div className="grid grid-cols-4 gap-2">
         <SummaryCard label="Total" value={trades.length} />
-        <SummaryCard label="Wins" value={wins} accent="#00FF41" />
+        <SummaryCard label="Wins" value={wins} accent="#F5C542" />
         <SummaryCard label="Losses" value={losses} accent="#FF3131" />
-        <SummaryCard label="Net P&L" value={`${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)}`} accent={netPnl >= 0 ? "#00FF41" : "#FF3131"} />
+        <SummaryCard label="Net P&L" value={`${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)}`} accent={netPnl >= 0 ? "#3BE477" : "#FF3131"} />
       </div>
 
       {/* Win rate bar */}
       <div className="rounded-2xl p-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-[9px] font-heading font-bold tracking-wider uppercase text-white/40">Win Rate</span>
-          <span className="text-sm font-mono font-bold" style={{ color: winRate >= 50 ? "#00FF41" : "#FF3131" }}>{winRate.toFixed(1)}%</span>
+          <span className="text-sm font-mono font-bold" style={{ color: winRate >= 50 ? "#F5C542" : "#FF3131" }}>{winRate.toFixed(1)}%</span>
         </div>
         <div className="h-2 rounded-full overflow-hidden flex" style={{ background: "rgba(255,255,255,0.06)" }}>
-          <div style={{ width: `${winRate}%`, background: "#00FF41" }} />
+          <div style={{ width: `${winRate}%`, background: "#F5C542" }} />
           <div style={{ width: `${100 - winRate}%`, background: "#FF3131" }} />
         </div>
       </div>
@@ -111,7 +111,7 @@ export default function TradeJournal() {
             const profit = t.profit ?? 0;
             const isWin = profit > 0;
             const isLoss = profit < 0;
-            const color = isWin ? "#00FF41" : isLoss ? "#FF3131" : "#999";
+            const color = isWin ? "#3BE477" : isLoss ? "#FF3131" : "#999";
             const closedAt = t.closed_at ? new Date(t.closed_at) : null;
             const dateStr = closedAt ? closedAt.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "2-digit" }) : "--";
             const timeStr = closedAt ? closedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }) : "--";
@@ -126,7 +126,7 @@ export default function TradeJournal() {
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{ background: `${color}12`, border: `1px solid ${color}30` }}>
                   {t.direction === "Buy"
-                    ? <TrendingUp className="w-4 h-4" style={{ color: "#00FF41" }} />
+                    ? <TrendingUp className="w-4 h-4" style={{ color: "#F5C542" }} />
                     : <TrendingDown className="w-4 h-4" style={{ color: "#FF3131" }} />}
                 </div>
 

@@ -96,9 +96,9 @@ export default function BasketExitSettings({ settings }) {
         {cfg.basket_tp_mode === "Auto" && num("basket_tp_max_usd", "Max $")}
       </div>
 
-      <div className="mt-3 p-3 rounded-xl bg-[#00FF41]/5 border border-[#00FF41]/20">
+      <div className="mt-3 p-3 rounded-xl bg-[#F5C542]/5 border border-[#F5C542]/20">
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Auto Calculator</p>
-        <p className="font-heading text-xl text-[#00FF41] neon-text-green mt-1">
+        <p className="font-heading text-xl text-[#F5C542] neon-text-green mt-1">
           {balance ? `$${target.toFixed(2)}` : "—"}
         </p>
         <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
@@ -115,7 +115,7 @@ export default function BasketExitSettings({ settings }) {
         </p>
       </div>
 
-      <Button onClick={save} disabled={saving} className="w-full h-11 mt-3 rounded-xl bg-[#00FF41] hover:bg-[#00CC33] text-black font-heading tracking-widest">
+      <Button onClick={save} disabled={saving} className="w-full h-11 mt-3 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-heading tracking-widest">
         <Save className="w-4 h-4 mr-2" /> {saving ? "SAVING…" : "SAVE BASKET EXIT"}
       </Button>
     </GlassCard>
