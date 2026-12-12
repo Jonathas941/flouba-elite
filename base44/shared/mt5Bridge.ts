@@ -14,7 +14,8 @@ import { setTrailingMonitor } from './monitorSwitch.ts';
 export const BRIDGE = (() => {
   let v = (Deno.env.get("FLOUBA_BACKEND_URL") || "").trim().replace(/\/+$/, "");
   if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
-  return v;
+  // Accept the URL with or without a trailing /api (B44 below adds it).
+  return v.replace(/\/api$/i, "");
 })();
 
 export const B44 = `${BRIDGE}/api`;
