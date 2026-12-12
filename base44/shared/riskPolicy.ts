@@ -20,6 +20,16 @@
 /** Ceiling for percentage-based risk sizing. Set to 100 by request: the account owner allows full-balance risk. */
 export const MAX_RISK_PERCENTAGE = 100;
 
+/**
+ * Per-entry risk cap the BRIDGE SERVER enforces (its MAX_RISK_PERCENT setting on the VPS).
+ * Entry code tightens the stop so an order never trips that cap. Keep the
+ * BRIDGE_RISK_CAP_PCT secret equal to the VPS value; defaults to MAX_RISK_PERCENTAGE.
+ */
+export const BRIDGE_RISK_CAP_PCT = (() => {
+  const v = Number((globalThis as any).Deno?.env?.get?.("BRIDGE_RISK_CAP_PCT"));
+  return Number.isFinite(v) && v > 0 ? Math.min(v, MAX_RISK_PERCENTAGE) : MAX_RISK_PERCENTAGE;
+})();
+
 /** Normalize user-provided risk percentage to a safe finite range. */
 export function clampRiskPercentage(value, fallback = 1) {
   const parsed = Number(value);
