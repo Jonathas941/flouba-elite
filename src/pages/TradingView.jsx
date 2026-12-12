@@ -27,12 +27,14 @@ export default function TradingView() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [tvList, connList] = await Promise.all([
+      const [tvList, connList, me] = await Promise.all([
         base44.entities.TradingViewSettings.list("-created_date"),
         base44.entities.TradingExecutionConnection.list(),
+        base44.auth.me().catch(() => null),
       ]);
 
-      let tv = tvList?.[0];
+      // The user's own row — the one the webhook acts on (see lib/tvSettings).
+      let tv = pickOwnTvSettings(tvList, me?.id);
       if (!tv && !creatingSettingsRef.current) {
         creatingSettingsRef.current = true;
         tv = await base44.entities.TradingViewSettings.create({
