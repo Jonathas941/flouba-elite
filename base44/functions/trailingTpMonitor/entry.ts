@@ -569,7 +569,9 @@ Deno.serve(async (req) => {
     // failed call) -> switch the scheduled workflow off. The next entry order
     // switches it back on (see shared/mt5Bridge.ts postCommand).
     let monitorSwitch = null;
-    if (fetchedAccounts > 0 && flatAccounts === fetchedAccounts) {
+    // Only a run that covered EVERY user may switch it off: a single-user run
+    // (manual call / user_id) seeing a flat account says nothing about the others.
+    if (!userId && fetchedAccounts > 0 && flatAccounts === fetchedAccounts) {
       monitorSwitch = await setTrailingMonitor(false);
     }
 
