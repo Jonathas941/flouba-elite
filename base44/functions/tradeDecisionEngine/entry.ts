@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { clamp, num, nyParts, sessionInfo } from '../../shared/tradingUtils.ts';
-import { clampRiskPercentage, loadDdt, resolveRiskPolicy } from '../../shared/riskPolicy.ts';
+import { clampRiskPercentage, loadDdt, resolveRiskPolicy, contractSizeFor, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
 
 function nyDateKey(d) {
   const p = nyParts(d);
@@ -439,7 +439,7 @@ async function getAiSlTp(ind, regime, regimeDir, cfg) {
 // decimals (3617.70857) is rejected by the bridge as an invalid stop loss.
 function priceDecimals(symbol) {
   const s = String(symbol || "").toUpperCase();
-  if (/^(XAU|XAG|NAS|US30|US500|US2000|UK100|GER|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS|BTC|ETH)/.test(s)) return 2;
+  if (/^(XAU|XAG|NAS|USTEC|US100|NDX|US30|DJ30|WS30|US500|SPX|US2000|UK100|GER|DE30|DE40|FRA|JPN|AUS|HK50|CHINA|SWI|USOIL|UKOIL|NATGAS|BTC|ETH)/.test(s)) return 2;
   return 5;
 }
 
@@ -467,9 +467,7 @@ function computeTradeParams(args) {
   // Conservative symbol-family estimate. Broker tick-value metadata should replace
   // this approximation before supporting additional CFD/FX contract specifications.
   const normalizedSymbol = String(symbol || "").toUpperCase();
-  const dollarsPerLotPerPrice = normalizedSymbol.startsWith("XAU") ? 100
-    : (normalizedSymbol.startsWith("NAS") || normalizedSymbol.startsWith("USTEC") || normalizedSymbol.startsWith("US30")) ? 1
-    : 100000;
+  const dollarsPerLotPerPrice = contractSizeFor(normalizedSymbol);
   const riskPerLot = slDistance * dollarsPerLotPerPrice;
   const maxRiskLot = riskPerLot > 0
     ? Math.floor((riskAmount / riskPerLot + 1e-9) * 100) / 100
@@ -494,7 +492,7 @@ function computeTradeParams(args) {
   // the snapshot we sized against, so we only use a share of the budget: price
   // drift between our quote and the server's check can never push us over it.
   // The stop is also rounded TOWARD the market, so rounding never adds risk.
-  const SERVER_RISK_CAP_PCT = 2;
+  const SERVER_RISK_CAP_PCT = BRIDGE_RISK_CAP_PCT; // was hardcoded 2 — now follows the bridge's configured cap
   const SAFETY_SHARE = 0.6;
   const serverBudget = balance * (SERVER_RISK_CAP_PCT / 100) * SAFETY_SHARE;
   const riskPerPriceUnit = lot * dollarsPerLotPerPrice;
