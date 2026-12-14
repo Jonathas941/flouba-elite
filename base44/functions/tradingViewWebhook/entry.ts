@@ -398,7 +398,8 @@ export default async function(req) {
     const shortId = alertId.slice(-8);
     const selectedTp = tp2; // middle TP as the single-leg take-profit
     const idemKey = `tv-${route}-${robotId}-${symbol}-${alertId}`;
-    const comment = `FGS|${shortId}`.slice(0, 31);
+    // OB A+ (FLOUBA Gold OB A+ script) orders are tagged OBA so they can be told apart in MT5
+    const comment = `${body.type === "ob_aplus" ? "OBA" : "FGS"}|${shortId}`.slice(0, 31);
 
     const command = {
       action: route,
