@@ -32,8 +32,9 @@ function ActionBadge({ action }) {
 // Which TradingView strategy sent the signal (from the alert JSON)
 function StrategyBadge({ payload }) {
   const isOB = payload?.type === "ob_aplus" || payload?.strategy === "OB_A_PLUS";
-  const label = isOB ? "OB A+" : "GOLD SCALPER";
-  const color = isOB ? "#B388FF" : "#F5C542";
+  const isGens = payload?.type === "gens" || payload?.strategy === "1:1 Gens";
+  const label = isOB ? "OB A+" : isGens ? "1:1 GENS" : "GOLD SCALPER";
+  const color = isOB ? "#B388FF" : isGens ? "#4FC3F7" : "#F5C542";
   return (
     <span
       className="px-1.5 py-0.5 rounded text-[8px] font-heading font-bold tracking-wider"
