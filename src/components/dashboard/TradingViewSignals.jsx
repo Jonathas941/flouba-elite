@@ -29,6 +29,22 @@ function ActionBadge({ action }) {
   );
 }
 
+// Which TradingView strategy sent the signal (from the alert JSON)
+function StrategyBadge({ payload }) {
+  const isOB = payload?.type === "ob_aplus" || payload?.strategy === "OB_A_PLUS";
+  const label = isOB ? "OB A+" : "GOLD SCALPER";
+  const color = isOB ? "#B388FF" : "#F5C542";
+  return (
+    <span
+      className="px-1.5 py-0.5 rounded text-[8px] font-heading font-bold tracking-wider"
+      style={{ background: `${color}12`, border: `1px solid ${color}35`, color }}
+      title={isOB && payload?.model ? `Order Block A+ · ${payload.model}` : undefined}
+    >
+      {label}
+    </span>
+  );
+}
+
 function LegBadge({ leg }) {
   const opened = leg.status === "opened";
   const failed = leg.status === "failed";
@@ -147,6 +163,7 @@ export default function TradingViewSignals() {
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <div className="flex items-center gap-1.5">
                       <ActionBadge action={sig.action} />
+                      <StrategyBadge payload={sig.raw_payload} />
                       <span className="text-[10px] font-bold text-white/80">{sig.symbol || "--"}</span>
                     </div>
                     <div className="flex items-center gap-1">
