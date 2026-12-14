@@ -41,6 +41,12 @@ export default function SetupChecklist() {
           Notifications → Webhook URL = the URL above; leave Message empty.
         </li>
         <li>
+          <span className="text-white/70">FLOUBA Gold OB A+</span> (order block strategy) uses the same webhook:
+          set the same Alert format and secret in its inputs, then create a second alert on it
+          ("Any alert() function call", same Webhook URL, Message empty). Its signals show an
+          <span className="text-[#B388FF]"> OB A+</span> badge and its MT5 orders are tagged OBA.
+        </li>
+        <li>
           If the script or the secret changes, <span className="text-white/70">delete and recreate</span> the alert
           (TradingView keeps the old script version).
         </li>
