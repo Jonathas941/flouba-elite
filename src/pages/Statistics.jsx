@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
+import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
 import { useToast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -122,7 +123,7 @@ export default function Statistics() {
         if (guardRes?.ok) watchCloseCommand(getCommandId(guardRes), toast, "Equity Guard close-all");
         await base44.entities.BotSettings.update(settings.id, { robot_status: "Paused" });
         setSettings((p) => ({ ...p, robot_status: "Paused" }));
-        toast({ title: "🛑 Equity Guard Triggered", description: "Equity fell below threshold — all trades closed and robot paused.", variant: "destructive" });
+        toast({ title: "🛑 Equity Guard Triggered", description: "Equity fell below threshold — close-all sent and robot paused. Watch for MT5 confirmation.", variant: "destructive" });
       })();
     }
   }, [settings]);
