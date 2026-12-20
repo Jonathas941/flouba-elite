@@ -4,6 +4,7 @@ import { Shield, Brain, CheckCircle2, XCircle, AlertTriangle, Zap, Radio, Newspa
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
+import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 import { pollInterval } from "@/lib/visibleInterval";
 
 export default function DecisionGate() {
@@ -31,11 +32,12 @@ export default function DecisionGate() {
     try {
       const res = await mt5Api.closeAll();
       toast({
-        title: "Emergency Close Executed",
-        description: res?.ok ? "All open positions closed. Capital protected." : (res?.error || "Close command sent."),
+        title: res?.ok ? "Emergency Close Sent" : "Emergency Close Failed",
+        description: res?.ok ? "Close-all queued. Waiting for MT5 to execute." : (res?.error || "Close command not confirmed."),
         variant: res?.ok ? "default" : "destructive",
         duration: 4000,
       });
+      if (res?.ok) watchCloseCommand(getCommandId(res), toast, "Emergency close-all");
     } catch (e) {
       toast({ title: "Close Failed", description: e.message, variant: "destructive", duration: 4000 });
     }
