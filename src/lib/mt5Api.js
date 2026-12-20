@@ -86,6 +86,9 @@ export const mt5Api = {
   /** Close all open positions */
   closeAll: () => call("close_all"),
 
+  /** Look up a queued command (never cached: its state changes) */
+  commandStatus: (commandId) => rawCall("command_status", { command_id: commandId }),
+
   /** Trade history (closed trades from MT5) */
   history: (limit = 50) => call("history", { limit }),
 
