@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Clock, X } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
+import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 
 function formatDuration(openedAt) {
   if (!openedAt) return "--";
@@ -35,7 +36,8 @@ export default function LiveTradeCard({ trade, onClose }) {
     try {
       const res = await mt5Api.close(ticket);
       if (res?.ok && res?.data?.success === true) {
-        toast({ title: "Position Closed", description: `${pair} closed successfully.` });
+        toast({ title: "Close sent", description: `${pair}: waiting for MT5 to execute.` });
+        watchCloseCommand(getCommandId(res), toast, `Close ${pair}`);
         onClose?.();
       } else {
         const msg = res?.error || res?.data?.message || res?.data?.detail || "Could not close position";
