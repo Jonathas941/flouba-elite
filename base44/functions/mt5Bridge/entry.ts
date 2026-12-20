@@ -502,7 +502,7 @@ Deno.serve(async (req) => {
       const rawState = String(cmd.status || cmd.state || "").toLowerCase();
       let state = "pending";
       if (text.includes("COMMAND_EXPIRED") || rawState === "expired") state = "expired";
-      else if (["executed", "done", "completed", "success", "succeeded", "filled", "closed", "acknowledged"].includes(rawState)) state = "done";
+      else if (["executed", "done", "completed", "success", "succeeded", "filled", "closed"].includes(rawState)) state = "done";
       else if (["failed", "error", "rejected", "cancelled", "canceled"].includes(rawState)) state = "failed";
       else if (!r.ok) state = "unknown";
       const message = cmd.message || cmd.error || cmd.errorMessage || raw?.message || r.error || null;
