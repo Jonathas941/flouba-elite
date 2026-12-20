@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { X, TrendingUp, TrendingDown } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
+import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 
 function normPos(p) {
   return {
@@ -54,7 +55,8 @@ export default function PositionsTable({ positions = [], onClose }) {
     try {
       const res = await mt5Api.close(ticket);
       if (res?.ok && res?.data?.success === true) {
-        toast({ title: "Position Closed", description: `Ticket #${ticket} closed.` });
+        toast({ title: "Close sent", description: `Ticket #${ticket}: waiting for MT5 to execute.` });
+        watchCloseCommand(getCommandId(res), toast, `Close #${ticket}`);
         onClose?.();
       } else {
         const msg = res?.error || res?.data?.message || res?.data?.detail || "Close failed";
