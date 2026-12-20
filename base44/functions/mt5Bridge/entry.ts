@@ -485,6 +485,30 @@ Deno.serve(async (req) => {
       return Response.json({ ok: success, status: r.status, data: { success, robot, message }, error: success ? null : (r.error || message || "Stop failed") });
     }
 
+    // ── command_status: look up a queued command by id ──
+    //    The bridge expires close/modify commands the EA hasn't picked up within
+    //    ~2 min and marks them failed with COMMAND_EXPIRED. The first reply to a
+    //    close is only "queued", so the UI polls this to tell the user when a
+    //    close was NOT executed. Read-only: never re-sends anything.
+    if (action === "command_status") {
+      const id = String(params.command_id || params.commandId || "").trim();
+      if (!id) return Response.json({ ok: false, status: 400, data: null, error: "command_id required" }, { status: 400 });
+      const enc = encodeURIComponent(id);
+      let r = await bridgeCall("GET", `/v1/commands/${enc}`);
+      if (!r.ok && r.status === 404) r = await bridgeCall("GET", `/commands/${enc}`);
+      const raw = r.data ?? null;
+      const cmd = raw?.command || raw?.data || raw || {};
+      const text = JSON.stringify(raw || {}).toUpperCase();
+      const rawState = String(cmd.status || cmd.state || "").toLowerCase();
+      let state = "pending";
+      if (text.includes("COMMAND_EXPIRED") || rawState === "expired") state = "expired";
+      else if (["executed", "done", "completed", "success", "succeeded", "filled", "closed", "acknowledged"].includes(rawState)) state = "done";
+      else if (["failed", "error", "rejected", "cancelled", "canceled"].includes(rawState)) state = "failed";
+      else if (!r.ok) state = "unknown";
+      const message = cmd.message || cmd.error || cmd.errorMessage || raw?.message || r.error || null;
+      return Response.json({ ok: r.ok, status: r.status, data: { state, command_status: rawState || null, message }, error: r.ok ? null : (r.error || "Command lookup failed") });
+    }
+
     // ── close_all: POST /trade/close-all ──
     if (action === "close_all") {
       const r = await bridgeCall("POST", "/trade/close-all", {});
