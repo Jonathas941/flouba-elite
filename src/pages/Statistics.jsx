@@ -118,7 +118,8 @@ export default function Statistics() {
     const equityPct = (settings.equity / settings.balance) * 100;
     if (equityPct < (settings.equity_guard_min_equity_pct ?? 50) && settings.robot_status !== "Paused") {
       (async () => {
-        await mt5Api.closeAll().catch(() => {});
+        const guardRes = await mt5Api.closeAll().catch(() => null);
+        if (guardRes?.ok) watchCloseCommand(getCommandId(guardRes), toast, "Equity Guard close-all");
         await base44.entities.BotSettings.update(settings.id, { robot_status: "Paused" });
         setSettings((p) => ({ ...p, robot_status: "Paused" }));
         toast({ title: "🛑 Equity Guard Triggered", description: "Equity fell below threshold — all trades closed and robot paused.", variant: "destructive" });
@@ -153,7 +154,8 @@ export default function Statistics() {
     try {
       const res = await mt5Api.closeAll();
       if (res?.ok) {
-        toast({ title: "⚠ Emergency Stop", description: "All positions closed via MT5." });
+        toast({ title: "⚠ Emergency Stop", description: "Close-all sent. Waiting for MT5 to execute." });
+        watchCloseCommand(getCommandId(res), toast, "Emergency close-all");
       } else {
         toast({ title: "⚠ Emergency Stop", description: res?.data?.message || "Close all sent.", variant: "destructive" });
       }
