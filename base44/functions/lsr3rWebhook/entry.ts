@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
     const secret = req.headers.get("X-Webhook-Secret") || req.headers.get("x-webhook-secret") || body.webhook_secret;
     const accountId = body.account_id || req.headers.get("X-Account-Id");
 
-    // Must be a plain string: an object here would reach the database filter as a query operator.
+    // Must be a plain string: an object would reach the database filter as a query operator.
     if (typeof secret !== "string" || !secret.trim()) {
       return Response.json({ error: "Missing or invalid webhook secret" }, { status: 401 });
     }
