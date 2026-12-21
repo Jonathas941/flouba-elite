@@ -668,6 +668,9 @@ export default function Home() {
               loading="lazy"
             />
           </div>
+          <p className="mt-1.5 text-center text-[11px] text-white/60">
+            Reference chart: {tvSymbol.split(":")[0]} via TradingView. Trades use your broker's MT5 price, which can differ.
+          </p>
           <div className="flex justify-center -mb-1 mt-3">
             <div className="flex items-center gap-2 px-5 py-1.5 rounded-full" style={{ border: "1.5px solid rgba(245,197,66,0.75)", background: "linear-gradient(180deg,rgba(60,15,10,0.95),rgba(15,5,5,0.95))", boxShadow: "0 0 18px rgba(245,197,66,0.3)" }}>
               <Crown className="w-4 h-4 text-[#F5C542]" />

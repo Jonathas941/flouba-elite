@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
@@ -6,7 +6,7 @@ import {
   CheckCircle2, XCircle, AlertTriangle, Loader2,
   RefreshCw, Zap, ChevronDown, ChevronUp,
 } from "lucide-react";
-import { computeAnalysis, getCurrentSession, MODE_THRESHOLD } from "@/lib/marketAnalysis";
+import { getCurrentSession } from "@/lib/marketAnalysis";
 import { pollInterval } from "@/lib/visibleInterval";
 
 // ── MT5 Error Code Reference ──────────────────────────────────────────────────
@@ -104,15 +104,15 @@ export default function TradingDiagnostics() {
   const [testRunning, setTestRunning] = useState(false);
   const [testResult, setTestResult]   = useState(null); // { success, errorCode, errorMsg }
   const [expanded, setExpanded]       = useState(true);
-  const tickRef = useRef(0);
 
   const runDiagnostics = async () => {
     setLoading(true);
 
     // Fetch real live data from MT5 API
-    const [acctRes, posRes, settingsList] = await Promise.all([
+    const [acctRes, posRes, scanRes, settingsList] = await Promise.all([
       mt5Api.account().catch(() => null),
       mt5Api.positions().catch(() => null),
+      mt5Api.scannerStatus().catch(() => null),
       base44.entities.BotSettings.list().catch(() => []),
     ]);
 
@@ -124,49 +124,51 @@ export default function TradingDiagnostics() {
 
     const connected = liveAccount?.connected === true;
     const pair = livePositions[0]?.symbol || s.active_pair || "XAUUSD";
-    const mode = s.trading_mode || "Balanced";
-    const threshold = MODE_THRESHOLD[mode] || 65;
+    const threshold = s.min_score_balanced ?? 75;
     const session = getCurrentSession();
     const marketOpen = session !== "Closed";
 
-    tickRef.current += 1;
-    const tick = tickRef.current;
-    const analysis = computeAnalysis(pair, "M1", tick);
+    // Every market value below comes from the EA through the bridge. A missing
+    // value stays null and is shown as "No data"; nothing is ever simulated.
+    const scanner = scanRes?.ok && !scanRes.data?.scanner?.indicators?.degraded ? scanRes.data?.scanner : null;
+    const ind     = scanner?.indicators || {};
+    const val     = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+    const receivedMs = scanner?.data_received_at ? Date.parse(scanner.data_received_at) : NaN;
+    const priceAge   = Number.isFinite(receivedMs) ? Math.max(0, Math.round((Date.now() - receivedMs) / 1000)) : null;
+    // This page caches readings for up to 60 s, so allow that on top of the 90 s trading limit.
+    const dataFresh  = priceAge != null && priceAge <= 150;
 
-    // Use real spread from live position if available, else from analysis
-    const livePos      = livePositions[0];
-    const realSpread   = livePos?.spread ?? analysis.spread;
-    const spreadOk     = realSpread <= (pair === "XAUUSD" ? 35 : pair === "BTCUSD" ? 80 : 15);
-
-    // Real bid/ask from account if present, else simulated
-    const bid = liveAccount?.bid ?? livePos?.currentBid ?? analysis.bid ?? null;
-    const ask = liveAccount?.ask ?? livePos?.currentAsk ?? null;
-    const lastTick = livePos?.openTime ? new Date(livePos.openTime).toLocaleTimeString() : (connected ? new Date().toLocaleTimeString() : "N/A");
-
-    const signalValid  = analysis.rsiOk && analysis.atrOk && spreadOk && analysis.total >= threshold;
+    const rsi = val(ind.rsi), adx = val(ind.adx), atr = val(ind.atr), spread = val(ind.spread);
+    const ema20 = val(ind.ema_20), ema50 = val(ind.ema_50);
+    const direction   = ema20 != null && ema50 != null ? (ema20 > ema50 ? "BUY" : "SELL") : null;
+    const maxSpread   = s.swing_max_spread_points ?? 30;
+    const rsiOk       = rsi != null && direction != null && (direction === "BUY" ? rsi > 55 : rsi < 45);
+    const adxOk       = adx != null && adx > 20;
+    const atrOk       = atr != null && atr > 0;
+    const spreadOk    = spread != null && spread <= maxSpread;
+    const signalScore = val(scanner?.signal_score);
+    const signalValid = dataFresh && ["BUY", "SELL"].includes(scanner?.last_signal);
     const autoTrading  = connected; // EA is attached if server is connected
     const freeMargin   = liveAccount?.freeMargin ?? s.free_margin ?? null;
 
     setDiag({
       connected, autoTrading, marketOpen, session,
       pair, symbolAvailable: connected,
-      spread: realSpread, spreadOk,
-      bid: bid ? String(bid) : null,
-      ask: ask ? String(ask) : null,
-      lastTickTime: lastTick,
-      signalScore: analysis.total,
-      signalValid,
-      signalDirection: analysis.direction,
-      rsiOk: analysis.rsiOk, adxOk: analysis.adxOk, atrOk: analysis.atrOk,
-      rsi: analysis.rsi?.toFixed(1), adx: analysis.adx?.toFixed(1), atrVal: analysis.atrVal,
+      spread, spreadOk, maxSpread, dataFresh, priceAge,
+      bid: val(ind.bid) != null ? String(ind.bid) : null,
+      ask: val(ind.ask) != null ? String(ind.ask) : null,
+      lastTickTime: Number.isFinite(receivedMs) ? new Date(receivedMs).toLocaleTimeString() : null,
+      signalScore, signalValid,
+      signalDirection: direction,
+      rsiOk, adxOk, atrOk,
+      rsi: rsi?.toFixed(1) ?? null, adx: adx?.toFixed(1) ?? null, atrVal: atr != null ? String(atr) : null,
       orderPermission: connected && autoTrading,
       margin: freeMargin,
       lotOk: true,
-      slOk: analysis.atrOk,
+      slOk: atrOk,
       lastErrorCode: s.last_error_code ?? null,
       lastErrorMsg:  s.last_error_msg  ?? null,
-      strategy: analysis.strategy,
-      marketCondition: analysis.marketCondition,
+      strategy: scanner?.strategy ?? null,
       threshold,
       // Live account extras
       balance: liveAccount?.balance,
@@ -186,7 +188,7 @@ export default function TradingDiagnostics() {
     return () => clearInterval(id);
   }, []);
 
-  // ── Force Test Trade ────────────────────────────────────────────────────────
+  // ── Readiness check: never sends an order ────────────────────────────────────────────────────────
   const runForceTest = async () => {
     if (!diag) return;
     setTestRunning(true);
@@ -202,7 +204,7 @@ export default function TradingDiagnostics() {
       { label: "Validating lot size (0.01)…",         status: "pending" },
       { label: "Computing Stop Loss (ATR×1.5)…",      status: "pending" },
       { label: "Checking free margin…",               status: "pending" },
-      { label: "Sending ORDER_SEND to broker…",       status: "pending" },
+      { label: "Finishing check (no order is sent)…",  status: "pending" },
     ];
 
     const advance = async (i, nextLabel, delay = 420) => {
@@ -252,7 +254,7 @@ export default function TradingDiagnostics() {
     await advance(3, steps[4].label);
 
     // Step 4 — Prices
-    if (!diag.bid || !diag.ask) {
+    if (!diag.bid || !diag.ask || !diag.dataFresh) {
       return fail(4, "No price available — broker not streaming quotes.", 136);
     }
     await advance(4, steps[5].label);
@@ -268,7 +270,7 @@ export default function TradingDiagnostics() {
 
     // Step 7 — SL distance
     if (!diag.slOk) {
-      return fail(7, "Stop Loss too close — ATR too low, price is flat.", 130);
+      return fail(7, "No ATR from MT5, so a Stop Loss cannot be computed.", 130);
     }
     await advance(7, steps[8].label);
 
@@ -278,36 +280,9 @@ export default function TradingDiagnostics() {
     }
     await advance(8, steps[9].label, 600);
 
-    // Step 9 — Send real ORDER_SEND via MT5 API
-    try {
-      const res = await mt5Api.buy(diag.pair, 0.01);
-      await new Promise(r => setTimeout(r, 400));
-      if (res?.ok && res.data?.success) {
-        setTestSteps(prev => {
-          const s = [...prev];
-          s[9] = { ...s[9], status: "ok", detail: `Ticket #${res.data?.ticket || res.data?.order || "OK"}` };
-          return s;
-        });
-        setTestResult({ success: true });
-      } else {
-        const errCode = res?.data?.error_code ?? res?.status ?? "UNKNOWN";
-        const errMsg  = res?.data?.message || res?.data?.error || "Order rejected by broker";
-        const errInfo = typeof errCode === "number" ? getErrorInfo(errCode) : { label: String(errCode), reason: errMsg };
-        setTestSteps(prev => {
-          const s = [...prev];
-          s[9] = { ...s[9], status: "error", detail: errMsg };
-          return s;
-        });
-        setTestResult({ success: false, errorCode: errCode, errorMsg: errInfo.label, errorReason: errInfo.reason + " — " + errMsg });
-      }
-    } catch (e) {
-      setTestSteps(prev => {
-        const s = [...prev];
-        s[9] = { ...s[9], status: "error", detail: e.message };
-        return s;
-      });
-      setTestResult({ success: false, errorCode: "EXCEPTION", errorMsg: "Network / Bridge Error", errorReason: e.message });
-    }
+    // Step 9 — done. This page only checks; it never opens a position.
+    setTestSteps(prev => prev.map((st, i) => (i === 9 ? { ...st, status: "ok" } : st)));
+    setTestResult({ success: true });
     setTestRunning(false);
   };
 
@@ -320,11 +295,11 @@ export default function TradingDiagnostics() {
   const criticalIssues = [];
   if (!diag.connected)       criticalIssues.push("MT5 not connected");
   if (!diag.marketOpen)      criticalIssues.push("Market closed");
+  if (!diag.dataFresh)       criticalIssues.push(diag.priceAge == null ? "No live market data from MT5" : `MT5 data is ${diag.priceAge}s old`);
   if (!diag.signalValid)     criticalIssues.push("No valid signal");
-  if (!diag.spreadOk)        criticalIssues.push("Spread too high");
-  if (!diag.rsiOk)           criticalIssues.push("RSI condition failed");
-  if (!diag.adxOk)           criticalIssues.push("ADX < 20 — weak trend");
-  if (!diag.atrOk)           criticalIssues.push("ATR too low — flat market");
+  if (diag.spread != null && !diag.spreadOk) criticalIssues.push("Spread too high");
+  if (diag.rsi != null && !diag.rsiOk)       criticalIssues.push("RSI condition failed");
+  if (diag.adx != null && !diag.adxOk)       criticalIssues.push("ADX < 20 — weak trend");
   if (diag.lastErrorCode)    criticalIssues.push(`Last error: ${diag.lastErrorCode}`);
 
   return (
@@ -414,58 +389,57 @@ export default function TradingDiagnostics() {
                 detail={`Session: ${diag.session}`} />
 
               <DiagRow label="Current Spread"
-                value={String(diag.spread)}
-                status={diag.spreadOk ? "ok" : "error"}
-                detail={!diag.spreadOk ? "Spread above maximum — robot is blocked" : "Within limit"} />
+                value={diag.spread ?? "No data"}
+                status={diag.spread == null ? "warn" : diag.spreadOk ? "ok" : "error"}
+                detail={diag.spread == null ? null : diag.spreadOk ? "Within limit" : `Above the ${diag.maxSpread} limit — robot is blocked`} />
 
               <DiagRow label="Current Bid"
-                value={diag.bid ?? "--"}
+                value={diag.bid ?? "No data"}
                 status={diag.bid ? "ok" : "warn"} />
 
               <DiagRow label="Current Ask"
-                value={diag.ask ?? "--"}
+                value={diag.ask ?? "No data"}
                 status={diag.ask ? "ok" : "warn"} />
 
               <DiagRow label="Last Tick Time"
-                value={diag.lastTickTime}
-                status={diag.connected ? "ok" : "warn"} />
+                value={diag.lastTickTime ?? "No data"}
+                status={diag.dataFresh ? "ok" : "warn"}
+                detail={diag.priceAge != null ? `${diag.priceAge}s ago` : null} />
 
               <DiagRow label="Current Session"
                 value={diag.session}
                 status={diag.marketOpen ? "ok" : "error"} />
 
               <DiagRow label="Active Strategy"
-                value={diag.strategy}
-                status="ok"
-                detail={`Market: ${diag.marketCondition}`} />
+                value={diag.strategy ?? "No data"}
+                status={diag.strategy ? "ok" : "warn"} />
 
               <DiagRow label="ADX"
-                value={`${diag.adx} ${diag.adxOk ? "✓" : "✗"}`}
-                status={diag.adxOk ? "ok" : "error"}
-                detail={!diag.adxOk ? "ADX < 20 — momentum too weak to enter" : "ADX > 20 — trend confirmed"} />
+                value={diag.adx == null ? "No data" : `${diag.adx} ${diag.adxOk ? "✓" : "✗"}`}
+                status={diag.adx == null ? "warn" : diag.adxOk ? "ok" : "error"}
+                detail={diag.adx == null ? null : !diag.adxOk ? "ADX < 20 — momentum too weak to enter" : "ADX > 20 — trend confirmed"} />
 
               <DiagRow label="RSI"
-                value={`${diag.rsi} ${diag.rsiOk ? "✓" : "✗"}`}
-                status={diag.rsiOk ? "ok" : "error"}
-                detail={!diag.rsiOk ? `${diag.signalDirection === "BUY" ? "Need RSI > 55 for BUY" : "Need RSI < 45 for SELL"}` : null} />
+                value={diag.rsi == null ? "No data" : `${diag.rsi} ${diag.rsiOk ? "✓" : "✗"}`}
+                status={diag.rsi == null ? "warn" : diag.rsiOk ? "ok" : "error"}
+                detail={diag.rsi != null && diag.signalDirection && !diag.rsiOk ? `${diag.signalDirection === "BUY" ? "Need RSI > 55 for BUY" : "Need RSI < 45 for SELL"}` : null} />
 
               <DiagRow label="ATR"
-                value={`${diag.atrVal} ${diag.atrOk ? "✓" : "✗"}`}
-                status={diag.atrOk ? "ok" : "error"}
-                detail={!diag.atrOk ? "ATR below minimum — market is flat" : "Volatility sufficient"} />
+                value={diag.atrVal ?? "No data"}
+                status={diag.atrOk ? "ok" : "warn"} />
 
               <DiagRow label="Signal Score"
-                value={`${diag.signalScore} / 100`}
-                status={diag.signalScore >= diag.threshold ? "ok" : diag.signalScore >= 50 ? "warn" : "error"}
-                detail={`Threshold: ${diag.threshold} (${settings?.trading_mode || "Balanced"} mode)`} />
+                value={diag.signalScore == null ? "No data" : `${diag.signalScore} / 100`}
+                status={diag.signalScore == null ? "warn" : diag.signalScore >= diag.threshold ? "ok" : diag.signalScore >= 50 ? "warn" : "error"}
+                detail={`Threshold: ${diag.threshold}`} />
 
               <DiagRow label="Order Permission"
                 value={diag.orderPermission ? "ALLOWED" : "BLOCKED"}
                 status={diag.orderPermission ? "ok" : "error"}
                 detail={!diag.orderPermission ? "Fix connection or AutoTrading to unblock" : null} />
 
-              <DiagRow label="Order Execution Status"
-                value={testResult ? (testResult.success ? "EXECUTED" : "FAILED") : "NOT TESTED"}
+              <DiagRow label="Readiness Check"
+                value={testResult ? (testResult.success ? "PASSED" : "FAILED") : "NOT TESTED"}
                 status={testResult ? (testResult.success ? "ok" : "error") : "warn"}
                 detail={testResult?.errorMsg} />
 
@@ -489,7 +463,7 @@ export default function TradingDiagnostics() {
           style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)" }}>
           <div className="flex items-center gap-2 mb-1">
             <XCircle className="w-4 h-4 text-red-400" />
-            <p className="font-heading font-black text-sm text-red-400">ORDER REJECTED</p>
+            <p className="font-heading font-black text-sm text-red-400">CHECK FAILED</p>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-[9px] text-white/30 uppercase font-heading">Error Code</span>
@@ -524,11 +498,11 @@ export default function TradingDiagnostics() {
             color: "#fff",
           }}>
           {testRunning
-            ? <><Loader2 className="w-4 h-4 animate-spin" /> Running Test Trade…</>
-            : <><Zap className="w-4 h-4" /> Force Test Trade (0.01 lot)</>}
+            ? <><Loader2 className="w-4 h-4 animate-spin" /> Checking…</>
+            : <><Zap className="w-4 h-4" /> Check trade readiness (no order)</>}
         </button>
         {!diag.connected && (
-          <p className="text-[10px] text-white/25 text-center font-heading">Connect MT5 to enable test trade</p>
+          <p className="text-[10px] text-white/25 text-center font-heading">Connect MT5 to run the check</p>
         )}
       </div>
 
@@ -542,7 +516,7 @@ export default function TradingDiagnostics() {
           ))}
           {testResult?.success && (
             <div className="pt-2 mt-1 border-t border-white/5">
-              <p className="text-xs font-heading font-black text-green-400">✓ Trade executed successfully</p>
+              <p className="text-xs font-heading font-black text-green-400">✓ All checks passed. No order was sent.</p>
             </div>
           )}
         </div>

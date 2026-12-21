@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { setTrailingMonitor } from '../../shared/monitorSwitch.ts';
 import { resolveUserApiKey } from '../../shared/mt5Bridge.ts';
+import { checkPriceFresh, receivedAtFromAge } from '../../shared/priceFreshness.ts';
 
 // ── Flouba Lite bridge (command-queue architecture) ──────────────────────────
 // (restored after the trading backend connection was re-enabled)
@@ -123,7 +124,8 @@ function normalizeIndicators(payload) {
   if (!i || typeof i !== "object") return null;
   return {
     _symbol: i.symbol,
-    _receivedAt: payload?.received_at ?? payload?.timestamp ?? null,
+    // /indicators reports age_seconds, not a receive time.
+    _receivedAt: receivedAtFromAge(payload?.age_seconds) ?? payload?.received_at ?? null,
     _ageSeconds: payload?.age_seconds ?? null,
     bid: i.bid ?? null,
     ask: i.ask ?? null,
@@ -651,6 +653,9 @@ Deno.serve(async (req) => {
         }
         return Response.json({ ok: false, status: 200, data: null, error: indRes.error || "No live quotes yet — waiting for EA heartbeat." });
       }
+      // Order code reads this quote: never hand out an old or undated price.
+      const fresh = checkPriceFresh({ bid: ind.bid, ask: ind.ask, receivedAt: ind._receivedAt });
+      if (!fresh.ok) return Response.json({ ok: false, status: 200, data: null, error: fresh.reason });
       return Response.json({
         ok: true, status: 200,
         data: {
@@ -728,7 +733,7 @@ Deno.serve(async (req) => {
               strategy: cfg.adaptive_active_strategy || "auto",
               last_signal: "HOLD",
               signal_score: null,
-              last_scan_time: ind._receivedAt || new Date().toISOString(),
+              last_scan_time: ind._receivedAt || null,
               robot_running: robotRunning,
               open_positions_count: positions.length,
               indicators: { spread_pips: spread, spread, degraded: true },
@@ -823,7 +828,8 @@ Deno.serve(async (req) => {
             strategy: cfg.adaptive_active_strategy || "auto",
             last_signal: lastSignal,
             signal_score: score,
-            last_scan_time: ind._receivedAt || new Date().toISOString(),
+            last_scan_time: ind._receivedAt || null,
+            data_received_at: ind._receivedAt || null,
             robot_running: robotRunning,
             open_positions_count: positions.length,
             indicators,

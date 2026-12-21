@@ -12,6 +12,14 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { BRIDGE, B44, bridgeHeaders, getConnectedLogin, postCommand, resolveUserApiKey } from "../../shared/mt5Bridge.ts";
 import { sizeLotForRisk, effectivePerTradeRisk } from "../../shared/riskPolicy.ts";
 
+// One log line per check, so a skipped trade always leaves its reason. No account details.
+function logOutcome(r) {
+  console.log("[tradeScanner]", JSON.stringify({
+    executed: r.executed === true, decision: r.decision ?? null, score: r.score ?? null,
+    reason: r.reason ?? null, error: r.error ?? r.execution?.error ?? null,
+  }));
+}
+
 Deno.serve(async (req) => {
   try {
     const bodyText = await req.text().catch(() => "{}");
@@ -52,11 +60,14 @@ Deno.serve(async (req) => {
       for (const cfg of eligible) {
         try {
           const r = await scanAndExecute(base44, cfg, false, cronSecret);
+          logOutcome(r);
           results.push({ user: cfg.created_by_id, login: cfg.mt5_account, ...r });
         } catch (err) {
+          logOutcome({ error: err.message });
           results.push({ user: cfg.created_by_id, login: cfg.mt5_account, error: err.message });
         }
       }
+      if (eligible.length === 0) logOutcome({ reason: "No account has AI Auto-Execute ON" });
       return Response.json({ ok: true, mode: "cron", usersChecked: results.length, results, checkedAt: new Date().toISOString() });
     }
 
@@ -86,6 +97,7 @@ Deno.serve(async (req) => {
     }
 
     const result = await scanAndExecute(base44, cfg, !!body.force_execute);
+    logOutcome(result);
     return Response.json({ ok: true, mode: "manual", ...result });
   } catch (err) {
     return Response.json({ error: err.message }, { status: 500 });
