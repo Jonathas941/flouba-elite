@@ -400,8 +400,10 @@ export default async function(req) {
     const selectedTp = tp2; // middle TP as the single-leg take-profit
     const idemKey = `tv-${route}-${robotId}-${symbol}-${alertId}`;
     // Tag MT5 orders by the TradingView script that sent them: OBA = FLOUBA Gold OB A+,
-    // GNS = 1:1 Gens, FGS = FLOUBA Gold Scalper V4
-    const tag = body.type === "ob_aplus" ? "OBA" : body.type === "gens" ? "GNS" : "FGS";
+    // GNS = 1:1 Gens, GTB = FLOUBA Gold Trend Breakout, ORB = FLOUBA ORB MGC,
+    // FGS = FLOUBA Gold Scalper V4 (default)
+    const TAGS = { ob_aplus: "OBA", gens: "GNS", gtb: "GTB", orb: "ORB" };
+    const tag = TAGS[body.type] || "FGS";
     const comment = `${tag}|${shortId}`.slice(0, 31);
 
     const command = {
