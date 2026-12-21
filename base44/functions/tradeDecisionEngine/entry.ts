@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
-import { clamp, num, nyParts, sessionInfo } from '../../shared/tradingUtils.ts';
+import { clamp, num, sessionInfo } from '../../shared/tradingUtils.ts';
 import { clampRiskPercentage, loadDdt, resolveRiskPolicy, contractSizeFor, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
 
 function nyDateKey(value) {

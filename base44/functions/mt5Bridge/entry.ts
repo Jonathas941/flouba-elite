@@ -222,7 +222,8 @@ Deno.serve(async (req) => {
     // Scheduled scans have no signed-in user. With the cron secret they may READ
     // one user's account data; every other action still needs that user signed in.
     let internal = false;
-    if (!user) {
+    if (!user || String(user.id).startsWith("service_")) {
+      user = null;
       const cronSecret = Deno.env.get("CRON_SECRET");
       if (cronSecret && body.cron_secret === cronSecret && typeof body.target_user_id === "string"
         && INTERNAL_READ_ACTIONS.has(body.action)) {

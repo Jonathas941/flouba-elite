@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     // It only ever acts for users who switched auto-execute on.
     const isAuth = await base44.auth.isAuthenticated().catch(() => false);
     const me = await base44.auth.me().catch(() => null);
-    const isScheduler = isAuth && !me;
+    const isScheduler = isAuth && (!me || String(me.id).startsWith("service_"));
     if (isScheduler && !cronSecret) {
       return Response.json({ error: "CRON_SECRET is not set: scheduled scans cannot read the bridge" }, { status: 503 });
     }
