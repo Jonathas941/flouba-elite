@@ -24,8 +24,17 @@ Deno.serve(async (req) => {
     const headersReq = new Request(req.url, { method: "GET", headers: req.headers });
     const base44 = createClientFromRequest(headersReq);
 
+    // The Base44 scheduler is authenticated but has no user (same rule as syncTradeHistory).
+    // It only ever acts for users who switched auto-execute on.
+    const isAuth = await base44.auth.isAuthenticated().catch(() => false);
+    const me = await base44.auth.me().catch(() => null);
+    const isScheduler = isAuth && !me;
+    if (isScheduler && !cronSecret) {
+      return Response.json({ error: "CRON_SECRET is not set: scheduled scans cannot read the bridge" }, { status: 503 });
+    }
+
     // ═══ CRON MODE — scan & execute for every eligible user ═══
-    if (isCron && !body.user_id) {
+    if ((isCron || isScheduler) && !body.user_id) {
       const allSettings = await base44.asServiceRole.entities.BotSettings.list();
       // Eligible: AI auto-execute enabled + MT5 account linked.
       const eligible = allSettings.filter(s =>
@@ -36,7 +45,7 @@ Deno.serve(async (req) => {
       const results = [];
       for (const cfg of eligible) {
         try {
-          const r = await scanAndExecute(base44, cfg, !!body.force_execute);
+          const r = await scanAndExecute(base44, cfg, false, cronSecret);
           results.push({ user: cfg.created_by_id, login: cfg.mt5_account, ...r });
         } catch (err) {
           results.push({ user: cfg.created_by_id, login: cfg.mt5_account, error: err.message });
@@ -46,12 +55,7 @@ Deno.serve(async (req) => {
     }
 
     // ═══ MANUAL MODE — current authenticated user ═══
-    if (!isCron) {
-      const isAuth = await base44.auth.isAuthenticated().catch(() => false);
-      if (!isAuth) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    let user = await base44.auth.me().catch(() => null);
+    let user = me;
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     let userId = user.id;
     // Only admins (or cron) may execute trades on behalf of another user
@@ -83,10 +87,11 @@ Deno.serve(async (req) => {
 });
 
 // ═══ Core: poll the decision engine, execute if a valid signal is produced ═══
-async function scanAndExecute(base44, cfg, forceExecute) {
+async function scanAndExecute(base44, cfg, forceExecute, cronSecret = null) {
   // ── 1. Invoke the 8-pillar Trade Decision Engine (cron-aware) ──
   const decisionRes = await base44.functions.invoke("tradeDecisionEngine", {
     target_user_id: cfg.created_by_id,
+    ...(cronSecret ? { cron_secret: cronSecret } : {}),
   }).catch((e) => ({ data: { error: e.message } }));
   const decision = decisionRes?.data || decisionRes;
   if (decision?.error) return { executed: false, error: decision.error, decision: null };
@@ -246,7 +251,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
       ai_rr: trade.ai_rr,
     },
     execution: {
-      command: commandType,
+      command: action,
       queued,
       command_id: execRes?.data?.commandId || execRes?.data?.id || null,
       error: queued ? null : (execRes?.error || `HTTP ${execRes?.status}`),
