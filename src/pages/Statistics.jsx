@@ -158,10 +158,10 @@ export default function Statistics() {
         toast({ title: "⚠ Emergency Stop", description: "Close-all sent. Waiting for MT5 to execute." });
         watchCloseCommand(getCommandId(res), toast, "Emergency close-all");
       } else {
-        toast({ title: "⚠ Emergency Stop", description: res?.data?.message || "Close all sent.", variant: "destructive" });
+        toast({ title: "❌ Emergency Stop FAILED", description: `${res?.error || res?.data?.message || "The bridge did not accept the close-all command."} Your trades may still be open — close them in MT5 now.`, variant: "destructive", duration: 15000 });
       }
     } catch (e) {
-      toast({ title: "⚠ Emergency Stop", description: "Request sent.", variant: "destructive" });
+      toast({ title: "❌ Emergency Stop NOT CONFIRMED", description: `${e?.message || "No reply from the server."} Your trades may still be open — check and close them in MT5 now.`, variant: "destructive", duration: 15000 });
     }
     await load();
   };
