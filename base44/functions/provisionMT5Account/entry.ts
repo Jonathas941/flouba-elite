@@ -53,9 +53,9 @@ Deno.serve(async (req) => {
       // Manual admin call
       usersToProvision = [{ id: manualUserId, email: manualEmail, full_name: manualName }];
     } else {
-      // Batch poll: find all users missing a flouba_token
+      // Batch poll: find all users without a bridge key (flouba_token = legacy accounts)
       const allUsers = await base44.asServiceRole.entities.User.list();
-      usersToProvision = allUsers.filter((u) => !u.flouba_token && u.email);
+      usersToProvision = allUsers.filter((u) => !u.mt5_api_key && !u.flouba_token && u.email);
       if (!usersToProvision.length) {
         return Response.json({ success: true, message: "No unprovisioned users", provisioned: 0 });
       }
@@ -65,9 +65,14 @@ Deno.serve(async (req) => {
 
     for (const user of usersToProvision) {
       try {
-        // Skip if already provisioned (avoid duplicates on automation retries)
+        // Skip if already provisioned (avoid duplicates on automation retries).
+        // If the user can't be read, skip too: provisioning would overwrite a working key.
         const existing = await base44.asServiceRole.entities.User.get(user.id).catch(() => null);
-        if (existing?.flouba_token) {
+        if (!existing) {
+          results.push({ user_id: user.id, email: user.email, success: false, error: "User lookup failed; not provisioned" });
+          continue;
+        }
+        if (existing.mt5_api_key || existing.flouba_token) {
           results.push({ user_id: user.id, email: user.email, success: true, already_provisioned: true });
           continue;
         }

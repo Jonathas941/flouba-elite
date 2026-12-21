@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { setTrailingMonitor } from '../../shared/monitorSwitch.ts';
+import { resolveUserApiKey } from '../../shared/mt5Bridge.ts';
 
 // ── Flouba Lite bridge (command-queue architecture) ──────────────────────────
 // (restored after the trading backend connection was re-enabled)
@@ -194,6 +195,7 @@ function normalizePosition(p) {
 // On a read error (e.g. 429) the last good value is reused instead of failing.
 const CFG_TTL_MS = 60_000;
 const _cfgCache = new Map();
+const INTERNAL_READ_ACTIONS = new Set(["scanner_status", "account", "positions", "history"]);
 async function loadCfg(base44, userId) {
   const hit = _cfgCache.get(userId);
   if (hit && Date.now() - hit.t < CFG_TTL_MS) return hit.v;
@@ -213,11 +215,21 @@ Deno.serve(async (req) => {
     const bodyText = await req.text().catch(() => "{}");
     const headersReq = new Request(req.url, { method: "GET", headers: req.headers });
     const base44 = createClientFromRequest(headersReq);
-    let user;
-    try {
-      user = await base44.auth.me();
-    } catch {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    let body = {};
+    try { body = JSON.parse(bodyText) || {}; } catch { body = {}; }
+
+    let user = await base44.auth.me().catch(() => null);
+    // Scheduled scans have no signed-in user. With the cron secret they may READ
+    // one user's account data; every other action still needs that user signed in.
+    let internal = false;
+    if (!user || String(user.id).startsWith("service_")) {
+      user = null;
+      const cronSecret = Deno.env.get("CRON_SECRET");
+      if (cronSecret && body.cron_secret === cronSecret && typeof body.target_user_id === "string"
+        && INTERNAL_READ_ACTIONS.has(body.action)) {
+        user = await base44.asServiceRole.entities.User.get(body.target_user_id).catch(() => null);
+        internal = !!user;
+      }
     }
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -225,15 +237,17 @@ Deno.serve(async (req) => {
     // in the new bridge; the EA registers itself and Base44 addresses it by id.
     // Cached per user (see loadCfg): reading BotSettings on every call hit the
     // 140/min entity_list rate limit and turned bridge calls into HTTP 500s.
-    const cfg = (await loadCfg(base44, user.id)) || {};
+    const cfg = (await loadCfg(internal ? base44.asServiceRole : base44, user.id)) || {};
 
     // Per-request bridge transport (see makeBridgeCall for why this is a closure).
-    const bridgeToken = await resolveBridgeToken(base44, user);
+    // Internal reads use an existing key only; they never provision an account.
+    const bridgeToken = internal
+      ? await resolveUserApiKey(base44, user.id)
+      : await resolveBridgeToken(base44, user);
+    if (internal && !bridgeToken) return Response.json({ ok: false, status: 401, data: null, error: "No bridge key for this user" }, { status: 401 });
     const bridgeCall = makeBridgeCall(bridgeToken);
 
-    let body = {};
-    try { body = JSON.parse(bodyText); } catch { body = {}; }
-    const { action, ...params } = body;
+    const { action, cron_secret: _cronSecret, target_user_id: _targetUserId, ...params } = body;
 
     // The bridge host comes ONLY from the FLOUBA_BACKEND_URL secret. When it is
     // missing or empty we fail fast: no retry, no fallback host, no other call.
@@ -690,7 +704,8 @@ Deno.serve(async (req) => {
       const price = ind.bid ?? ind.ask;
       const ema20 = ind.ema20, ema50 = ind.ema50, ema200 = ind.ema200;
       const adx = ind.adx, rsi = ind.rsi, atr = ind.atr, spread = ind.spread;
-      const robotRunning = st.robot?.running === true;
+      // The bridge returns `robot` next to `data`, not inside it.
+      const robotRunning = (statusRes.raw?.robot || st.robot)?.running === true;
 
       // ── Degraded mode (no indicator feed): report live status without a confluence score ──
       if (degraded) {

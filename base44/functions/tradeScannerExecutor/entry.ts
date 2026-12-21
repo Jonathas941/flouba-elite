@@ -9,7 +9,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 // an EXECUTED FloubaSignal. Designed to run from cron (CRON_SECRET) for all
 // eligible users, or manually for the current authenticated user.
 
-import { BRIDGE, B44, bridgeHeaders, postCommand, resolveUserApiKey } from "../../shared/mt5Bridge.ts";
+import { BRIDGE, B44, bridgeHeaders, getConnectedLogin, postCommand, resolveUserApiKey } from "../../shared/mt5Bridge.ts";
 import { sizeLotForRisk, effectivePerTradeRisk } from "../../shared/riskPolicy.ts";
 
 Deno.serve(async (req) => {
@@ -24,11 +24,26 @@ Deno.serve(async (req) => {
     const headersReq = new Request(req.url, { method: "GET", headers: req.headers });
     const base44 = createClientFromRequest(headersReq);
 
+    // The Base44 scheduler is authenticated but has no user (same rule as syncTradeHistory).
+    // It only ever acts for users who switched auto-execute on.
+    const isAuth = await base44.auth.isAuthenticated().catch(() => false);
+    const me = await base44.auth.me().catch(() => null);
+    const isScheduler = isAuth && (!me || String(me.id).startsWith("service_"));
+    if (isScheduler && !cronSecret) {
+      return Response.json({ error: "CRON_SECRET is not set: scheduled scans cannot read the bridge" }, { status: 503 });
+    }
+
     // ═══ CRON MODE — scan & execute for every eligible user ═══
-    if (isCron && !body.user_id) {
-      const allSettings = await base44.asServiceRole.entities.BotSettings.list();
+    if ((isCron || isScheduler) && !body.user_id) {
+      const allSettings = await base44.asServiceRole.entities.BotSettings.list("-created_date", 1000);
+      // One row per user, the newest: the same row manual mode and the engine use.
+      // An older row (another MT5 login) must never trade.
+      const newestByUser = new Map();
+      for (const s of allSettings) {
+        if (s.created_by_id && !newestByUser.has(s.created_by_id)) newestByUser.set(s.created_by_id, s);
+      }
       // Eligible: AI auto-execute enabled + MT5 account linked.
-      const eligible = allSettings.filter(s =>
+      const eligible = [...newestByUser.values()].filter(s =>
         s.ai_auto_execute_enabled === true &&
         s.mt5_account &&
         s.robot_status !== "Paused"
@@ -36,7 +51,7 @@ Deno.serve(async (req) => {
       const results = [];
       for (const cfg of eligible) {
         try {
-          const r = await scanAndExecute(base44, cfg, !!body.force_execute);
+          const r = await scanAndExecute(base44, cfg, false, cronSecret);
           results.push({ user: cfg.created_by_id, login: cfg.mt5_account, ...r });
         } catch (err) {
           results.push({ user: cfg.created_by_id, login: cfg.mt5_account, error: err.message });
@@ -46,12 +61,7 @@ Deno.serve(async (req) => {
     }
 
     // ═══ MANUAL MODE — current authenticated user ═══
-    if (!isCron) {
-      const isAuth = await base44.auth.isAuthenticated().catch(() => false);
-      if (!isAuth) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    let user = await base44.auth.me().catch(() => null);
+    let user = me;
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     let userId = user.id;
     // Only admins (or cron) may execute trades on behalf of another user
@@ -83,10 +93,11 @@ Deno.serve(async (req) => {
 });
 
 // ═══ Core: poll the decision engine, execute if a valid signal is produced ═══
-async function scanAndExecute(base44, cfg, forceExecute) {
+async function scanAndExecute(base44, cfg, forceExecute, cronSecret = null) {
   // ── 1. Invoke the 8-pillar Trade Decision Engine (cron-aware) ──
   const decisionRes = await base44.functions.invoke("tradeDecisionEngine", {
     target_user_id: cfg.created_by_id,
+    ...(cronSecret ? { cron_secret: cronSecret } : {}),
   }).catch((e) => ({ data: { error: e.message } }));
   const decision = decisionRes?.data || decisionRes;
   if (decision?.error) return { executed: false, error: decision.error, decision: null };
@@ -133,18 +144,38 @@ async function scanAndExecute(base44, cfg, forceExecute) {
 
   const symbol = cfg.active_pair || "XAUUSD";
 
-  // ── 4. Dedup: skip if a trade for this symbol+direction was queued in the last 90s ──
+  // ── 4a. The terminal behind the owner's key must be on the account of these settings ──
+  const robotId = String(cfg.mt5_account || "").trim();
+  const ownerKey = await resolveUserApiKey(base44, cfg.created_by_id);
+  const connectedLogin = await getConnectedLogin(robotId, ownerKey);
+  if (!connectedLogin || connectedLogin !== robotId) {
+    return {
+      executed: false,
+      decision: decision?.decision,
+      reason: connectedLogin
+        ? `MT5 is connected to account ${connectedLogin}, but these settings are for ${robotId || "no account"} — no order sent.`
+        : "Could not confirm which MT5 account is connected — no order sent.",
+      score,
+    };
+  }
+
+  // ── 4b. Dedup: skip if a trade for this symbol+direction was queued in the last 90s ──
+  // Service-role rows are stamped with the service account as created_by_id, so the
+  // MT5 account is kept in ticket_id ("<account>:<commandId>"). A row without that
+  // prefix has no known owner and counts as a match.
   const since = new Date(Date.now() - 90 * 1000).toISOString();
   const recent = await base44.asServiceRole.entities.Trade.filter(
-    { created_by_id: cfg.created_by_id, pair: symbol, direction: trade.direction === "BUY" ? "Buy" : "Sell", opened_at: { $gte: since } },
-    "-opened_at", 1
-  ).catch(() => []);
-  if (recent?.length > 0) {
+    { pair: symbol, direction: trade.direction === "BUY" ? "Buy" : "Sell", opened_at: { $gte: since } },
+    "-opened_at", 50
+  ).catch(() => null);
+  if (!recent) {
+    return { executed: false, reason: "Could not check for a recent duplicate order — no order sent.", score };
+  }
+  if (recent.some((t) => !t.ticket_id?.includes(":") || t.ticket_id.startsWith(`${robotId}:`))) {
     return { executed: false, dedup: true, reason: `A ${trade.direction} ${symbol} order was already queued recently — skipping to avoid duplicate entry.`, score };
   }
 
   // ── 5. Execute via the shared bridge payload builder ──
-  const robotId = String(cfg.mt5_account);
   const action = trade.direction === "BUY" ? "buy" : "sell";
   // ── Size to the account balance so the order always fits the risk cap. ──
   const sized = sizeLotForRisk({
@@ -163,7 +194,9 @@ async function scanAndExecute(base44, cfg, forceExecute) {
       required_balance: sized.requiredBalance,
     };
   }
-  const lot = sized.ok ? sized.lot : Number(trade.lot_size);
+  // Never above the lot the engine approved (the user's own lot setting).
+  const engineLot = Number(trade.lot_size);
+  const lot = sized.ok ? (engineLot > 0 ? Math.min(sized.lot, engineLot) : sized.lot) : engineLot;
 
   const command = {
     action,
@@ -174,8 +207,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
     comment: (cfg.adaptive_active_strategy || "Trade Decision Engine").slice(0, 31),
   };
   const idemKey = `tde-${action}-${robotId}-${symbol}-${Date.now()}`;
-  // Trade goes to the settings owner's own MT5 account only.
-  const ownerKey = await resolveUserApiKey(base44, cfg.created_by_id);
+  // Trade goes to the settings owner's own MT5 account only (ownerKey, checked in 4a).
   const execRes = await postCommand(robotId, command, idemKey, ownerKey, "tradeScannerExecutor", null);
   const queued = execRes.ok === true;
 
@@ -193,7 +225,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
         status: "Open",
         pattern: cfg.adaptive_active_strategy || "Trade Decision Engine",
         opened_at: new Date().toISOString(),
-        ticket_id: execRes?.data?.commandId || execRes?.data?.id || null,
+        ticket_id: `${robotId}:${execRes?.data?.commandId || execRes?.data?.id || idemKey}`,
       });
       tradeId = t?.id || null;
     } catch {}
@@ -246,7 +278,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
       ai_rr: trade.ai_rr,
     },
     execution: {
-      command: commandType,
+      command: action,
       queued,
       command_id: execRes?.data?.commandId || execRes?.data?.id || null,
       error: queued ? null : (execRes?.error || `HTTP ${execRes?.status}`),

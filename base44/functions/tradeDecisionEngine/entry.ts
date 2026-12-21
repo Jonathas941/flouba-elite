@@ -1,9 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
-import { clamp, num, nyParts, sessionInfo } from '../../shared/tradingUtils.ts';
+import { clamp, num, sessionInfo } from '../../shared/tradingUtils.ts';
 import { clampRiskPercentage, loadDdt, resolveRiskPolicy, contractSizeFor, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
+import { getTodayClosedTrades, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
 
-function nyDateKey(d) {
-  const p = nyParts(d);
+function nyDateKey(value) {
+  const d = new Date(value); // closed_at arrives as an ISO string
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", hour12: false,
     year: "numeric", month: "2-digit", day: "2-digit",
@@ -15,7 +16,8 @@ function nyDateKey(d) {
 function consecutiveLossesCount(closedTrades) {
   const desc = (closedTrades || [])
     .filter((t) => t.closed_at)
-    .sort((a, b) => new Date(b.closed_at) - new Date(a.closed_at));
+    // Same-second closes: count the loss first (the stricter reading).
+    .sort((a, b) => new Date(b.closed_at) - new Date(a.closed_at) || (a.profit ?? 0) - (b.profit ?? 0));
   let n = 0;
   for (const t of desc) { if ((t.profit ?? 0) < 0) n++; else break; }
   return n;
@@ -621,10 +623,14 @@ Deno.serve(async (req) => {
     // (which scores low). Routing through mt5Bridge gives us the same JWT-scoped
     // scanner_status payload that aiStrategySelector already uses successfully.
     const symbol = cfg.active_pair || "XAUUSD";
+    // Scheduled scans have no signed-in user: pass the cron secret and the target.
+    const readBridge = (params) => base44.functions.invoke("mt5Bridge",
+      hasCron ? { ...params, cron_secret: cronSecret, target_user_id: userId } : params
+    ).catch(() => null);
     const [scanRes, acctRes, posRes] = await Promise.all([
-      base44.functions.invoke("mt5Bridge", { action: "scanner_status" }).catch(() => null),
-      base44.functions.invoke("mt5Bridge", { action: "account" }).catch(() => null),
-      base44.functions.invoke("mt5Bridge", { action: "positions" }).catch(() => null),
+      readBridge({ action: "scanner_status" }),
+      readBridge({ action: "account" }),
+      readBridge({ action: "positions" }),
     ]);
 
     const scanner = scanRes?.data?.data?.scanner || scanRes?.data?.scanner || null;
@@ -718,41 +724,42 @@ Deno.serve(async (req) => {
     // Closed-trade history feeds the risk gates (daily loss, consecutive-loss
     // cooldown, trades today). The Trade table alone is not reliable: it is only
     // filled by the sync workflow, and service-role rows may not carry the user's
-    // created_by_id. So merge it with the bridge's own /history, and fail closed
-    // (no new trade) when neither source can be read.
+    // created_by_id. So the bridge's list of today's closed deals is required: when
+    // it can't be read, or a row has no usable profit/close time, fail closed (no new
+    // trade). Trade rows only add to it.
     const toIso = (v) => {
       if (v == null || v === "") return null;
       const n = Number(v);
       const d = Number.isFinite(n) ? new Date(n < 1e12 ? n * 1000 : n) : new Date(v);
       return isNaN(d.getTime()) ? null : d.toISOString();
     };
-    const [closedTradesDb, histRes] = await Promise.all([
+    const [closedTradesDb, bridgeToday] = await Promise.all([
       base44.asServiceRole.entities.Trade.filter(
         { created_by_id: userId, status: "Closed" }, "-closed_at", 50
       ).catch(() => []),
-      base44.functions.invoke("mt5Bridge", { action: "history", limit: 50 }).catch(() => null),
+      resolveUserApiKey(base44, userId).then((key) => getTodayClosedTrades(cfg.mt5_account, key)),
     ]);
-    const histOk = histRes?.data?.ok === true;
-    const bridgeTrades = (histRes?.data?.data?.trades || [])
-      .map((t) => ({
-        ticket_id: String(t.ticket ?? t.id ?? ""),
-        profit: Number(t.profit ?? t.realized_pnl ?? 0),
-        closed_at: toIso(t.closeTime ?? t.close_time ?? t.closed_at ?? t.time),
-      }))
-      .filter((t) => t.closed_at);
-    const byTicket = new Map();
-    for (const t of [...(closedTradesDb || []), ...bridgeTrades]) {
-      const k = t.ticket_id || `${t.closed_at}|${t.profit}`;
-      if (!byTicket.has(k)) byTicket.set(k, t);
-    }
-    const closedTrades = [...byTicket.values()];
-    const historyAvailable = histOk || (closedTradesDb || []).length > 0;
+    const usable = (t) => t.closed_at != null && Number.isFinite(t.profit);
+    const bridgeTrades = (bridgeToday || []).map((t) => ({
+      ticket_id: String(t.ticket ?? ""),
+      profit: t.netProfit == null ? NaN : Number(t.netProfit),
+      closed_at: toIso(t.closeTime),
+    }));
+    const historyAvailable = bridgeToday !== null && bridgeTrades.every(usable);
+    const bridgeTickets = new Set(bridgeTrades.map((t) => t.ticket_id));
+    const closedTrades = [
+      ...bridgeTrades,
+      ...(closedTradesDb || [])
+        .filter((t) => !bridgeTickets.has(t.ticket_id))
+        .map((t) => ({ ...t, profit: Number(t.profit ?? 0), closed_at: toIso(t.closed_at) })),
+    ].filter(usable);
 
     const todayKey = nyDateKey(new Date());
     const todayClosed = (closedTrades || []).filter((t) => t.closed_at && nyDateKey(t.closed_at) === todayKey);
     const realizedToday = todayClosed.reduce((s, t) => s + (t.profit ?? 0), 0);
     const dailyPnL = floatingPnl + realizedToday;
-    const consecLosses = consecutiveLossesCount(closedTrades);
+    // Today's trades only: the losing-streak stop clears at the next New York day.
+    const consecLosses = consecutiveLossesCount(todayClosed);
     const tradesToday = todayClosed.length;
 
     // ── Detect regime ──
@@ -969,7 +976,7 @@ Deno.serve(async (req) => {
       const failedGate = pillars.find((p) => !p.pass && ["risk", "session", "spread", "news", "trend"].includes(p.key));
       decision = "NO_TRADE";
       reason = !historyAvailable
-        ? "Trade history unavailable (bridge /history and Trade journal both empty or unreachable) — daily loss and losing-streak limits can't be checked, so no new trade."
+        ? "Trade history unavailable (today's closed trades could not be read from the bridge) — daily loss and losing-streak limits can't be checked, so no new trade."
         : (failedGate?.reason || "A hard gate (capital protection / session / spread / news / trend) blocked entry.");
     } else if (!direction) {
       decision = "NO_TRADE";
