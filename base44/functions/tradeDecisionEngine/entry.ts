@@ -2,8 +2,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { clamp, num, nyParts, sessionInfo } from '../../shared/tradingUtils.ts';
 import { clampRiskPercentage, loadDdt, resolveRiskPolicy, contractSizeFor, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
 
-function nyDateKey(d) {
-  const p = nyParts(d);
+function nyDateKey(value) {
+  const d = new Date(value); // closed_at arrives as an ISO string
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", hour12: false,
     year: "numeric", month: "2-digit", day: "2-digit",
@@ -621,10 +621,14 @@ Deno.serve(async (req) => {
     // (which scores low). Routing through mt5Bridge gives us the same JWT-scoped
     // scanner_status payload that aiStrategySelector already uses successfully.
     const symbol = cfg.active_pair || "XAUUSD";
+    // Scheduled scans have no signed-in user: pass the cron secret and the target.
+    const readBridge = (params) => base44.functions.invoke("mt5Bridge",
+      hasCron ? { ...params, cron_secret: cronSecret, target_user_id: userId } : params
+    ).catch(() => null);
     const [scanRes, acctRes, posRes] = await Promise.all([
-      base44.functions.invoke("mt5Bridge", { action: "scanner_status" }).catch(() => null),
-      base44.functions.invoke("mt5Bridge", { action: "account" }).catch(() => null),
-      base44.functions.invoke("mt5Bridge", { action: "positions" }).catch(() => null),
+      readBridge({ action: "scanner_status" }),
+      readBridge({ action: "account" }),
+      readBridge({ action: "positions" }),
     ]);
 
     const scanner = scanRes?.data?.data?.scanner || scanRes?.data?.scanner || null;
@@ -730,7 +734,7 @@ Deno.serve(async (req) => {
       base44.asServiceRole.entities.Trade.filter(
         { created_by_id: userId, status: "Closed" }, "-closed_at", 50
       ).catch(() => []),
-      base44.functions.invoke("mt5Bridge", { action: "history", limit: 50 }).catch(() => null),
+      readBridge({ action: "history", limit: 50 }),
     ]);
     const histOk = histRes?.data?.ok === true;
     const bridgeTrades = (histRes?.data?.data?.trades || [])
