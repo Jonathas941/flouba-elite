@@ -10,7 +10,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 // eligible users, or manually for the current authenticated user.
 
 import { BRIDGE, B44, bridgeHeaders, postCommand, resolveUserApiKey } from "../../shared/mt5Bridge.ts";
-import { sizeLotForRisk, MAX_RISK_PERCENTAGE, effectivePerTradeRisk } from "../../shared/riskPolicy.ts";
+import { sizeLotForRisk, effectivePerTradeRisk } from "../../shared/riskPolicy.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -68,6 +68,12 @@ Deno.serve(async (req) => {
     const settings = await base44.asServiceRole.entities.BotSettings.filter({ created_by_id: userId }, "-created_date", 1);
     const cfg = settings?.[0];
     if (!cfg) return Response.json({ error: "No BotSettings found" }, { status: 400 });
+
+    // Scheduled workflows arrive here as a signed-in user, without the cron secret.
+    // Only an explicit click (force_execute) may trade while auto-execute is OFF.
+    if (cfg.ai_auto_execute_enabled !== true && body.force_execute !== true) {
+      return Response.json({ ok: true, mode: "manual", executed: false, reason: "AI Auto-Execute is OFF" });
+    }
 
     const result = await scanAndExecute(base44, cfg, !!body.force_execute);
     return Response.json({ ok: true, mode: "manual", ...result });
@@ -152,7 +158,7 @@ async function scanAndExecute(base44, cfg, forceExecute) {
     return {
       executed: false,
       decision: decision?.decision,
-      reason: `Balance too small for a minimum ${symbol} position — needs at least $${sized.requiredBalance.toFixed(2)} at ${MAX_RISK_PERCENTAGE}% risk.`,
+      reason: `Balance too small for a minimum ${symbol} position — needs at least $${sized.requiredBalance.toFixed(2)} at your ${sized.riskPct}% risk limit.`,
       score,
       required_balance: sized.requiredBalance,
     };
