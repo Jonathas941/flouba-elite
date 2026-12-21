@@ -90,6 +90,46 @@ export async function getAccount(robotId, apiKey) {
 }
 
 /**
+ * MT5 login of the terminal connected for this key, or null when it can't be confirmed.
+ * GET /account carries no login field; /base44/trading/status reports the EA heartbeat's
+ * account number, and flags RISK_BALANCE_UNKNOWN when that heartbeat is stale.
+ */
+export async function getConnectedLogin(robotId, apiKey) {
+  if (!BRIDGE || !apiKey) return null;
+  try {
+    const res = await fetch(`${B44}/base44/trading/status`, {
+      headers: bridgeHeaders(robotId, apiKey), signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json())?.data;
+    if (!data?.mt5_account || !Array.isArray(data.blockers)) return null;
+    if (data.blockers.some((b) => b?.code === "RISK_BALANCE_UNKNOWN")) return null;
+    return String(data.mt5_account);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Trades closed in the current New York day, or null when they can't be read.
+ * The bridge's GET /history is a stub that always returns an empty list, so risk
+ * gates must use the daily statistics, which hold the broker-confirmed deals.
+ */
+export async function getTodayClosedTrades(robotId, apiKey) {
+  if (!BRIDGE || !apiKey) return null;
+  try {
+    const res = await fetch(`${B44}/trading/statistics/daily`, {
+      headers: bridgeHeaders(robotId, apiKey), signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return Array.isArray(json?.trades) ? json.trades : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Build and validate a single-leg entry payload for the bridge server.
  * EVERY entry path (tradeScannerExecutor, executeAiTrade, tradingViewWebhook,
  * hftExecutionEngine, trailingTpMonitor, multiPairOrchestrator,
