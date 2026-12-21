@@ -168,7 +168,9 @@ async function scanAndExecute(base44, cfg, forceExecute, cronSecret = null) {
       required_balance: sized.requiredBalance,
     };
   }
-  const lot = sized.ok ? sized.lot : Number(trade.lot_size);
+  // Never above the lot the engine approved (the user's own lot setting).
+  const engineLot = Number(trade.lot_size);
+  const lot = sized.ok ? (engineLot > 0 ? Math.min(sized.lot, engineLot) : sized.lot) : engineLot;
 
   const command = {
     action,
