@@ -473,10 +473,9 @@ function computeTradeParams(args) {
     ? Math.floor((riskAmount / riskPerLot + 1e-9) * 100) / 100
     : 0;
   if (!Number.isFinite(baseLot) || baseLot <= 0) return null;
-  // A risk-sized lot below the broker minimum still trades: send the broker
-  // minimum and flag it, instead of refusing every signal on a small account.
-  const belowMinimum = maxRiskLot < 0.01;
-  const riskLot = belowMinimum ? 0.01 : maxRiskLot;
+  // The broker minimum lot would risk more than the user's limit: no trade.
+  if (maxRiskLot < 0.01) return null;
+  const riskLot = maxRiskLot;
 
   let lot = cfg.lot_size_mode === "Auto Risk" ? riskLot : Math.min(Math.floor(baseLot * 100) / 100, riskLot);
   // Preserve the existing concurrent-position sizing guard as an additional ceiling.
@@ -518,7 +517,6 @@ function computeTradeParams(args) {
     risk_reward: rr,
     risk_amount: Math.round(riskAmount * 100) / 100,
     lot_size: lot,
-    lot_at_minimum: belowMinimum,
     atr: atr,
     ai_sl_mult: aiSlMult ?? null,
     ai_rr: aiRr ?? null,
@@ -995,10 +993,14 @@ Deno.serve(async (req) => {
       if (tradeParams) {
         decision = "TRADE";
         const scalpNote = cfg.scalping_mode_enabled ? " [SCALP] " : " ";
-        reason = `Signal approved (${mode})${scalpNote}— ${direction} ${cfg.active_pair}. Quality ${qualityScore}/100 (informational), ADX ${adx?.toFixed(0) ?? "n/a"}, RSI ${rsi?.toFixed(0) ?? "n/a"}. SL ${aiSlTp.sl_mult}×ATR, TP 1:${aiSlTp.rr} RR, risk ${modeRiskPct}%. Lot ${tradeParams.lot_size}${tradeParams.lot_at_minimum ? " (broker minimum)" : ""}.`;
+        reason = `Signal approved (${mode})${scalpNote}— ${direction} ${cfg.active_pair}. Quality ${qualityScore}/100 (informational), ADX ${adx?.toFixed(0) ?? "n/a"}, RSI ${rsi?.toFixed(0) ?? "n/a"}. SL ${aiSlTp.sl_mult}×ATR, TP 1:${aiSlTp.rr} RR, risk ${modeRiskPct}%. Lot ${tradeParams.lot_size}.`;
       } else {
         decision = "NO_TRADE";
-        reason = "Could not compute trade parameters — insufficient data for SL/TP/lot.";
+        const minLotRisk = 0.01 * atr * aiSlTp.sl_mult * contractSizeFor(cfg.active_pair || "XAUUSD");
+        const riskLimit = balance * clampRiskPercentage(modeRiskPct) / 100;
+        reason = minLotRisk > riskLimit
+          ? `Trade refused: the minimum 0.01 lot would risk about $${minLotRisk.toFixed(2)}, but your limit is $${riskLimit.toFixed(2)} (${modeRiskPct}% of $${Number(balance).toFixed(2)}).`
+          : "Could not compute trade parameters — insufficient data for SL/TP/lot.";
       }
     }
 
