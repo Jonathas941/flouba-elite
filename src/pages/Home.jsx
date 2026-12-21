@@ -384,11 +384,11 @@ export default function Home() {
         setRobotStatus("Scanning Market");
         setShowStartModal(false);
         toast({
-          title: "Robot Started",
+          title: "Auto-trading signals ON",
           description: isSessionPending
-            ? `${strategy} active on ${pairsLabel}. Will auto-trade when session window opens.`
-            : `${strategy} active on ${pairsLabel} • Lot ${launchFormWithTF.lot_size}${usedForceStart ? ` • ${res.data.direction || ""}` : ""}`,
-          duration: 3000,
+            ? `${pairsLabel}: outside the trading window. Signals can trade when it opens.`
+            : `${pairsLabel}: signals are allowed to trade. No order has been placed yet.`,
+          duration: 5000,
         });
         logNotification({
           type: "bot_action",
