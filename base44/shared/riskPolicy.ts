@@ -206,17 +206,15 @@ export function sizeLotForRisk({
   const budget = (pct / 100) * bal;
   const minRisk = minLot * dist * contract;
 
-  // Below the cap even at the smallest position: send the broker minimum and let
-  // the server decide. Our contract-size table is an estimate — micro symbols
-  // (XAUUSDm, XAUUSDs) carry a smaller contract, so a pre-block here would wrongly
-  // refuse orders the account can actually afford.
-  if (minRisk > budget) {
+  // Even the broker minimum lot risks more than the user's own limit: refuse the
+  // trade. To allow it, the user raises risk_percentage or the balance.
+  if (minRisk > budget + 1e-9) {
     return {
-      ok: true,
-      lot: minLot,
+      ok: false,
+      reason: "balance_too_small",
       budget,
       minRisk,
-      atMinimum: true,
+      riskPct: pct,
       requiredBalance: Math.ceil((minRisk * 100) / pct * 100) / 100,
     };
   }

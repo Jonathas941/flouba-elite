@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { postCommand, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
-import { sizeLotForRisk, contractSizeFor, MAX_RISK_PERCENTAGE, effectivePerTradeRisk, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
+import { sizeLotForRisk, contractSizeFor, effectivePerTradeRisk, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
 
 // Broker prices must sit on the symbol's tick grid (2 decimals for gold/indices,
 // 5 for FX), otherwise the stop is rejected as invalid or lands off-market.
@@ -97,6 +97,12 @@ Deno.serve(async (req) => {
     const config = settings?.[0];
     if (!config) return Response.json({ error: "No BotSettings found" }, { status: 400 });
 
+    // Scheduled workflows arrive here as a signed-in user, without the cron secret.
+    // Only an explicit click (force_execute) may trade while auto-execute is OFF.
+    if (config.ai_auto_execute_enabled !== true && body.force_execute !== true) {
+      return Response.json({ ok: true, mode: "manual", executed: false, reason: "AI Auto-Execute is OFF" });
+    }
+
     const result = await analyzeAndExecute(base44, config, user, body.force_execute === true);
 
     return Response.json({ ok: true, mode: "manual", ...result });
@@ -188,7 +194,7 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
     return {
       executed: false,
       decision: decision?.decision,
-      reason: `Balance too small for a minimum ${symbol} position — needs at least $${sized.requiredBalance.toFixed(2)} at ${MAX_RISK_PERCENTAGE}% risk.`,
+      reason: `Balance too small for a minimum ${symbol} position — needs at least $${sized.requiredBalance.toFixed(2)} at your ${sized.riskPct}% risk limit.`,
       score,
       bestStrategy,
       required_balance: sized.requiredBalance,

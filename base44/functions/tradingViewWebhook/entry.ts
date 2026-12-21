@@ -65,7 +65,8 @@ export default async function(req) {
     let urlSecret = null;
     try { urlSecret = new URL(req.url).searchParams.get("secret"); } catch {}
     const secret = body.secret || urlSecret;
-    if (!secret || secret.length < 8) {
+    // Must be a plain string: an object here would reach the database filter as a query operator.
+    if (typeof secret !== "string" || secret.length < 8) {
       return Response.json({ success: false, status: "error", message: "Invalid or missing webhook secret" }, { status: 403 });
     }
 
