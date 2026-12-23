@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Play, Lock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -68,6 +68,14 @@ function buildPatch(form) {
   return patch;
 }
 
+// Fields of `next` that differ from what was loaded. Saving only these means a
+// window opened earlier cannot undo a change made elsewhere since (for example
+// auto trading switched off). With nothing loaded, everything is saved.
+function changedOnly(next, loaded) {
+  if (!loaded) return next;
+  return Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(loaded[k])));
+}
+
 export default function RobotStartModal({ open, onClose, onStart }) {
   const [form, setForm] = useState({ ...DEFAULT });
   const [saForm, setSaForm] = useState({ ...SIGNAL_ASSISTANT_DEFAULT });
@@ -75,24 +83,26 @@ export default function RobotStartModal({ open, onClose, onStart }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [atrPreview, setAtrPreview] = useState(null);
+  const loadedRef = useRef({ bot: null, sa: null });
 
   // Load saved BotSettings on open
   useEffect(() => {
     if (!open) return;
+    loadedRef.current = { bot: null, sa: null };
     base44.entities.BotSettings.list().then((records) => {
       if (!records?.length) return;
+      loadedRef.current.bot = buildPatch(mergeSavedSettings({ ...DEFAULT }, records[0]));
       setForm((prev) => mergeSavedSettings(prev, records[0]));
     }).catch(() => {});
     // Load SignalAssistantSettings (separate entity)
     base44.entities.SignalAssistantSettings.list().then((records) => {
       if (!records?.length) return;
-      setSaForm((prev) => {
-        const merged = { ...prev };
-        for (const key of Object.keys(SIGNAL_ASSISTANT_DEFAULT)) {
-          if (records[0][key] != null) merged[key] = records[0][key];
-        }
-        return merged;
-      });
+      const saved = {};
+      for (const key of Object.keys(SIGNAL_ASSISTANT_DEFAULT)) {
+        if (records[0][key] != null) saved[key] = records[0][key];
+      }
+      loadedRef.current.sa = { ...SIGNAL_ASSISTANT_DEFAULT, ...saved };
+      setSaForm((prev) => ({ ...prev, ...saved }));
     }).catch(() => {});
   }, [open]);
 
@@ -125,7 +135,8 @@ export default function RobotStartModal({ open, onClose, onStart }) {
       const records = await base44.entities.BotSettings.list();
       const patch = buildPatch(form);
       if (records?.length) {
-        await base44.entities.BotSettings.update(records[0].id, patch);
+        const botChanges = changedOnly(patch, loadedRef.current.bot);
+        if (Object.keys(botChanges).length) await base44.entities.BotSettings.update(records[0].id, botChanges);
       } else {
         await base44.entities.BotSettings.create(patch);
       }
@@ -133,7 +144,8 @@ export default function RobotStartModal({ open, onClose, onStart }) {
       // Persist SignalAssistantSettings (separate entity)
       const saRecords = await base44.entities.SignalAssistantSettings.list();
       if (saRecords?.length) {
-        await base44.entities.SignalAssistantSettings.update(saRecords[0].id, saForm);
+        const saChanges = changedOnly(saForm, loadedRef.current.sa);
+        if (Object.keys(saChanges).length) await base44.entities.SignalAssistantSettings.update(saRecords[0].id, saChanges);
       } else {
         await base44.entities.SignalAssistantSettings.create(saForm);
       }

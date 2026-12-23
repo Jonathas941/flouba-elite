@@ -17,7 +17,7 @@ function stripSuffix(sym) {
   return { base: sym, suffix: "" };
 }
 
-import { bridgeHeaders, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
+import { bridgeHeaders, getFreshQuote, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -122,21 +122,15 @@ async function monitorSignal(base44, signal, config, user) {
   const ownerKey = await resolveUserApiKey(base44, signal.created_by_id);
   if (!ownerKey) return null;
   const authHeaders = bridgeHeaders(config?.mt5_account, ownerKey);
-  const quotesRes = await fetch(`${BASE}/symbols`, { headers: authHeaders }).catch(() => null);
-  if (!quotesRes?.ok) return null;
-  const quotesJson = await quotesRes.json().catch(() => ({}));
-  const rawSyms = Array.isArray(quotesJson?.symbols) ? quotesJson.symbols : (Array.isArray(quotesJson) ? quotesJson : []);
-  const symUpper = (signal.symbol || "").toUpperCase();
-  const quote = rawSyms.find(s => {
-    const sn = (s.symbol || s.name || "").toUpperCase();
-    return sn === symUpper || sn.startsWith(symUpper);
-  });
-  if (!quote) return null;
-
-  const bid = Number(quote.bid);
-  const ask = Number(quote.ask);
+  // A missing price used to read as 0, which made every SELL trigger fire at once.
+  const quote = await getFreshQuote(authHeaders, signal.symbol);
+  if (!quote.ok) {
+    console.log("[floubaSignalMonitor]", JSON.stringify({ signal_id: signal.id, action: "skipped_no_price", reason: quote.reason }));
+    return { action: "skipped_no_price", signal_id: signal.id, reason: quote.reason };
+  }
+  const bid = quote.bid;
+  const ask = quote.ask;
   const spread = Math.abs(ask - bid);
-  if (isNaN(bid) || isNaN(ask)) return null;
 
   // 4. Virtual Trigger Mode — check if price reached entry
   if (signal.entry_style === "virtual_trigger") {

@@ -10,6 +10,7 @@
 // else's account.
 
 import { setTrailingMonitor } from './monitorSwitch.ts';
+import { checkPriceFresh, receivedAtFromAge } from './priceFreshness.ts';
 
 export const BRIDGE = (() => {
   let v = (Deno.env.get("FLOUBA_BACKEND_URL") || "").trim().replace(/\/+$/, "");
@@ -19,6 +20,27 @@ export const BRIDGE = (() => {
 })();
 
 export const B44 = `${BRIDGE}/api`;
+
+// Live broker price for `symbol`, read with the same headers (so the same
+// account) the order will use. /symbols has no prices, so use /indicators,
+// which the EA refreshes every few seconds and which reports its age.
+// Fails closed: { ok: false, reason } whenever the price is missing, old or
+// for another symbol.
+export async function getFreshQuote(headers, symbol) {
+  if (!BRIDGE) return { ok: false, reason: "Bridge server not configured." };
+  const res = await fetch(`${B44}/indicators`, { headers }).catch(() => null);
+  const json = res ? await res.json().catch(() => null) : null;
+  const ind = json?.indicators;
+  if (!res?.ok || !ind) return { ok: false, reason: json?.error || "No live broker price from MT5." };
+  const want = String(symbol || "").toUpperCase();
+  const have = String(ind.symbol || "").toUpperCase();
+  if (!want || !have || !(have.startsWith(want) || want.startsWith(have))) {
+    return { ok: false, reason: `MT5 is publishing prices for ${have || "no symbol"}, not ${want || "this signal"}.` };
+  }
+  const fresh = checkPriceFresh({ bid: ind.bid, ask: ind.ask, receivedAt: receivedAtFromAge(json.age_seconds) });
+  if (!fresh.ok) return { ok: false, reason: fresh.reason };
+  return { ok: true, bid: Number(ind.bid), ask: Number(ind.ask), ageSeconds: fresh.ageSeconds };
+}
 
 // userId -> { t, v } — keys change rarely; cache per isolate for 5 minutes.
 const KEY_TTL_MS = 5 * 60_000;
