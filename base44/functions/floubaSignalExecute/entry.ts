@@ -17,7 +17,7 @@ function stripSuffix(sym) {
   return { base: sym, suffix: "" };
 }
 
-import { bridgeHeaders, resolveUserApiKey, buildTradePayload, logTradeSubmission } from '../../shared/mt5Bridge.ts';
+import { bridgeHeaders, getFreshQuote, resolveUserApiKey, buildTradePayload, logTradeSubmission } from '../../shared/mt5Bridge.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -69,6 +69,9 @@ Deno.serve(async (req) => {
 
     // ═══ EXECUTE (BUY NOW / SELL NOW — market order) ═══
     if (action === "execute") {
+      // The signal's SL/TP were set at a past price: only send while MT5 is live.
+      const live = await getFreshQuote(authHeaders, signal.symbol);
+      if (!live.ok) return Response.json({ ok: false, action: "execute_failed", error: `${live.reason} No order sent.` });
       const tradeAction = signal.direction === "BUY" ? "buy" : "sell";
       const orderBody = {
         symbol: baseSym,
@@ -125,14 +128,10 @@ Deno.serve(async (req) => {
 
     // ═══ PLACE PENDING ORDER ═══
     if (action === "place_pending") {
-      // Fetch current price to determine order type
-      const quotesRes = await fetch(`${BASE}/symbols`, { headers: authHeaders }).catch(() => null);
-      const quotesJson = quotesRes?.ok ? await quotesRes.json().catch(() => ({})) : {};
-      const rawSyms = Array.isArray(quotesJson?.symbols) ? quotesJson.symbols : (Array.isArray(quotesJson) ? quotesJson : []);
-      const symUpper = (signal.symbol || "").toUpperCase();
-      const quote = rawSyms.find(s => (s.symbol || s.name || "").toUpperCase().startsWith(symUpper));
-      const bid = quote ? Number(quote.bid) : 0;
-      const ask = quote ? Number(quote.ask) : 0;
+      // The live price decides STOP vs LIMIT, so never guess it.
+      const quote = await getFreshQuote(authHeaders, signal.symbol);
+      if (!quote.ok) return Response.json({ ok: false, action: "pending_failed", error: `${quote.reason} No order sent.` });
+      const { bid, ask } = quote;
 
       let orderType;
       if (signal.direction === "BUY") {
