@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { clamp, num, sessionInfo } from '../../shared/tradingUtils.ts';
 import { clampRiskPercentage, loadDdt, resolveRiskPolicy, contractSizeFor, BRIDGE_RISK_CAP_PCT } from '../../shared/riskPolicy.ts';
 import { getTodayClosedTrades, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
+import { checkPriceFresh } from '../../shared/priceFreshness.ts';
 
 function nyDateKey(value) {
   const d = new Date(value); // closed_at arrives as an ISO string
@@ -526,7 +527,7 @@ function computeTradeParams(args) {
 }
 
 // ── AI Fallback (external server handles market analysis) ──────────────
-async function aiFallbackTradeDecision(base44, cfg, account, userId) {
+async function aiFallbackTradeDecision(base44, cfg, account, userId, reason = null) {
   const balance = account?.balance ?? 0;
   const equity = account?.equity ?? balance;
   return {
@@ -534,7 +535,7 @@ async function aiFallbackTradeDecision(base44, cfg, account, userId) {
     connected: true,
     ai_fallback: true,
     decision: "NO_TRADE",
-    reason: "No live indicator data — EA is not publishing to the bridge. Market analysis is handled by the external server.",
+    reason: reason || "No live indicator data — EA is not publishing to the bridge. Market analysis is handled by the external server.",
     score: 0,
     min_score: cfg.ai_auto_execute_min_score ?? 70,
     account: { balance, equity },
@@ -683,11 +684,11 @@ Deno.serve(async (req) => {
     }
 
     const connected = account?.balance != null && ind != null && !scanner?.degraded;
-    if (!connected) {
-      // ── AI Web-Search Fallback ──
-      // EA isn't publishing indicators. Use InvokeLLM with web search to analyze
-      // live market structure and generate a trade signal if a valid setup exists.
-      const fallback = await aiFallbackTradeDecision(base44, cfg, account, userId);
+    const priceCheck = checkPriceFresh({ bid: ind?.bid, ask: ind?.ask, receivedAt: scanner?.data_received_at });
+    if (!connected || !priceCheck.ok) {
+      // No live MT5 data, or a price too old to trade on: always NO_TRADE.
+      const fallback = await aiFallbackTradeDecision(base44, cfg, account, userId,
+        connected ? `${priceCheck.reason} No trade until fresh prices arrive.` : null);
       return Response.json(fallback);
     }
 

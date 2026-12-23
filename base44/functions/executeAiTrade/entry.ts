@@ -214,7 +214,13 @@ async function analyzeAndExecute(base44, config, user, forceExecute) {
   const liveRes = await base44.functions.invoke("mt5Bridge", { action: "symbols" }).catch(() => null);
   const liveRow = liveRes?.data?.data?.symbols?.[0] || null;
   const livePrice = Number(liveRow?.bid ?? liveRow?.ask ?? NaN);
-  const refPrice = Number.isFinite(livePrice) && livePrice > 0 ? livePrice : Number(trade.entry);
+  // Never fall back to the signal's own entry: without a live price, no order.
+  if (!(Number.isFinite(livePrice) && livePrice > 0)) {
+    const why = liveRes?.data?.error || "No live broker price from MT5.";
+    console.log("[executeAiTrade]", JSON.stringify({ executed: false, reason: why }));
+    return { executed: false, decision: decision?.decision, reason: `${why} No order sent.`, score, bestStrategy };
+  }
+  const refPrice = livePrice;
 
   const contract = contractSizeFor(symbol);
   // Balance comes from the live account, not BotSettings (which often has none).
