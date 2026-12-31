@@ -734,12 +734,11 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                 whileTap={{ scale: 0.97 }}
                 onClick={handleStart}
                 disabled={loading || loadState !== "ready"}
-                className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 font-heading font-black text-sm tracking-widest disabled:opacity-50"
-                style={{ background: "rgba(255,255,255,0.95)", color: "#16a34a" }}
+                className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 btn-gold font-heading font-black text-sm tracking-widest disabled:opacity-50"
               >
                 {loading
                   ? <>
-                      <div className="w-4 h-4 border-2 border-green-600/40 border-t-green-600 rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-black/25 border-t-black rounded-full animate-spin" />
                       <span>{saving ? "SAVING..." : "LAUNCHING..."}</span>
                     </>
                   : loadState === "loading" ? <span>LOADING SETTINGS…</span>
