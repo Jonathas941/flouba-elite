@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Check, X, Activity, Zap } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import HudPanel from "@/components/dashboard/hud/HudPanel";
@@ -26,6 +27,7 @@ const STATUS_COLORS = {
 
 export default function MarketStructure() {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const [settings, setSettings] = useState(null);
   const [setups, setSetups] = useState([]);
   const [activity, setActivity] = useState([]);
@@ -97,7 +99,14 @@ export default function MarketStructure() {
     }
   };
 
-  const handleApprove = async (setupId) => {
+  const handleApprove = async (s) => {
+    const setupId = s.setup_id;
+    const sure = await confirmTrade({
+      title: "Send this real order?",
+      description: `${s.direction || ""} ${s.symbol}, ${s.lot_size ?? "--"} lot, entry ${price(s.entry_price)}, stop loss ${price(s.stop_loss)}, take profit ${price(s.take_profit)}. This uses real money.`.trim(),
+      confirmLabel: "Send order",
+    });
+    if (!sure) return;
     try {
       const res = await base44.functions.invoke("marketStructureScanner", { action: "approve", setup_id: setupId });
       const r = res?.data;
@@ -123,6 +132,12 @@ export default function MarketStructure() {
   };
 
   const handleCancel = async (setupId) => {
+    const sure = await confirmTrade({
+      title: "Cancel this order?",
+      description: "If it has already become an open trade in MT5, cancelling can close it at the market price.",
+      confirmLabel: "Cancel order",
+    });
+    if (!sure) return;
     try {
       await base44.functions.invoke("marketStructureScanner", { action: "cancel", setup_id: setupId });
       toast({ title: "Order Canceled", duration: 2000 });
@@ -149,6 +164,11 @@ export default function MarketStructure() {
   const handleToggleAutoMode = async () => {
     if (!settings) return;
     const newAuto = !settings.auto_execution_enabled;
+    if (newAuto && !(await confirmTrade({
+      title: "Turn on automatic orders?",
+      description: "The scanner can then send real orders without asking you each time.",
+      confirmLabel: "Turn on",
+    }))) return;
     try {
       const res = await base44.functions.invoke("marketStructureScanner", {
         action: "settings",
@@ -322,7 +342,7 @@ export default function MarketStructure() {
                   <div className="flex gap-3 mt-3">
                     <button
                       type="button"
-                      onClick={() => handleApprove(s.setup_id)}
+                      onClick={() => handleApprove(s)}
                       className="flex-1 min-h-11 rounded-md text-xs font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
                     >
                       <Check className="w-4 h-4" aria-hidden="true" /> Approve order
@@ -379,6 +399,7 @@ export default function MarketStructure() {
         )}
       </HudPanel>
 
+      {confirmDialog}
       {/* D. SCANNER PRESETS */}
       <HudPanel label="Saved Presets" accent="#FFCC42">
         <MarketStructurePresetsBar settings={settings} onApplyPreset={setSettings} />

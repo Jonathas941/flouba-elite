@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import { logNotification } from "@/lib/notifications";
 import { pollInterval } from "@/lib/visibleInterval";
 import {
@@ -38,6 +39,7 @@ function timeLeft(expiration) {
 
 export default function SignalAssistantPanel({ connected }) {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const navigate = useNavigate();
   const [settings, setSettings] = useState(null);
   const [signals, setSignals] = useState([]);
@@ -87,7 +89,21 @@ export default function SignalAssistantPanel({ connected }) {
     if (mountedRef.current) setScanning(false);
   }, [connected, navigate, toast, loadData]);
 
-  const executeAction = useCallback(async (signalId, action, label) => {
+  const executeAction = useCallback(async (signal, action, label) => {
+    const signalId = signal.id;
+    if (action !== "cancel" || signal.ticket_id) {
+      const order = `${signal.direction} ${signal.symbol}, ${signal.lot_size ?? "--"} lot, stop loss ${fmtPrice(signal.stop_loss)}, take profit ${fmtPrice(signal.take_profit)}.`;
+      const sure = await confirmTrade(action === "cancel" ? {
+        title: "Cancel this order?",
+        description: "It was already sent to MT5. If it has become an open trade, cancelling can close it at the market price.",
+        confirmLabel: "Cancel order",
+      } : {
+        title: action === "place_pending" ? "Place a real pending order?" : "Send this real order?",
+        description: `${order} This uses real money.`,
+        confirmLabel: action === "place_pending" ? "Place order" : "Send order",
+      });
+      if (!sure) return;
+    }
     setActing(action);
     try {
       const res = await base44.functions.invoke("floubaSignalExecute", { signal_id: signalId, action });
@@ -103,7 +119,7 @@ export default function SignalAssistantPanel({ connected }) {
       toast({ title: "Error", description: e.message, variant: "destructive", duration: 4000 });
     }
     if (mountedRef.current) setActing(null);
-  }, [toast, loadData]);
+  }, [toast, loadData, confirmTrade]);
 
   const mode = settings?.execution_mode || "signal_only";
   const modeMeta = MODE_META[mode];
@@ -114,6 +130,7 @@ export default function SignalAssistantPanel({ connected }) {
   return (
     <div className="rounded-2xl overflow-hidden"
       style={{ background: "rgba(255,204,66,0.03)", border: "1px solid rgba(255,204,66,0.15)", backdropFilter: "blur(12px)" }}>
+      {confirmDialog}
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid rgba(255,204,66,0.1)" }}>
         <div className="flex items-center gap-2">
@@ -196,7 +213,7 @@ export default function SignalAssistantPanel({ connected }) {
               {mode === "semi_auto" && (currentSignal.status === "WAITING_FOR_ENTRY" || currentSignal.status === "CONFIRMED") && (
                 <div className="grid grid-cols-2 gap-1.5 pt-1">
                   <ActionButton
-                    onClick={() => executeAction(currentSignal.id, "execute", "Trade Executed")}
+                    onClick={() => executeAction(currentSignal, "execute", "Trade Executed")}
                     disabled={!!acting}
                     loading={acting === "execute"}
                     icon={<Zap className="w-3 h-3" />}
@@ -204,7 +221,7 @@ export default function SignalAssistantPanel({ connected }) {
                     color={currentSignal.direction === "BUY" ? "#F5C542" : "#FF3131"}
                   />
                   <ActionButton
-                    onClick={() => executeAction(currentSignal.id, "place_pending", "Pending Order Placed")}
+                    onClick={() => executeAction(currentSignal, "place_pending", "Pending Order Placed")}
                     disabled={!!acting}
                     loading={acting === "place_pending"}
                     icon={<FileClock className="w-3 h-3" />}
@@ -212,7 +229,7 @@ export default function SignalAssistantPanel({ connected }) {
                     color="#FFCC42"
                   />
                   <ActionButton
-                    onClick={() => executeAction(currentSignal.id, "cancel", "Signal Cancelled")}
+                    onClick={() => executeAction(currentSignal, "cancel", "Signal Cancelled")}
                     disabled={!!acting}
                     loading={acting === "cancel"}
                     icon={<Ban className="w-3 h-3" />}

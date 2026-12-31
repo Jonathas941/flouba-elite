@@ -3,9 +3,11 @@ import { motion } from "framer-motion";
 import { Zap, ZapOff } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 
 export default function HftModeButton({ settings, onUpdate, onAutoStart }) {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const [enabled, setEnabled] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -14,8 +16,13 @@ export default function HftModeButton({ settings, onUpdate, onAutoStart }) {
   }, [settings]);
 
   const toggle = async () => {
-    setToggling(true);
     const newVal = !enabled;
+    if (newVal && !(await confirmTrade({
+      title: "Turn on HFT Danger Mode?",
+      description: "The robot can start by itself on your real account, without the app's stop loss or daily loss limit, and increase the lot after wins. You could lose the whole balance.",
+      confirmLabel: "Turn on Danger Mode",
+    }))) return;
+    setToggling(true);
     try {
       if (settings?.id) {
         await base44.entities.BotSettings.update(settings.id, {
@@ -41,6 +48,8 @@ export default function HftModeButton({ settings, onUpdate, onAutoStart }) {
   };
 
   return (
+    <>
+    {confirmDialog}
     <motion.button
       onClick={toggle}
       disabled={toggling}
@@ -77,5 +86,6 @@ export default function HftModeButton({ settings, onUpdate, onAutoStart }) {
           layout transition={{ type: "spring", stiffness: 500, damping: 30 }} />
       </div>
     </motion.button>
+    </>
   );
 }

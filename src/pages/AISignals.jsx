@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import GlassCard from "@/components/GlassCard";
 import TradingViewSignals from "@/components/dashboard/TradingViewSignals";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import { base44 } from "@/api/base44Client";
 import { logNotification } from "@/lib/notifications";
 import LoadError from "@/components/trade/LoadError";
@@ -15,6 +16,7 @@ import {
 
 export default function AISignals() {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -86,6 +88,12 @@ export default function AISignals() {
   // Execute the AI signal trade
   const executeTrade = useCallback(async () => {
     if (!connected) { navigate("/connect-mt5"); return; }
+    const sure = await confirmTrade({
+      title: "Place a real trade?",
+      description: "This uses real money. The engine checks the market again now and sends an order only if it still says TRADE. The direction and prices can differ from what you see on this page.",
+      confirmLabel: "Place real trade",
+    });
+    if (!sure) return;
     setExecuting(true);
     try {
       const res = await base44.functions.invoke("executeAiTrade", { force_execute: true });
@@ -117,7 +125,7 @@ export default function AISignals() {
       toast({ title: "Execution Failed", description: e.message, variant: "destructive", duration: 4000 });
     }
     if (mountedRef.current) setExecuting(false);
-  }, [connected, navigate, toast]);
+  }, [connected, navigate, toast, confirmTrade]);
 
   const isTrade = signal?.decision === "TRADE" || signal?.decision === "RECOVERY_TRADE";
   const buy = signal?.direction === "BUY";
@@ -126,6 +134,7 @@ export default function AISignals() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="px-4 pt-8 pb-6 space-y-4">
+      {confirmDialog}
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-heading text-2xl font-black text-white neon-text flex items-center gap-2">
@@ -306,7 +315,7 @@ export default function AISignals() {
             <p className="text-xs text-white/60 text-center mt-2">
               {!connected
                 ? "Connect MT5 to use this button."
-                : `This uses real money and there is no second confirmation. The engine checks again and sends an order only if it says TRADE at that moment.${isTrade ? "" : " Right now it does not."}`}
+                : `This uses real money. You confirm first, then the engine checks again and sends an order only if it says TRADE at that moment.${isTrade ? "" : " Right now it does not."}`}
             </p>
           </GlassCard>
         </motion.div>

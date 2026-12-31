@@ -102,24 +102,32 @@ export default function RobotStartModal({ open, onClose, onStart }) {
   // Load saved BotSettings on open
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
     loadedRef.current = { bot: null, sa: null };
     setLoadState("loading");
-    base44.entities.BotSettings.list().then((records) => {
-      setLoadState((prev) => (prev === "error" ? prev : "ready"));
+    // Launch stays locked until both records are in, so defaults never replace saved values.
+    const giveUp = setTimeout(() => { if (!cancelled) setLoadState((prev) => (prev === "loading" ? "error" : prev)); }, 20000);
+    const botLoad = base44.entities.BotSettings.list().then((records) => {
+      if (cancelled) return;
       if (!records?.length) return;
       loadedRef.current.bot = buildPatch(mergeSavedSettings({ ...DEFAULT }, records[0]));
       setForm((prev) => mergeSavedSettings(prev, records[0]));
-    }).catch(() => setLoadState("error"));
+    });
     // Load SignalAssistantSettings (separate entity)
-    base44.entities.SignalAssistantSettings.list().then((records) => {
-      if (!records?.length) return;
+    const saLoad = base44.entities.SignalAssistantSettings.list().then((records) => {
+      if (cancelled || !records?.length) return;
       const saved = {};
       for (const key of Object.keys(SIGNAL_ASSISTANT_DEFAULT)) {
         if (records[0][key] != null) saved[key] = records[0][key];
       }
       loadedRef.current.sa = { ...SIGNAL_ASSISTANT_DEFAULT, ...saved };
       setSaForm((prev) => ({ ...prev, ...saved }));
-    }).catch(() => setLoadState("error"));
+    });
+    Promise.all([botLoad, saLoad])
+      .then(() => { if (!cancelled) setLoadState("ready"); })
+      .catch(() => { if (!cancelled) setLoadState("error"); })
+      .finally(() => clearTimeout(giveUp));
+    return () => { cancelled = true; clearTimeout(giveUp); setLoadState("loading"); };
   }, [open, loadAttempt]);
 
   // Dialog behaviour: focus moves in and back out, Escape closes, Tab stays inside, page behind does not scroll
@@ -170,6 +178,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
   const flags = strategyFlags(form.strategy);
 
   const handleStart = async () => {
+    if (loadState !== "ready") return;
     setLoading(true);
     setSaving(true);
     setError(null);
@@ -253,12 +262,12 @@ export default function RobotStartModal({ open, onClose, onStart }) {
             <div className="px-5 py-4 space-y-4">
               {loadState === "loading" && (
                 <p role="status" className="flex items-center gap-2 text-xs text-white/80">
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading your saved settings… Wait for this before you launch.
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading your saved settings… You can launch when they are ready.
                 </p>
               )}
               {loadState === "error" && (
                 <LoadError title="Your saved settings did not load" onRetry={() => setLoadAttempt((n) => n + 1)}>
-                  Some values below are app defaults, not yours. If you launch now, they can be saved over your own settings.
+                  Some values below are app defaults, not yours. Launch is locked until your own settings load.
                 </LoadError>
               )}
 
@@ -724,7 +733,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 onClick={handleStart}
-                disabled={loading}
+                disabled={loading || loadState !== "ready"}
                 className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 font-heading font-black text-sm tracking-widest disabled:opacity-50"
                 style={{ background: "rgba(255,255,255,0.95)", color: "#16a34a" }}
               >
@@ -733,6 +742,8 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       <div className="w-4 h-4 border-2 border-green-600/40 border-t-green-600 rounded-full animate-spin" />
                       <span>{saving ? "SAVING..." : "LAUNCHING..."}</span>
                     </>
+                  : loadState === "loading" ? <span>LOADING SETTINGS…</span>
+                  : loadState === "error" ? <span>SETTINGS NOT LOADED</span>
                   : <><Play className="w-4 h-4 fill-current" /><span>LAUNCH ROBOT</span></>}
               </motion.button>
             </div>

@@ -4,11 +4,13 @@ import { Shield, Brain, CheckCircle2, XCircle, AlertTriangle, Zap, Radio, Newspa
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 import { pollInterval } from "@/lib/visibleInterval";
 
 export default function DecisionGate() {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [closing, setClosing] = useState(false);
@@ -28,6 +30,12 @@ export default function DecisionGate() {
   }, [evaluate]);
 
   const handleEmergencyClose = async () => {
+    const sure = await confirmTrade({
+      title: "Close every open trade?",
+      description: "All open trades close at the market price, including losing ones.",
+      confirmLabel: "Close all trades",
+    });
+    if (!sure) return;
     setClosing(true);
     try {
       const res = await mt5Api.closeAll();
@@ -199,6 +207,7 @@ export default function DecisionGate() {
       {/* ── Emergency Close All ── */}
       {data.connected && (
         <div className="px-4 py-3" style={{ borderTop: "1px solid rgba(255,49,49,0.15)" }}>
+          {confirmDialog}
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleEmergencyClose}

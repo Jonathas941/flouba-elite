@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Clock, X } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 import { money, pnlClass, price, sideOf } from "./format";
 
@@ -19,6 +20,7 @@ function formatDuration(openedAt) {
 
 export default function LiveTradeCard({ trade, onClose }) {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
 
   // Normalize field names from MT5 API (may differ from local entity field names)
   const pair      = trade.symbol || trade.pair || "--";
@@ -33,6 +35,12 @@ export default function LiveTradeCard({ trade, onClose }) {
   const ticket    = trade.ticket ?? trade.id;
 
   const handleClose = async () => {
+    const sure = await confirmTrade({
+      title: "Close this trade?",
+      description: `${direction} ${pair}, ${lot} lot, ticket #${ticket}. Last known result: ${money(profit)}. It closes at the market price, which can differ.`,
+      confirmLabel: "Close trade",
+    });
+    if (!sure) return;
     try {
       const res = await mt5Api.close(ticket);
       if (res?.ok && res?.data?.success === true) {
@@ -55,6 +63,7 @@ export default function LiveTradeCard({ trade, onClose }) {
       className="rounded-2xl overflow-hidden"
       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
     >
+      {confirmDialog}
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
         <div className="flex items-center gap-2">

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { X, TrendingUp, TrendingDown } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 import { money, pnlClass, price, sideOf } from "./format";
 
@@ -49,9 +50,16 @@ function SlBadge({ pos, breakevenOffset = 0.1 }) {
 
 export default function PositionsTable({ positions = [], onClose }) {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const [closing, setClosing] = useState(null);
 
-  const handleClose = async (ticket) => {
+  const handleClose = async ({ ticket, pair, direction, lot, profit }) => {
+    const sure = await confirmTrade({
+      title: "Close this trade?",
+      description: `${direction} ${pair}, ${lot} lot, ticket #${ticket}. Last known result: ${money(profit)}. It closes at the market price, which can differ.`,
+      confirmLabel: "Close trade",
+    });
+    if (!sure) return;
     setClosing(ticket);
     try {
       const res = await mt5Api.close(ticket);
@@ -69,10 +77,11 @@ export default function PositionsTable({ positions = [], onClose }) {
     setClosing(null);
   };
 
-  if (!positions.length) return null;
+  if (!positions.length) return confirmDialog;
 
   return (
     <div className="space-y-2">
+      {confirmDialog}
       <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading">Open Positions</h2>
       {positions.map((raw, i) => {
         const p = normPos(raw);
@@ -123,7 +132,7 @@ export default function PositionsTable({ positions = [], onClose }) {
 
             {/* Close button */}
             <button
-              onClick={() => handleClose(p.ticket)}
+              onClick={() => handleClose(p)}
               disabled={closing === p.ticket}
               aria-label={`Close ${p.direction} ${p.pair} position ${p.ticket}`}
               title="Close this position"

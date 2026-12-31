@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Zap, Check, X, TrendingUp, TrendingDown, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import useTradeConfirm from "@/components/trade/useTradeConfirm";
 import LoadError from "@/components/trade/LoadError";
 import { price } from "@/components/trade/format";
 
@@ -24,6 +25,7 @@ const STATUS_COLORS = {
 
 export default function AISignalExecutionPanel() {
   const { toast } = useToast();
+  const [confirmTrade, confirmDialog] = useTradeConfirm();
   const [signals, setSignals] = useState([]);
   const [saSettings, setSaSettings] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,14 @@ export default function AISignalExecutionPanel() {
     return () => clearInterval(poll);
   }, [load]);
 
-  const handleExecute = async (signalId) => {
+  const handleExecute = async (s) => {
+    const signalId = s.id;
+    const sure = await confirmTrade({
+      title: "Send this real order?",
+      description: `${s.direction} ${s.symbol}, ${s.lot_size ?? "--"} lot, stop loss ${price(s.stop_loss)}, take profit ${price(s.take_profit)}. This uses real money.`,
+      confirmLabel: "Send order",
+    });
+    if (!sure) return;
     setActing(true);
     try {
       const res = await base44.functions.invoke("floubaSignalExecute", {
@@ -74,7 +83,12 @@ export default function AISignalExecutionPanel() {
     setActing(false);
   };
 
-  const handleCancel = async (signalId) => {
+  const handleCancel = async (signalId, ticket = null) => {
+    if (ticket && !(await confirmTrade({
+      title: "Cancel this order?",
+      description: `Ticket ${ticket} was already sent to MT5. If it has become an open trade, cancelling can close it at the market price.`,
+      confirmLabel: "Cancel order",
+    }))) return;
     setActing(true);
     try {
       await base44.functions.invoke("floubaSignalExecute", {
@@ -93,6 +107,11 @@ export default function AISignalExecutionPanel() {
     if (!saSettings) return;
     const newAuto = !saSettings.auto_trading_enabled;
     const newMode = newAuto ? "full_auto" : "signal_only";
+    if (newAuto && !(await confirmTrade({
+      title: "Turn on automatic orders?",
+      description: "Signals that reach your score limit can then open real trades without asking you.",
+      confirmLabel: "Turn on",
+    }))) return;
     try {
       const updated = await base44.entities.SignalAssistantSettings.update(saSettings.id, {
         auto_trading_enabled: newAuto,
@@ -121,6 +140,7 @@ export default function AISignalExecutionPanel() {
 
   return (
     <div className="space-y-3">
+      {confirmDialog}
       {/* Header + Auto toggle */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -224,7 +244,7 @@ export default function AISignalExecutionPanel() {
                   <div className="flex gap-3">
                     <button
                       type="button"
-                      onClick={() => handleExecute(s.id)}
+                      onClick={() => handleExecute(s)}
                       disabled={acting}
                       className="flex-1 min-h-11 rounded-md text-[11px] font-mono font-bold disabled:opacity-50 bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
                     >
@@ -244,7 +264,7 @@ export default function AISignalExecutionPanel() {
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-blue-400">Ticket: {s.ticket_id}</span>
                     <button
-                      onClick={() => handleCancel(s.id)}
+                      onClick={() => handleCancel(s.id, s.ticket_id)}
                       disabled={acting}
                       className="min-h-11 px-4 rounded-md text-[11px] font-bold disabled:opacity-50 bg-red-500/10 text-red-400 border border-red-500/30"
                     >
@@ -261,7 +281,7 @@ export default function AISignalExecutionPanel() {
       {/* Safety notice */}
       <div className="p-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5">
         <p className="text-xs text-amber-400 leading-relaxed">
-          Send Order places a real trade in MT5 straight away, with no second confirmation.
+          Send Order places a real trade in MT5 after you confirm.
         </p>
       </div>
     </div>
