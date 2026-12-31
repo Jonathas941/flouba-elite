@@ -734,6 +734,15 @@ Deno.serve(async (req) => {
       const d = Number.isFinite(n) ? new Date(n < 1e12 ? n * 1000 : n) : new Date(v);
       return isNaN(d.getTime()) ? null : d.toISOString();
     };
+    // Deals sent by EA versions before 4.5.5 carry broker time (UTC+2) labelled as UTC,
+    // which put evening trades on the next New York day. The last one is stamped
+    // 2026-12-31T05:24:21Z; everything later is real UTC.
+    const LEGACY_BROKER_TIME_UNTIL = Date.parse("2026-12-31T05:30:00Z");
+    const closeIso = (v) => {
+      const iso = toIso(v);
+      const ms = iso ? Date.parse(iso) : NaN;
+      return ms < LEGACY_BROKER_TIME_UNTIL ? new Date(ms - 2 * 3600 * 1000).toISOString() : iso;
+    };
     const [closedTradesDb, bridgeToday] = await Promise.all([
       base44.asServiceRole.entities.Trade.filter(
         { created_by_id: userId, status: "Closed" }, "-closed_at", 50
@@ -744,7 +753,7 @@ Deno.serve(async (req) => {
     const bridgeTrades = (bridgeToday || []).map((t) => ({
       ticket_id: String(t.ticket ?? ""),
       profit: t.netProfit == null ? NaN : Number(t.netProfit),
-      closed_at: toIso(t.closeTime),
+      closed_at: closeIso(t.closeTime),
     }));
     const historyAvailable = bridgeToday !== null && bridgeTrades.every(usable);
     const bridgeTickets = new Set(bridgeTrades.map((t) => t.ticket_id));
@@ -752,7 +761,7 @@ Deno.serve(async (req) => {
       ...bridgeTrades,
       ...(closedTradesDb || [])
         .filter((t) => !bridgeTickets.has(t.ticket_id))
-        .map((t) => ({ ...t, profit: Number(t.profit ?? 0), closed_at: toIso(t.closed_at) })),
+        .map((t) => ({ ...t, profit: Number(t.profit ?? 0), closed_at: closeIso(t.closed_at) })),
     ].filter(usable);
 
     const todayKey = nyDateKey(new Date());
