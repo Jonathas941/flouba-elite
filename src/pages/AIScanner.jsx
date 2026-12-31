@@ -179,12 +179,12 @@ export default function AIScanner() {
               <p className="text-xs text-green-400 uppercase tracking-widest font-bold mb-3">▲ Bullish Patterns</p>
               <div className="space-y-2">
                 {[
-                  { name: "Hammer",               power: 82, desc: "Long lower wick at demand zone — buyers rejected lows." },
-                  { name: "Bullish Engulfing",    power: 88, desc: "Large green candle fully engulfs prior red candle." },
-                  { name: "Morning Star",         power: 85, desc: "3-candle: bearish → doji → strong bullish reversal." },
-                  { name: "Three White Soldiers", power: 80, desc: "3 consecutive strong bullish closes — continuation." },
-                  { name: "Tweezer Bottom",       power: 78, desc: "Two candles with identical lows — double rejection." },
-                  { name: "Piercing Line",        power: 74, desc: "Bullish close above midpoint of prior bearish candle." },
+                  { name: "Hammer",               desc: "Long lower wick at demand zone — buyers rejected lows." },
+                  { name: "Bullish Engulfing",    desc: "Large green candle fully engulfs prior red candle." },
+                  { name: "Morning Star",         desc: "3-candle: bearish → doji → strong bullish reversal." },
+                  { name: "Three White Soldiers", desc: "3 consecutive strong bullish closes — continuation." },
+                  { name: "Tweezer Bottom",       desc: "Two candles with identical lows — double rejection." },
+                  { name: "Piercing Line",        desc: "Bullish close above midpoint of prior bearish candle." },
                 ].map((p, i) => (
                   <motion.div key={p.name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                     <GlassCard className="flex gap-3 items-start py-3">
@@ -206,12 +206,12 @@ export default function AIScanner() {
               <p className="text-xs text-red-400 uppercase tracking-widest font-bold mb-3">▼ Bearish Patterns</p>
               <div className="space-y-2">
                 {[
-                  { name: "Shooting Star",     power: 81, desc: "Long upper wick at supply zone — sellers rejected highs." },
-                  { name: "Hanging Man",       power: 72, desc: "Hammer shape at tops — sellers starting to dominate." },
-                  { name: "Bearish Engulfing", power: 88, desc: "Large red candle fully engulfs prior green candle." },
-                  { name: "Evening Star",      power: 85, desc: "3-candle: bullish → doji → strong bearish reversal." },
-                  { name: "Three Black Crows", power: 80, desc: "3 consecutive strong bearish closes — continuation." },
-                  { name: "Dark Cloud Cover",  power: 75, desc: "Bearish close below midpoint of prior bullish candle." },
+                  { name: "Shooting Star",     desc: "Long upper wick at supply zone — sellers rejected highs." },
+                  { name: "Hanging Man",       desc: "Hammer shape at tops — sellers starting to dominate." },
+                  { name: "Bearish Engulfing", desc: "Large red candle fully engulfs prior green candle." },
+                  { name: "Evening Star",      desc: "3-candle: bullish → doji → strong bearish reversal." },
+                  { name: "Three Black Crows", desc: "3 consecutive strong bearish closes — continuation." },
+                  { name: "Dark Cloud Cover",  desc: "Bearish close below midpoint of prior bullish candle." },
                 ].map((p, i) => (
                   <motion.div key={p.name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                     <GlassCard className="flex gap-3 items-start py-3">

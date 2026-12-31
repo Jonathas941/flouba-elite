@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import GlassCard from "@/components/GlassCard";
+import MobileHeader from "@/components/MobileHeader";
 import StrategyFilterToggles from "@/components/StrategyFilterToggles";
 import SwingPullbackLiveCard from "@/components/strategy/SwingPullbackLiveCard";
 import EmaTrendRecoveryLiveCard from "@/components/strategy/EmaTrendRecoveryLiveCard";
@@ -14,7 +15,7 @@ import GoldMeanReversionLiveCard from "@/components/strategy/GoldMeanReversionLi
 import StrategyPresetsPanel from "@/components/strategy/StrategyPresetsPanel";
 import {
   Activity, Brain, Layers, Boxes, Zap, GitBranch,
-  TrendingUp, Gauge, ChevronDown, ChevronUp, CheckCircle, ScanLine, Crosshair, Waves, BarChart3, Box
+  TrendingUp, Gauge, ChevronDown, ChevronUp, CheckCircle, Info, ScanLine, Crosshair, Waves, BarChart3, Box
 } from "lucide-react";
 
 const STRATEGY = [
@@ -23,10 +24,10 @@ const STRATEGY = [
     title: "Price Action",
     tag: "Core Foundation",
     tagColor: "bg-red-500/15 text-red-400",
-    summary: "Pure price movement analysis without lagging indicators. Every decision is based on raw candle behavior, structure, and key level reactions.",
+    summary: "Pure price movement analysis without lagging indicators. It reads raw candle behavior, structure, and key level reactions.",
     details: [
       "Read market context directly from candlestick charts",
-      "Identify clean, high-probability entry zones from price reactions",
+      "Identify clean entry zones from price reactions",
       "No lagging indicators — only raw price truth",
       "Combined with volume analysis for confirmation",
     ],
@@ -36,7 +37,7 @@ const STRATEGY = [
     title: "Smart Money Concept (SMC)",
     tag: "Institutional Logic",
     tagColor: "bg-purple-500/15 text-purple-400",
-    summary: "Follow the footprints of banks and institutions. The robot tracks where smart money enters and exits, exploiting retail liquidity grabs.",
+    summary: "Follow the footprints of banks and institutions. The idea is to read where large players may be entering and exiting.",
     details: [
       "Identifies institutional order flow and market maker manipulation",
       "Detects liquidity pools above swing highs and below swing lows",
@@ -63,7 +64,7 @@ const STRATEGY = [
     title: "Supply & Demand Zones",
     tag: "Key Zones",
     tagColor: "bg-amber-500/15 text-amber-400",
-    summary: "Mapping powerful price origin zones where institutional orders were placed. Price returns to these zones to fill remaining orders, creating high-probability reversal or continuation opportunities.",
+    summary: "Mapping powerful price origin zones where institutional orders were placed. Price returns to these zones to fill remaining orders, which can create reversal or continuation setups.",
     details: [
       "Demand zone: area where price exploded upward (strong buy pressure left)",
       "Supply zone: area where price collapsed sharply (strong sell pressure left)",
@@ -77,13 +78,13 @@ const STRATEGY = [
     title: "Order Blocks",
     tag: "SMC Entry Zone",
     tagColor: "bg-orange-500/15 text-orange-400",
-    summary: "The last bearish candle before a bullish impulse (Bullish OB) or the last bullish candle before a bearish impulse (Bearish OB). These are the exact candles where institutions placed their orders.",
+    summary: "The last bearish candle before a bullish impulse (Bullish OB) or the last bullish candle before a bearish impulse (Bearish OB). Traders read these candles as places where institutions may have placed orders.",
     details: [
       "Bullish OB: last red candle before a strong upward move",
       "Bearish OB: last green candle before a strong downward move",
       "Entry is placed at 50% of the OB candle body (mitigation level)",
-      "SL placed below/above the OB wick for maximum safety",
-      "OB + FVG (Fair Value Gap) confluence increases win probability significantly",
+      "SL placed below/above the OB wick",
+      "OB + FVG (Fair Value Gap) together is seen as a stronger setup",
     ],
   },
   {
@@ -95,7 +96,7 @@ const STRATEGY = [
     details: [
       "Equal highs / equal lows are prime liquidity targets (retail SL clusters)",
       "After a sweep, watch for immediate reversal (rejection wick)",
-      "Sweep + Order Block + ChoCH = highest-confidence setup",
+      "Sweep + Order Block + ChoCH is seen as a stronger setup",
       "Avoid entries before a sweep — wait for the manipulation to complete",
       "Tighter SL after sweep since the manipulation low/high is clearly defined",
     ],
@@ -109,7 +110,7 @@ const STRATEGY = [
     details: [
       "Draw Fibonacci from the swing low to swing high (or reverse for sells)",
       "50% level: first valid entry zone (strong momentum confirmation)",
-      "61.8% golden ratio: highest probability entry, often aligns with OB",
+      "61.8% golden ratio: a popular entry level, often aligns with OB",
       "78.6% used as final entry only if 61.8% fails with strong confluence",
       "Do NOT enter above 78.6% — trade invalidated if swept",
     ],
@@ -119,7 +120,7 @@ const STRATEGY = [
     title: "Trendline Confirmation",
     tag: "Dynamic Support",
     tagColor: "bg-sky-500/15 text-sky-400",
-    summary: "Valid trendlines require a minimum of two touch points. The robot confirms the trend direction and uses trendline breaks as breakout signals or bounces as continuation entries.",
+    summary: "Valid trendlines require a minimum of two touch points. Breaks are read as breakout signals and bounces as continuation entries.",
     details: [
       "Minimum 2 touch points required to form a valid trendline",
       "3+ touches = higher reliability trendline",
@@ -282,7 +283,7 @@ const STRATEGY = [
       "COST: round-trip spread + slippage cost ($0.40/oz default) subtracted from each trade's P&L.",
       "MANAGEMENT: break-even at 1R, optional 50% partial close at 1R. No trailing, no grid, no recovery positions.",
       "RISK: lot 0.01, max 1 open trade, max 3/day, 2% daily loss, 3% equity stop, stop after 2 consecutive losses (8h cooldown). Max spread 30 points.",
-      "MENTALITY: high win-rate / low RR mean-reversion scalper. Profits from short-term oversold/overboughtsnap-backs in the direction of the H4 trend. No trade when the H4 trend is flat or ambiguous.",
+      "MENTALITY: low RR mean-reversion scalper. Looks for short-term oversold/overbought snap-backs in the direction of the H4 trend. No trade when the H4 trend is flat or ambiguous.",
       "ADAPTIVE: highest score in ranging or mean-reverting regimes with healthy ATR. Never selected in strong trending markets where momentum dominates reversion.",
     ],
   },
@@ -291,7 +292,7 @@ const STRATEGY = [
     title: "Hybrid Confluence Mode",
     tag: "Multi-Strategy Merge",
     tagColor: "bg-cyan-500/15 text-cyan-300",
-    summary: "Merges EMA Trend (direction) + Swing Pullback (setup) + SMC Liquidity Sweep (confirmation) into a single high-quality entry. Strategies act as confirmation layers — never separate trades. One controlled recovery only, max 2 positions, no martingale.",
+    summary: "Merges EMA Trend (direction) + Swing Pullback (setup) + SMC Liquidity Sweep (confirmation) into a single entry. Strategies act as confirmation layers — never separate trades. One controlled recovery only, max 2 positions, no martingale.",
     details: [
       "TREND LAYER (30 pts): EMA 6 above EMA 25 AND EMA 20 above EMA 50, all sloping upward (buy) or downward (sell), EMA distance above minimum, ATR above volatility floor.",
       "PULLBACK LAYER (20 pts): price retraces toward the EMA 20 zone (within configurable ATR distance), and does not close deeply beyond EMA 50.",
@@ -312,70 +313,60 @@ const PATTERNS = [
     type: "Bullish",
     signal: "Reversal",
     desc: "Small body at top, long lower wick. Price rejected lows, buyers took control. Valid at demand zones and OBs.",
-    power: 82,
   },
   {
     name: "Bullish Engulfing",
     type: "Bullish",
     signal: "Reversal",
     desc: "Large green candle fully engulfs the prior red candle. Strong shift in momentum from sellers to buyers.",
-    power: 88,
   },
   {
     name: "Morning Star",
     type: "Bullish",
     signal: "Reversal",
     desc: "3-candle pattern: bearish → small doji/indecision → strong bullish. Marks exhaustion of sellers at key lows.",
-    power: 85,
   },
   {
     name: "Tweezer Bottoms",
     type: "Bullish",
     signal: "Reversal",
-    desc: "Two candles with identical lows. Double rejection of a level — institutional orders sitting at that price.",
-    power: 78,
+    desc: "Two candles with identical lows. Double rejection of a level — buyers may be waiting at that price.",
   },
   {
     name: "Piercing Line",
     type: "Bullish",
     signal: "Reversal",
     desc: "Bearish candle followed by bullish candle closing above the midpoint. Strong buyer re-entry after a sell push.",
-    power: 74,
   },
   {
     name: "Three White Soldiers",
     type: "Bullish",
     signal: "Continuation",
     desc: "3 consecutive bullish candles with closing near highs. Sustained buying pressure — trend continuation signal.",
-    power: 80,
   },
   {
     name: "Evening Star",
     type: "Bearish",
     signal: "Reversal",
     desc: "3-candle pattern: bullish → doji → strong bearish. Exhaustion of buyers at key highs. Mirror of Morning Star.",
-    power: 85,
   },
   {
     name: "Shooting Star",
     type: "Bearish",
     signal: "Reversal",
     desc: "Small body at bottom, long upper wick. Price rejected highs sharply — sellers dominated the session close.",
-    power: 81,
   },
   {
     name: "Hanging Man",
     type: "Bearish",
     signal: "Reversal",
     desc: "Looks like a Hammer but appears at market tops. Signals sellers starting to push despite early buyer pressure.",
-    power: 72,
   },
   {
     name: "Bearish Engulfing",
     type: "Bearish",
     signal: "Reversal",
     desc: "Large red candle fully engulfs prior green candle. Decisive shift from buyers to sellers at key supply zones.",
-    power: 88,
   },
 ];
 
@@ -384,7 +375,7 @@ function StrategyBlock({ item, index }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
       <GlassCard className="p-0 overflow-hidden">
-        <button className="w-full p-4 flex items-start gap-3 text-left" onClick={() => setOpen(!open)}>
+        <button type="button" aria-expanded={open} className="w-full p-4 flex items-start gap-3 text-left" onClick={() => setOpen(!open)}>
           <div className="w-11 h-11 shrink-0 rounded-xl bg-red-500/10 flex items-center justify-center mt-0.5">
             <item.icon className="w-5 h-5 text-red-400" />
           </div>
@@ -393,7 +384,7 @@ function StrategyBlock({ item, index }) {
               <h3 className="font-heading text-sm font-bold text-white">{item.title}</h3>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${item.tagColor}`}>{item.tag}</span>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{item.summary}</p>
+            <p className={`text-xs text-muted-foreground leading-relaxed ${open ? "" : "line-clamp-2"}`}>{item.summary}</p>
           </div>
           <div className="shrink-0 mt-1">
             {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -437,42 +428,50 @@ function PatternCard({ p, i }) {
           <span className="text-[10px] text-muted-foreground border border-white/10 px-2 py-0.5 rounded-full">{p.signal}</span>
         </div>
         <h4 className="font-heading text-sm font-bold text-white mb-1">{p.name}</h4>
-        <p className="text-[11px] text-muted-foreground leading-relaxed mb-3">{p.desc}</p>
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Reliability</span>
-            <span className={`text-[10px] font-bold ${buy ? "text-green-400" : "text-red-400"}`}>{p.power}%</span>
-          </div>
-          <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-            <motion.div
-              className={`h-full rounded-full ${buy ? "bg-green-500" : "bg-red-500"}`}
-              initial={{ width: 0 }}
-              animate={{ width: `${p.power}%` }}
-              transition={{ duration: 1, delay: 0.2 + i * 0.05, ease: "easeOut" }}
-            />
-          </div>
-        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
       </GlassCard>
     </motion.div>
   );
 }
 
+const TABS = [
+  { id: "strategy",  label: "Concepts" },
+  { id: "presets",   label: "Presets" },
+  { id: "patterns",  label: "Patterns" },
+  { id: "swing2026", label: "Swing 2026" },
+  { id: "tpr",       label: "EMA Recovery" },
+  { id: "hybrid",    label: "Hybrid" },
+  { id: "nqkz",      label: "NQ KillZone" },
+  { id: "msbos",     label: "BOS Retest" },
+  { id: "ofor",      label: "Orderflow" },
+  { id: "gmr",       label: "Gold Range" },
+  { id: "gdb",       label: "Gold Daily" },
+  { id: "gmrv",      label: "Mean Reversion" },
+];
+
 export default function Strategy() {
   const [tab, setTab] = useState("strategy");
 
   return (
-    <div className="px-4 pt-8 space-y-4">
-      <header>
-        <h1 className="font-heading text-2xl font-black text-white neon-text">Strategy Logic</h1>
-        <p className="text-sm text-muted-foreground">Multi-layer SMC + Price Action confluence engine.</p>
-      </header>
+    <MotionConfig reducedMotion="user">
+    <div className="max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto pb-8">
+      <MobileHeader title="Strategies" subtitle="Presets, live monitors and guides" />
+      <div className="px-4 space-y-4">
+
+      <div className="flex items-start gap-2.5 px-3 py-3 rounded-xl bg-[#F5C542]/10 border border-[#F5C542]/35">
+        <Info className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-xs text-white/90 leading-relaxed">
+          One engine, the Trade Decision Engine, decides every order of the automatic scanner. The strategy you pick is a label on those trades and does not change the rules.
+          The strategy pages here are explanations and monitors. They send no orders.
+        </p>
+      </div>
 
       {/* Tab Switch */}
-      <div className="glass rounded-2xl p-1 flex gap-1 overflow-x-auto no-scrollbar">
-        {["strategy", "presets", "patterns", "swing2026", "tpr", "hybrid", "nqkz", "msbos", "ofor", "gmr", "gdb", "gmrv"].map((t) => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`shrink-0 px-3 py-2.5 rounded-xl font-heading text-[11px] uppercase tracking-widest font-bold transition-all whitespace-nowrap ${tab === t ? "bg-red-600 text-white neon-red" : "text-muted-foreground"}`}>
-            {t === "strategy" ? "Layers" : t === "presets" ? "Presets" : t === "patterns" ? "Patterns" : t === "swing2026" ? "Swing 2026" : t === "tpr" ? "EMA Recovery" : t === "hybrid" ? "Hybrid" : t === "nqkz" ? "NQ KillZone" : t === "msbos" ? "BOS Retest" : t === "ofor" ? "Orderflow" : t === "gmr" ? "Gold Range" : t === "gdb" ? "Gold Daily" : "Mean Reversion"}
+      <div role="tablist" aria-label="Strategy sections" className="glass rounded-2xl p-1 flex gap-1 overflow-x-auto no-scrollbar">
+        {TABS.map(({ id, label }) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+            className={`shrink-0 min-h-11 px-3 rounded-xl font-heading text-[11px] uppercase tracking-wider font-bold transition-all whitespace-nowrap ${tab === id ? "bg-red-600 text-white neon-red" : "text-white/70"}`}>
+            {label}
           </button>
         ))}
       </div>
@@ -520,16 +519,19 @@ export default function Strategy() {
       ) : tab === "strategy" ? (
         <div className="space-y-3">
           <StrategyFilterToggles />
+          <h2 className="font-heading text-sm font-bold text-white pt-2">Concepts and strategy descriptions</h2>
+          <p className="text-xs text-white/60">Reference only. The rules, lots and limits written below describe each idea. They are not your live settings.</p>
           {STRATEGY.map((item, i) => <StrategyBlock key={item.title} item={item} index={i} />)}
 
           {/* Confluence Guide */}
           <GlassCard className="border border-red-500/20">
-            <h3 className="font-heading text-sm uppercase tracking-[0.2em] text-red-400 mb-3">⚡ Confluence Score Guide</h3>
+            <h3 className="font-heading text-sm uppercase tracking-[0.2em] text-red-400 mb-1">Reading a manual setup</h3>
+            <p className="text-xs text-white/60 mb-3">A rule of thumb for your own chart reading. The robot does not size trades this way.</p>
             <div className="space-y-2">
               {[
-                { label: "5+ factors aligned", desc: "Premium setup — maximum lot size", color: "text-green-400" },
-                { label: "3–4 factors aligned", desc: "Standard setup — normal lot size", color: "text-amber-400" },
-                { label: "1–2 factors aligned", desc: "Low confidence — skip the trade", color: "text-red-400" },
+                { label: "5+ factors aligned", desc: "Many signs agree", color: "text-green-400" },
+                { label: "3–4 factors aligned", desc: "Some signs agree", color: "text-amber-400" },
+                { label: "1–2 factors aligned", desc: "Few signs agree, usually skipped", color: "text-red-400" },
               ].map((row) => (
                 <div key={row.label} className="flex items-center gap-3 py-1.5 border-b border-white/5 last:border-0">
                   <div className={`w-2 h-2 rounded-full bg-current ${row.color}`} />
@@ -544,20 +546,23 @@ export default function Strategy() {
         </div>
       ) : (
         <div className="space-y-3">
+          <p className="text-xs text-white/60">A guide to common candle patterns. This is not live data, and no pattern works every time.</p>
           <div>
-            <p className="text-xs text-green-400 uppercase tracking-widest mb-3 font-semibold">Bullish Reversal Patterns</p>
+            <h2 className="text-xs text-green-400 uppercase tracking-widest mb-3 font-semibold">Bullish patterns</h2>
             <div className="grid grid-cols-1 gap-3">
               {PATTERNS.filter(p => p.type === "Bullish").map((p, i) => <PatternCard key={p.name} p={p} i={i} />)}
             </div>
           </div>
           <div>
-            <p className="text-xs text-red-400 uppercase tracking-widest mb-3 font-semibold">Bearish Reversal Patterns</p>
+            <h2 className="text-xs text-red-400 uppercase tracking-widest mb-3 font-semibold">Bearish patterns</h2>
             <div className="grid grid-cols-1 gap-3">
               {PATTERNS.filter(p => p.type === "Bearish").map((p, i) => <PatternCard key={p.name} p={p} i={i} />)}
             </div>
           </div>
         </div>
       )}
+      </div>
     </div>
+    </MotionConfig>
   );
 }
