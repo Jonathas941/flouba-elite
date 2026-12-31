@@ -4,6 +4,7 @@ import { TrendingUp, TrendingDown, Clock, X } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
 import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
+import { money, pnlClass, price, sideOf } from "./format";
 
 function formatDuration(openedAt) {
   if (!openedAt) return "--";
@@ -21,10 +22,9 @@ export default function LiveTradeCard({ trade, onClose }) {
 
   // Normalize field names from MT5 API (may differ from local entity field names)
   const pair      = trade.symbol || trade.pair || "--";
-  const direction = trade.type === 0 || trade.type === "buy" || trade.direction === "Buy" ? "Buy" : "Sell";
+  const direction = sideOf(trade) || "--";
   const isBuy     = direction === "Buy";
   const profit    = trade.profit ?? trade.unrealized_pnl ?? 0;
-  const isProfit  = profit >= 0;
   const lot       = trade.volume ?? trade.lot ?? "--";
   const entry     = trade.openPrice ?? trade.open_price ?? trade.entry_price;
   const current   = trade.currentPrice ?? trade.current_price;
@@ -67,11 +67,9 @@ export default function LiveTradeCard({ trade, onClose }) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className={`font-heading font-bold text-sm ${isProfit ? "text-green-400" : "text-red-400"}`}>
-            {isProfit ? "+" : ""}{Number(profit).toFixed(2)}
-          </div>
+          <div className={`font-heading font-bold text-sm ${pnlClass(profit)}`}>{money(profit)}</div>
           {ticket && (
-            <button onClick={handleClose}
+            <button onClick={handleClose} aria-label={`Close ${direction} ${pair} position ${ticket}`}
               className="w-6 h-6 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center">
               <X className="w-3 h-3 text-red-400" />
             </button>
@@ -83,8 +81,8 @@ export default function LiveTradeCard({ trade, onClose }) {
       <div className="grid grid-cols-4 divide-x divide-white/5 px-0">
         {[
           { label: "LOT",     value: typeof lot === "number" ? lot.toFixed(2) : lot },
-          { label: "ENTRY",   value: entry != null ? Number(entry).toFixed(5) : "--" },
-          { label: "CURRENT", value: current != null ? Number(current).toFixed(5) : "--" },
+          { label: "ENTRY",   value: price(entry) },
+          { label: "CURRENT", value: price(current) },
           { label: "SPREAD",  value: spread != null ? String(spread) : "--" },
         ].map(({ label, value }) => (
           <div key={label} className="flex flex-col items-center py-2 px-1">

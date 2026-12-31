@@ -1,13 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, TrendingUp, TrendingDown, ChevronDown } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
-
-function fmtDate(ts) {
-  if (!ts) return "--";
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? "--" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
-}
+import LoadError from "./LoadError";
+import { dateTime as fmtDate, money, pnlClass, price, sideOf } from "./format";
 
 function fmtDuration(openTs, closeTs) {
   if (!openTs || !closeTs) return "--";
@@ -23,9 +19,9 @@ function fmtDuration(openTs, closeTs) {
 
 function DetailRow({ label, value }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-[10px] text-white/30">{label}</span>
-      <span className="text-[10px] font-heading font-bold text-white/70">{value}</span>
+    <div className="flex items-start justify-between gap-3">
+      <span className="text-xs text-white/60 shrink-0">{label}</span>
+      <span className="text-xs font-bold text-white/80 text-right break-all">{value}</span>
     </div>
   );
 }
@@ -36,8 +32,7 @@ export default function TradeHistoryTable() {
   const [error, setError] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
 
-  useEffect(() => {
-    (async () => {
+  const loadHistory = useCallback(async () => {
       setLoading(true);
       setError(null);
       try {
@@ -53,38 +48,38 @@ export default function TradeHistoryTable() {
         setError(e.message);
       }
       setLoading(false);
-    })();
   }, []);
 
+  useEffect(() => { loadHistory(); }, [loadHistory]);
+
   if (loading) return (
-    <div className="flex items-center justify-center py-10">
+    <div role="status" aria-label="Loading trade history" className="flex items-center justify-center py-10">
       <div className="w-5 h-5 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
     </div>
   );
 
-  if (error) return (
-    <div className="py-8 text-center rounded-xl" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
-      <p className="font-heading text-xs text-red-400">History Unavailable</p>
-      <p className="text-[10px] text-white/30 mt-1">{error}</p>
-    </div>
-  );
+  if (error) return <LoadError title="MT5 history could not be loaded" message={error} onRetry={loadHistory} />;
 
   if (!history.length) return (
     <div className="py-10 text-center rounded-xl" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
       <Clock className="w-7 h-7 text-white/15 mx-auto mb-2" />
-      <p className="font-heading text-xs uppercase tracking-widest text-white/25">No Trade History</p>
+      <p className="font-heading text-xs uppercase tracking-widest text-white/60">No Trade History</p>
+      <p className="text-xs text-white/50 mt-1">MT5 returned no closed trades.</p>
     </div>
   );
 
   return (
     <div className="space-y-2">
-      <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading">Trade History ({history.length})</p>
+      <div>
+        <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading">Latest MT5 trades ({history.length})</h2>
+        <p className="text-xs text-white/50 mt-0.5">Tap a trade for its prices and times.</p>
+      </div>
       {history.map((t, i) => {
         const id = t.ticket ?? t.id ?? i;
         const pair = t.symbol || t.pair || "--";
-        const isBuy = t.type === 0 || t.type === "buy" || t.direction === "Buy";
+        const side = sideOf(t);
+        const isBuy = side === "Buy";
         const profit = t.profit ?? t.realized_pnl ?? 0;
-        const isWin = profit >= 0;
         const closeTime = t.closeTime ?? t.close_time ?? t.closed_at;
         const openTime  = t.openTime  ?? t.open_time  ?? t.opened_at;
         const openPrice  = t.openPrice ?? t.open_price ?? t.entry_price;
@@ -102,7 +97,9 @@ export default function TradeHistoryTable() {
             style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
           >
             <button
-              className="w-full flex items-center gap-2 text-left"
+              type="button"
+              aria-expanded={isExpanded}
+              className="w-full min-h-11 flex items-center gap-2 text-left"
               onClick={() => setExpandedId(isExpanded ? null : id)}
             >
               <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isBuy ? "bg-green-500/10" : "bg-red-500/10"}`}>
@@ -114,15 +111,13 @@ export default function TradeHistoryTable() {
                 <div className="flex items-center gap-1.5">
                   <span className="font-heading font-bold text-[11px] text-white/80">{pair}</span>
                   <span className={`text-[9px] font-bold font-heading ${isBuy ? "text-green-400/70" : "text-red-400/70"}`}>
-                    {isBuy ? "BUY" : "SELL"}
+                    {side ? side.toUpperCase() : "--"}
                   </span>
-                  {t.volume != null && <span className="text-[9px] text-white/25">{t.volume} lot</span>}
+                  {t.volume != null && <span className="text-[9px] text-white/60">{t.volume} lot</span>}
                 </div>
-                <p className="text-[9px] text-white/25 mt-0.5">{fmtDate(closeTime || openTime)}</p>
+                <p className="text-[9px] text-white/60 mt-0.5">{fmtDate(closeTime || openTime)}</p>
               </div>
-              <span className={`font-heading font-bold text-sm shrink-0 ${isWin ? "text-green-400" : "text-red-400"}`}>
-                {isWin ? "+" : ""}{Number(profit).toFixed(2)}
-              </span>
+              <span className={`font-heading font-bold text-sm shrink-0 ${pnlClass(profit)}`}>{money(profit)}</span>
               <ChevronDown className={`w-3.5 h-3.5 text-white/20 shrink-0 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
             </button>
 
@@ -137,10 +132,10 @@ export default function TradeHistoryTable() {
                 >
                   <div className="mt-2.5 pt-2.5 border-t border-white/5 space-y-1.5">
                     <DetailRow label="Ticket" value={t.ticket ?? "--"} />
-                    <DetailRow label="Entry Price" value={openPrice != null ? Number(openPrice).toFixed(5) : "--"} />
-                    <DetailRow label="Close Price" value={closePrice != null ? Number(closePrice).toFixed(5) : "--"} />
-                    <DetailRow label="Stop Loss" value={sl ? Number(sl).toFixed(5) : "--"} />
-                    <DetailRow label="Take Profit" value={tp ? Number(tp).toFixed(5) : "--"} />
+                    <DetailRow label="Entry Price" value={price(openPrice)} />
+                    <DetailRow label="Close Price" value={price(closePrice)} />
+                    <DetailRow label="Stop Loss" value={sl ? price(sl) : "--"} />
+                    <DetailRow label="Take Profit" value={tp ? price(tp) : "--"} />
                     <DetailRow label="Opened" value={fmtDate(openTime)} />
                     <DetailRow label="Closed" value={fmtDate(closeTime)} />
                     <DetailRow label="Duration" value={fmtDuration(openTime, closeTime)} />

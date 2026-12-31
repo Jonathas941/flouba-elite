@@ -1,7 +1,7 @@
 export default function SignalAssistantSettings({ saForm, setSa, Field, NumberInput, SelectInput, Toggle }) {
   return (
     <div className="space-y-2.5">
-      <Field label="Execution Mode">
+      <Field label="What to do with a signal">
         <SelectInput value={saForm.execution_mode} onChange={setSa("execution_mode")} options={["signal_only", "semi_auto", "full_auto"]} />
       </Field>
       <p className="text-[11px] text-white/70 leading-relaxed">
@@ -9,7 +9,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
           ? "Signal Only: scans and displays signals on the chart and dashboard. No auto-trading. You decide manually."
           : saForm.execution_mode === "semi_auto"
           ? "Semi-Auto: shows signals with BUY NOW / SELL NOW / PLACE PENDING / CANCEL buttons. You confirm each trade."
-          : "Full Auto: displays the signal, waits for price to reach entry, then executes automatically with SL and TP."}
+          : "Full Auto: opens real trades on its own when price reaches the entry, with SL and TP. Auto Trading below must also be on."}
       </p>
 
       <div className="space-y-2.5">
@@ -63,7 +63,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
 
       <p className="text-[11px] text-white/70 leading-relaxed">
         Virtual Trigger monitors live price and executes when ask/bid reaches entry. Broker Pending places a real MT5 pending order immediately.
-        Trade comment: "{saForm.trade_comment || "Flouba Gold HFT"}"
+        The trade comment shown in MT5 is "{saForm.trade_comment || "Flouba Gold HFT"}".
       </p>
     </div>
   );

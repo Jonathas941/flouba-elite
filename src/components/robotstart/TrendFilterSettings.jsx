@@ -4,8 +4,8 @@ const HTF_OPTIONS = ["M15", "H1"];
 
 export default function TrendFilterSettings({ form, set, Field, NumberInput, SelectInput, Toggle }) {
   return (
-    <div className="rounded-2xl border border-blue-500/25 bg-blue-500/5 px-4 py-4 space-y-2.5">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-blue-400 font-heading font-bold">📈 Trend Filter (Higher Timeframe)</p>
+    <div className="space-y-2.5">
+      <p className="text-[11px] uppercase tracking-[0.12em] text-blue-400 font-heading font-bold">Higher-timeframe trend</p>
       <Field label="Enable Trend Filter">
         <Toggle value={form.trend_filter_enabled} onChange={set("trend_filter_enabled")} />
       </Field>
@@ -20,7 +20,7 @@ export default function TrendFilterSettings({ form, set, Field, NumberInput, Sel
         </>
       )}
       <p className="text-[11px] text-white/70 leading-relaxed">
-        Identifies the broader direction on the {form.trend_filter_timeframe} chart using the {form.trend_filter_ema_period} EMA. Only takes Buy positions above the EMA and Sell positions below it — applies to every strategy.
+        Meant to allow only Buys when price is above the {form.trend_filter_ema_period} EMA on the {form.trend_filter_timeframe} chart, and only Sells when it is below.
       </p>
     </div>
   );

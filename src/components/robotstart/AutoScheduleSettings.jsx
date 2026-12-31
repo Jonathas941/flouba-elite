@@ -8,12 +8,12 @@ export default function AutoScheduleSettings({ form, set, Field, Toggle }) {
       <div className="flex items-center gap-2 mb-1">
         <Calendar className="w-3.5 h-3.5 text-purple-400" />
         <p className="text-[11px] uppercase tracking-[0.12em] text-purple-400 font-heading font-bold">
-          📅 Auto Schedule
+          Auto Schedule
         </p>
       </div>
 
       {/* Auto-Start toggle */}
-      <Field label="Auto-Start (Daily)">
+      <Field label="Start the robot every day">
         <Toggle value={form.auto_start_enabled} onChange={set("auto_start_enabled")} />
       </Field>
 
@@ -26,24 +26,25 @@ export default function AutoScheduleSettings({ form, set, Field, Toggle }) {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <Field label="Start Time">
+            <Field label="Start time (New York)">
               <input
                 type="time"
                 value={form.auto_start_time}
                 onChange={(e) => set("auto_start_time")(e.target.value)}
-                className="w-24 text-right px-2 py-1.5 rounded-lg font-heading font-bold text-xs text-white bg-white/5 border border-white/10 focus:border-purple-500/40 focus:outline-none"
+                aria-label="Daily start time, New York time"
+                className="w-32 h-11 text-right px-2 rounded-lg font-bold text-base text-white bg-white/5 border border-white/10 focus:border-purple-500/40 focus:outline-none"
               />
             </Field>
             <p className="text-[11px] text-white/70 leading-relaxed mt-1">
-              Robot auto-launches at this time (America/Detroit) if not already running.
+              The robot starts on its own at this time, New York time, if it is not already running and the market is open.
             </p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Auto-Stop toggle — permanently locked ON for account safety */}
-      <Field label="Auto-Stop on Limit">
-        <div className="flex items-center gap-1.5">
+      {/* Saved as always ON, but the background monitor no longer stops the robot by itself */}
+      <Field label="Daily limit checks (always on)">
+        <div className="flex items-center gap-1.5" role="img" aria-label="Locked on">
           <Lock className="w-3 h-3 text-green-400" />
           <div className="w-11 h-6 rounded-full bg-green-500 flex items-center pointer-events-none">
             <div className="w-5 h-5 rounded-full bg-white shadow ml-[22px]" />
@@ -52,8 +53,8 @@ export default function AutoScheduleSettings({ form, set, Field, Toggle }) {
       </Field>
 
       <p className="text-[11px] text-white/70 leading-relaxed">
-        Auto-stops the robot when daily profit target (${form.daily_profit_target}) or loss limit
-        (${form.daily_loss_limit}) is reached. A background monitor checks every 5 minutes.
+        When a daily limit is reached, the app stops opening new AI trades. It does not close trades that are already open, and
+        it does not switch the robot off, unless Dynamic Daily Target is on in Bot Settings.
       </p>
     </div>
   );

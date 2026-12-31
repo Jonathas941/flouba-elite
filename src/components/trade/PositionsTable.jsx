@@ -4,12 +4,13 @@ import { X, TrendingUp, TrendingDown } from "lucide-react";
 import { mt5Api } from "@/lib/mt5Api";
 import { useToast } from "@/components/ui/use-toast";
 import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
+import { money, pnlClass, price, sideOf } from "./format";
 
 function normPos(p) {
   return {
     ticket: p.ticket ?? p.id,
     pair: p.symbol || p.pair || "--",
-    direction: p.type === 0 || p.type === "buy" ? "Buy" : "Sell",
+    direction: sideOf(p) || "--",
     lot: p.volume ?? p.lot ?? "--",
     entry: p.openPrice ?? p.open_price ?? p.entry_price ?? null,
     current: p.currentPrice ?? p.current_price ?? null,
@@ -22,7 +23,7 @@ function normPos(p) {
 
 function SlBadge({ pos, breakevenOffset = 0.1 }) {
   const { sl, entry, direction } = pos;
-  if (sl == null || entry == null) return null;
+  if (!sl || entry == null || direction === "--") return null;
   const isBuy = direction === "Buy";
   const offset = Math.abs(breakevenOffset);
 
@@ -35,7 +36,7 @@ function SlBadge({ pos, breakevenOffset = 0.1 }) {
 
   let label = "Initial SL";
   let color = "#8c8c8c";
-  if (isTrailing) { label = "Trailing"; color = "#F5C542"; }
+  if (isTrailing) { label = "SL in profit"; color = "#F5C542"; }
   else if (isBreakeven) { label = "Break-even"; color = "#FFCC42"; }
 
   return (
@@ -72,10 +73,9 @@ export default function PositionsTable({ positions = [], onClose }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading">Open Positions</p>
+      <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading">Open Positions</h2>
       {positions.map((raw, i) => {
         const p = normPos(raw);
-        const isWin = p.profit >= 0;
         const isBuy = p.direction === "Buy";
         return (
           <motion.div
@@ -95,45 +95,39 @@ export default function PositionsTable({ positions = [], onClose }) {
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-heading font-bold text-xs text-white">{p.pair}</span>
+              <div className="flex flex-wrap items-center gap-x-1.5">
+                <span className="font-heading font-bold text-sm text-white">{p.pair}</span>
                 <span className={`text-[9px] font-bold font-heading ${isBuy ? "text-green-400" : "text-red-400"}`}>
                   {p.direction.toUpperCase()}
                 </span>
-                <span className="text-[9px] text-white/30">#{p.ticket}</span>
+                <span className="text-[9px] text-white/50">#{p.ticket}</span>
               </div>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[9px] text-white/40">{p.lot} lot</span>
+              <div className="flex flex-wrap items-center gap-x-2 mt-0.5">
+                <span className="text-[9px] text-white/60">{p.lot} lot</span>
                 {p.entry != null && (
-                  <span className="text-[9px] text-white/30">@ {p.entry}</span>
+                  <span className="text-[9px] text-white/60">@ {price(p.entry)}</span>
                 )}
                 {p.current != null && (
-                  <span className="text-[9px] text-white/30">→ {p.current}</span>
+                  <span className="text-[9px] text-white/60">→ {price(p.current)}</span>
                 )}
               </div>
-              {(p.sl != null || p.tp != null) && (
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  {p.sl != null && (
-                    <span className="text-[9px] text-red-400/60">SL: <span className="text-red-400/90 font-semibold">{Number(p.sl).toFixed(2)}</span></span>
-                  )}
-                  {p.tp != null && (
-                    <span className="text-[9px] text-green-400/60">TP: <span className="text-green-400/90 font-semibold">{Number(p.tp).toFixed(2)}</span></span>
-                  )}
-                  <SlBadge pos={p} breakevenOffset={0.1} />
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                <span className="text-[9px] text-red-400/90">SL: <span className="font-semibold">{p.sl ? price(p.sl) : "not set"}</span></span>
+                <span className="text-[9px] text-green-400/90">TP: <span className="font-semibold">{p.tp ? price(p.tp) : "not set"}</span></span>
+                <SlBadge pos={p} breakevenOffset={0.1} />
+              </div>
             </div>
 
             {/* P&L */}
-            <span className={`font-heading font-bold text-sm shrink-0 ${isWin ? "text-green-400" : "text-red-400"}`}>
-              {isWin ? "+" : ""}{Number(p.profit).toFixed(2)}
-            </span>
+            <span className={`font-heading font-bold text-sm shrink-0 ${pnlClass(p.profit)}`}>{money(p.profit)}</span>
 
             {/* Close button */}
             <button
               onClick={() => handleClose(p.ticket)}
               disabled={closing === p.ticket}
-              className="w-7 h-7 rounded-full flex items-center justify-center border border-red-500/30 bg-red-500/10 shrink-0 disabled:opacity-40 transition-opacity"
+              aria-label={`Close ${p.direction} ${p.pair} position ${p.ticket}`}
+              title="Close this position"
+              className="ml-2 w-7 h-7 rounded-full flex items-center justify-center border border-red-500/30 bg-red-500/10 shrink-0 disabled:opacity-40 transition-opacity"
             >
               {closing === p.ticket
                 ? <div className="w-3 h-3 border border-red-400/40 border-t-red-400 rounded-full animate-spin" />

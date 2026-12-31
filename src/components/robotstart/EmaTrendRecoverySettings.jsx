@@ -13,10 +13,10 @@ export default function EmaTrendRecoverySettings({ visible, form, set, Field, Nu
         >
           <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-4 space-y-4">
             <p className="text-[11px] uppercase tracking-[0.12em] text-amber-400 font-heading font-bold">
-              ↯ EMA Trend Progressive Recovery
+              EMA Trend Progressive Recovery
             </p>
             <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
-              Controlled trend-following recovery. One initial entry on EMA 6/25 alignment + pullback confirmation, then a single capped recovery position only while the EMA trend stays valid. ATR emergency SL, basket TP, equity stop. No unlimited grid, no martingale.
+              Controlled trend-following recovery. One initial entry on EMA 6/25 alignment + pullback confirmation, then a single capped recovery position only while the EMA trend stays valid. ATR emergency SL, basket TP, equity stop. With Lot Multiplier at 1 the recovery trade has the same lot as the first.
             </p>
 
             {/* Indicators */}
@@ -44,6 +44,9 @@ export default function EmaTrendRecoverySettings({ visible, form, set, Field, Nu
             {/* Recovery */}
             <div>
               <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Progressive Recovery</p>
+              <p className="mb-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+                Higher risk: recovery opens a second trade while the first is losing. A Lot Multiplier above 1 makes that trade bigger, so a wrong direction loses faster.
+              </p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.tpr_lot_size} onChange={set("tpr_lot_size")} min={0.01} step={0.01} />

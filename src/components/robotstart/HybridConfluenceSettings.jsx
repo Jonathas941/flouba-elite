@@ -18,7 +18,7 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
               ⬡ Hybrid Confluence Mode
             </p>
             <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
-              Merges EMA Trend (direction) + EMA Pullback (setup) + SMC Liquidity Sweep (confirmation) into a single high-quality entry. Strategies act as confirmation layers — never separate trades. One controlled recovery only, max 2 positions, no martingale.
+              Merges EMA Trend (direction) + EMA Pullback (setup) + SMC Liquidity Sweep (confirmation) into a single entry. Strategies act as confirmation layers — never separate trades. One controlled recovery only, max 2 positions by default.
             </p>
 
             {/* Trend layer */}
@@ -81,6 +81,9 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
             {/* Position management */}
             <div>
               <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Position Management</p>
+              <p className="mb-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+                Higher risk: a recovery trade is opened while the first is losing. A Recovery Lot Multiplier above 1 makes it bigger. Set Max Recovery Positions to 0 for no recovery trade.
+              </p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.hybrid_lot_size} onChange={set("hybrid_lot_size")} min={0.01} step={0.01} />

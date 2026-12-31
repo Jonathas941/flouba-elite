@@ -4,7 +4,7 @@ import { mt5Api } from "@/lib/mt5Api";
 import { watchCloseCommand, getCommandId } from "@/lib/closeWatch";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
 import { useToast } from "@/components/ui/use-toast";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { WifiOff, Activity, BarChart3, Shield, RefreshCw, Stethoscope, Clock } from "lucide-react";
 import PositionsTable from "@/components/trade/PositionsTable";
 import TradeHistoryTable from "@/components/trade/TradeHistoryTable";
@@ -12,6 +12,8 @@ import PerformancePanel from "@/components/trade/PerformancePanel";
 import PanicButton from "@/components/trade/PanicButton";
 import PeriodStats from "@/components/trade/PeriodStats";
 import TradingDiagnostics from "@/components/trade/TradingDiagnostics";
+import LoadError from "@/components/trade/LoadError";
+import { sideOf } from "@/components/trade/format";
 
 const TABS = [
   { id: "live",    label: "Live",        icon: Activity },
@@ -55,16 +57,20 @@ export default function Statistics() {
   const [settings, setSettings] = useState(null);
   const [trades, setTrades] = useState([]);
   const [stats, setStats] = useState(/** @type {any} */ ({}));
+  // Display only: which parts of the last load failed, so a failure is not shown as zero.
+  const [loadInfo, setLoadInfo] = useState({ loaded: false, settingsFailed: false, accountFailed: false, positionsFailed: false, closedFailed: false });
   const { toast } = useToast();
   const tickRef = useRef(null);
   const drawdownAlertedRef = useRef(false);
 
   const load = useCallback(async () => {
+    let settingsFailed = false;
+    let closedFailed = false;
     // Load account + live positions from real MT5 API
     const [acctRes, posRes, settingsList] = await Promise.all([
       mt5Api.account().catch(() => null),
       mt5Api.positions().catch(() => null),
-      base44.entities.BotSettings.list().catch(() => []),
+      base44.entities.BotSettings.list().catch(() => { settingsFailed = true; return []; }),
     ]);
 
     const s = settingsList[0] || {};
@@ -85,7 +91,7 @@ export default function Statistics() {
     const normalizedOpen = livePositions.map(p => ({
       id: p.ticket ?? p.id,
       pair: p.symbol || p.pair,
-      direction: (p.type === 0 || p.type === "buy") ? "Buy" : "Sell",
+      direction: sideOf(p),
       lot: p.volume ?? p.lot,
       profit: p.profit ?? p.unrealized_pnl ?? 0,
       entry_price: p.openPrice ?? p.open_price ?? p.entry_price,
@@ -98,10 +104,11 @@ export default function Statistics() {
     }));
 
     // Closed trades still from local entity for history
-    const closedTrades = await base44.entities.Trade.filter({ status: "Closed" }, "-closed_at", 500).catch(() => []);
+    const closedTrades = await base44.entities.Trade.filter({ status: "Closed" }, "-closed_at", 500).catch(() => { closedFailed = true; return []; });
     const allTrades = [...normalizedOpen, ...closedTrades];
     setTrades(allTrades);
     setStats(computeStats(allTrades));
+    setLoadInfo({ loaded: true, settingsFailed, accountFailed: !acctRes?.ok, positionsFailed: !posRes?.ok, closedFailed });
   }, []);
 
   useEffect(() => {
@@ -168,46 +175,64 @@ export default function Statistics() {
 
   const connected = settings?.connection_status === "Connected";
   const openTrades = trades.filter((t) => t.status === "Open");
+  const { loaded, settingsFailed, accountFailed, positionsFailed, closedFailed } = loadInfo;
+  const badge = !loaded
+    ? { text: "Checking MT5…", cls: "bg-white/5 text-white/70 border-white/15", dot: "bg-white/50", live: false }
+    : accountFailed
+      ? { text: "MT5 status could not be checked", cls: "bg-[#F5C542]/10 text-[#F5C542] border-[#F5C542]/30", dot: "bg-[#F5C542]", live: false }
+      : connected
+        ? { text: positionsFailed ? "MT5 connected · positions not loaded" : `MT5 connected · ${openTrades.length} open`, cls: "bg-green-500/10 text-green-400 border-green-500/30", dot: "bg-green-400", live: true }
+        : { text: "MT5 not connected", cls: "bg-red-500/10 text-red-400 border-red-500/30", dot: "bg-red-400", live: false };
+
+  const closedTradesView = (children) => {
+    if (!loaded) return <p role="status" className="py-10 text-center text-xs text-white/60">Loading closed trades…</p>;
+    if (closedFailed) return <LoadError title="Closed trades could not be loaded" message="Results are hidden because they would be wrong without this data." onRetry={load} />;
+    return children;
+  };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-black max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
       {/* Header */}
       <div className="px-4 pt-6 pb-3 flex items-center justify-between">
         <div>
           <h1 className="font-heading text-xl font-black text-white" style={{ textShadow: "0 0 20px rgba(220,38,38,0.6)" }}>
-            TRADE ENGINE
+            STATISTICS
           </h1>
-          <p className="text-[10px] uppercase tracking-widest text-white/30 font-heading">Professional Management</p>
+          <p className="text-xs text-white/50">Open positions, history and results</p>
         </div>
-        <button onClick={load} className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-          <RefreshCw className="w-3.5 h-3.5 text-white/50" />
+        <button type="button" onClick={load} aria-label="Refresh trades and account" className="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+          <RefreshCw className="w-4 h-4 text-white/70" aria-hidden="true" />
         </button>
       </div>
 
       {/* Connection badge */}
       <div className="px-4 mb-3">
-        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-heading font-bold uppercase tracking-widest ${connected ? "bg-green-500/10 text-green-400 border border-green-500/30" : "bg-red-500/10 text-red-400 border border-red-500/30"}`}>
+        <div role="status" className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${badge.cls}`}>
           <motion.div
-            className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-red-400"}`}
-            animate={connected ? { scale: [1, 1.5, 1], opacity: [1, 0.4, 1] } : {}}
-            transition={{ duration: 1.5, repeat: Infinity }}
+            className={`w-1.5 h-1.5 rounded-full ${badge.dot}`}
+            animate={badge.live ? { scale: [1, 1.5, 1], opacity: [1, 0.4, 1] } : { scale: 1, opacity: 1 }}
+            transition={{ duration: 1.5, repeat: badge.live ? Infinity : 0 }}
           />
-          {connected ? `MT5 LIVE · ${openTrades.length} OPEN` : "NOT CONNECTED"}
+          {badge.text}
         </div>
       </div>
 
       {/* Tabs */}
       <div className="px-4 mb-4">
-        <div className="flex gap-1 p-1 rounded-xl overflow-x-auto no-scrollbar" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div role="tablist" aria-label="Statistics sections" className="flex gap-1 p-1 rounded-xl overflow-x-auto no-scrollbar" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg font-heading font-bold text-[10px] uppercase tracking-wider whitespace-nowrap transition-all ${
-                tab === id ? "bg-red-500/20 text-red-400 border border-red-500/30" : "text-white/30"
+              className={`shrink-0 flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-lg font-heading font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition-all ${
+                tab === id ? "bg-red-500/20 text-red-400 border border-red-500/30" : "text-white/60"
               }`}
             >
-              <Icon className="w-3 h-3" />
+              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -220,17 +245,25 @@ export default function Statistics() {
           {/* LIVE TRADES */}
           {tab === "live" && (
             <motion.div key="live" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
-              {!connected ? (
+              {!loaded ? (
+                <p role="status" className="py-14 text-center text-xs text-white/60">Loading open positions…</p>
+              ) : positionsFailed ? (
+                <LoadError
+                  title="Open positions could not be loaded"
+                  message="You may still have open trades. Check the MT5 app on your phone or computer."
+                  onRetry={load}
+                />
+              ) : !connected ? (
                 <div className="py-14 flex flex-col items-center gap-4 text-center rounded-2xl" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <WifiOff className="w-9 h-9 text-white/15" />
-                  <p className="font-heading text-xs uppercase tracking-widest text-white/30">Not Connected</p>
-                  <p className="text-[11px] text-white/20 max-w-xs">Connect your MT5 account to monitor live trades here.</p>
+                  <p className="font-heading text-xs uppercase tracking-widest text-white/60">Not Connected</p>
+                  <p className="text-xs text-white/50 max-w-xs">Connect your MT5 account to monitor live trades here.</p>
                 </div>
               ) : openTrades.length === 0 ? (
                 <div className="py-12 flex flex-col items-center gap-3 text-center rounded-2xl" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <Activity className="w-8 h-8 text-white/15" />
-                  <p className="font-heading text-xs uppercase tracking-widest text-white/30">No Open Trades</p>
-                  <p className="text-[11px] text-white/20">The robot is scanning the market…</p>
+                  <p className="font-heading text-xs uppercase tracking-widest text-white/60">No Open Trades</p>
+                  <p className="text-xs text-white/50">MT5 reports no open positions right now.</p>
                 </div>
               ) : (
                 <PositionsTable positions={openTrades} onClose={load} />
@@ -241,7 +274,7 @@ export default function Statistics() {
           {/* TRADE HISTORY */}
           {tab === "history" && (
             <motion.div key="history" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
-              <PeriodStats trades={trades} />
+              {closedTradesView(<PeriodStats trades={trades} />)}
               <TradeHistoryTable />
             </motion.div>
           )}
@@ -249,8 +282,12 @@ export default function Statistics() {
           {/* PERFORMANCE */}
           {tab === "perf" && (
             <motion.div key="perf" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
-              <PeriodStats trades={trades} />
-              <PerformancePanel stats={stats} />
+              {closedTradesView(
+                <>
+                  <PeriodStats trades={trades} />
+                  <PerformancePanel stats={positionsFailed ? { ...stats, open_trades: null } : stats} />
+                </>
+              )}
             </motion.div>
           )}
 
@@ -267,10 +304,11 @@ export default function Statistics() {
 
               {/* Active protections */}
               <div className="space-y-2">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading">Active Protections</p>
+                <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading">Saved protection settings</h2>
+                {settingsFailed && <LoadError title="Your settings could not be loaded" message="On and Off below are not known." onRetry={load} />}
                 {[
-                  { label: "Break Even",    enabled: settings?.break_even,     desc: `Activates at ${settings?.stop_loss ?? 50} pips profit` },
-                  { label: "Trailing Stop", enabled: settings?.trailing_stop,   desc: "ATR-based trailing" },
+                  { label: "Break Even",    enabled: settings?.break_even,     desc: "Move the stop-loss to the entry price once in profit" },
+                  { label: "Trailing Stop", enabled: settings?.trailing_stop,   desc: "Move the stop-loss behind the price" },
                   { label: "News Filter",   enabled: settings?.news_filter,     desc: "Pause during high-impact news" },
                   { label: "Daily Target",  enabled: !!settings?.daily_profit_target, desc: `$${settings?.daily_profit_target ?? "--"} profit target` },
                   { label: "Daily Loss Limit", enabled: !!settings?.daily_loss_limit, desc: `$${settings?.daily_loss_limit ?? "--"} max loss` },
@@ -279,21 +317,30 @@ export default function Statistics() {
                     style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}>
                     <div>
                       <p className="font-heading text-xs font-bold text-white/80">{label}</p>
-                      <p className="text-[10px] text-white/30">{desc}</p>
+                      <p className="text-xs text-white/50">{desc}</p>
                     </div>
-                    <div className={`w-2 h-2 rounded-full ${enabled ? "bg-green-400" : "bg-white/15"}`} />
+                    <span className={`shrink-0 ml-3 text-xs font-bold ${loaded && !settingsFailed && enabled ? "text-green-400" : "text-white/60"}`}>
+                      {!loaded || settingsFailed ? "--" : enabled ? "On" : "Off"}
+                    </span>
                   </div>
                 ))}
-                <p className="text-[9px] text-white/20 text-center pt-1">Configure these in Settings →</p>
+                <p className="text-xs text-white/50 pt-1">
+                  This is what is saved in Settings. It does not confirm that a protection was applied to an open trade.
+                  The robot works out its daily loss limit from your balance, so it can differ from the dollar amount above.
+                </p>
               </div>
 
               {/* Panic Button */}
               <div>
-                <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading mb-2">Emergency Control</p>
+                <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-2">Emergency Control</h2>
                 <PanicButton onPanic={handlePanic} disabled={!connected || openTrades.length === 0} />
                 {(!connected || openTrades.length === 0) && (
-                  <p className="text-[10px] text-white/20 text-center mt-2 font-heading">
-                    {!connected ? "Connect MT5 to enable emergency stop" : "No open positions to close"}
+                  <p className="text-xs text-white/60 text-center mt-2">
+                    {!loaded
+                      ? "Checking for open positions…"
+                      : positionsFailed
+                        ? "Positions could not be loaded, so this button is off. If you have open trades, close them in MT5."
+                        : !connected ? "Connect MT5 to enable emergency stop" : "No open positions to close"}
                   </p>
                 )}
               </div>
@@ -302,5 +349,6 @@ export default function Statistics() {
         </AnimatePresence>
       </div>
     </div>
+    </MotionConfig>
   );
 }

@@ -32,7 +32,10 @@ export default function HedgeScalperSettings({
         >
           <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 px-4 py-4 space-y-4">
             <p className="text-[11px] uppercase tracking-[0.12em] text-indigo-400 font-heading font-bold">
-              ⚡ Hedge Scalper (Multi-Phase)
+              Hedge Scalper (Multi-Phase)
+            </p>
+            <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+              Higher risk: hedging keeps losing trades open and adds new ones, and each extra trade also costs spread. The total can lose more than one trade alone.
             </p>
             <p className="text-[11px] text-white/70 leading-relaxed">
               Six-phase cycle: open with trend → close winners → hedge losers → scalp over hedge

@@ -9,7 +9,10 @@ export default function WinCompoundingSettings({ form, set, Field, NumberInput, 
         <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-400 font-heading font-bold">Win Compounding</p>
       </div>
       <p className="text-[11px] text-white/70 leading-relaxed">
-        Every confirmed winning trade multiplies the lot for the next trade, compounding profits to grow the account.
+        After each winning trade, the next lot is multiplied. Bigger lots also mean a bigger loss when a trade fails.
+      </p>
+      <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+        Higher risk: one loss at a raised lot can cancel several earlier wins.
       </p>
       <Field label="Enable Win Compounding">
         <Toggle value={form.win_compounding_enabled} onChange={set("win_compounding_enabled")} />
@@ -22,7 +25,7 @@ export default function WinCompoundingSettings({ form, set, Field, NumberInput, 
           <Field label="Base Lot">
             <NumberInput value={form.win_compounding_base_lot} onChange={set("win_compounding_base_lot")} min={0.01} step={0.01} />
           </Field>
-          <Field label="Max Lot (cap)">
+          <Field label="Highest lot allowed">
             <NumberInput value={form.win_compounding_max_lot} onChange={set("win_compounding_max_lot")} min={0.01} step={0.05} />
           </Field>
           <Field label="Reset on Loss">
@@ -30,8 +33,8 @@ export default function WinCompoundingSettings({ form, set, Field, NumberInput, 
           </Field>
           <p className="text-[11px] text-white/70 leading-relaxed">
             {form.win_compounding_reset_on_loss
-              ? "Any losing trade resets the lot to base. The account grows safely on winning streaks."
-              : "Lot never resets — compounds indefinitely up to the max cap. Higher risk."}
+              ? "Any losing trade puts the lot back to the base lot."
+              : "The lot stays raised after a loss, up to the max lot. This is the riskier choice."}
           </p>
         </>
       )}
