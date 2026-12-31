@@ -13,7 +13,7 @@ export default function HudPanel({ label, accent = "#F5C542", children, classNam
       {label && (
         <div className="px-4 pt-2.5 pb-2 flex items-center gap-2">
           <div className="w-1 h-3" style={{ background: accent, boxShadow: `0 0 5px ${accent}80` }} />
-          <span className="text-[8px] font-mono font-bold uppercase tracking-[0.28em]" style={{ color: `${accent}CC` }}>{label}</span>
+          <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>{label}</span>
           <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, ${accent}30, transparent)` }} />
         </div>
       )}

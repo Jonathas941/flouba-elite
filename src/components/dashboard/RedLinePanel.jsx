@@ -31,23 +31,23 @@ export default function RedLinePanel() {
   const hasData = sma != null && close != null;
 
   let badge = {
-    label: "WAITING FOR SMA50 M1 DATA — FILTER INACTIVE",
+    label: "Waiting for SMA50 M1 data from MT5",
     color: "#9ca3af",
     bg: "rgba(255,255,255,0.04)",
     border: "rgba(255,255,255,0.14)",
   };
   if (hasData) {
     if (close === sma) {
-      badge = { label: "NO TRADE", color: "#9ca3af", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.14)" };
+      badge = { label: "Closed exactly on the line: no direction", color: "#9ca3af", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.14)" };
     } else if (close > sma) {
-      badge = { label: "ABOVE RED LINE → BUY ALLOWED", color: "#F5C542", bg: "rgba(245,197,66,0.08)", border: "rgba(245,197,66,0.35)" };
+      badge = { label: "M1 closed above the red line: buy side", color: "#F5C542", bg: "rgba(245,197,66,0.08)", border: "rgba(245,197,66,0.35)" };
     } else {
-      badge = { label: "BELOW RED LINE → SELL ALLOWED", color: "#FF3131", bg: "rgba(255,49,49,0.08)", border: "rgba(255,49,49,0.35)" };
+      badge = { label: "M1 closed below the red line: sell side", color: "#FF7A86", bg: "rgba(255,49,49,0.08)", border: "rgba(255,49,49,0.35)" };
     }
   }
 
   return (
-    <HudPanel label="Red Line SMA50 M1" accent="#FF3131">
+    <HudPanel label="Red Line SMA50 M1" accent="#FF6B6B">
       <div className="grid grid-cols-3 divide-x divide-[#FF3131]/10">
         {[
           { label: "SMA50 M1", value: fmt(sma) },
@@ -55,22 +55,22 @@ export default function RedLinePanel() {
           { label: "BID", value: fmt(bid) },
         ].map(({ label, value }) => (
           <div key={label} className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#FF3131]/50">{label}</span>
-            <span className={`font-mono font-bold text-sm ${value === "--" ? "text-white/25" : "text-white"}`}>{value}</span>
+            <span className="text-[11px] font-mono text-white/75">{label}</span>
+            <span className={`font-mono font-bold text-sm ${value === "--" ? "text-white/60" : "text-white"}`}>{value}</span>
           </div>
         ))}
       </div>
 
       <div className="mt-2 rounded-xl px-3 py-2 flex items-center justify-center gap-2"
         style={{ background: badge.bg, border: `1px solid ${badge.border}` }}>
-        <span className="w-1.5 h-1.5 rounded-full" style={{ background: badge.color, boxShadow: `0 0 8px ${badge.color}` }} />
-        <span className="font-heading font-black text-[10px] tracking-[0.18em]" style={{ color: badge.color }}>
+        <span className="w-2 h-2 rounded-full shrink-0" style={{ background: badge.color, boxShadow: `0 0 8px ${badge.color}` }} />
+        <span className="font-bold text-[13px] leading-snug text-center" style={{ color: badge.color }}>
           {badge.label}
         </span>
       </div>
 
       {hasData && smaNow != null && (
-        <p className="mt-1.5 text-center text-[9px] font-mono text-white/35">
+        <p className="mt-1.5 text-center text-xs text-white/75">
           Current forming SMA50 M1: {fmt(smaNow)}
         </p>
       )}

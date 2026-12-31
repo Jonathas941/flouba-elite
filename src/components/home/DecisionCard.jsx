@@ -29,7 +29,7 @@ export default function DecisionCard({ check, minScore, autoExecute }) {
     : "Why no trade right now";
 
   return (
-    <section className="gold-card p-4" aria-live="polite">
+    <section className="gold-card p-4">
       <div className="flex items-center gap-2">
         <Info className="w-5 h-5 text-[#F5C542] shrink-0" />
         <h2 className="text-[#FFE29A] font-bold text-base">{reason ? title : "Trade decision"}</h2>
@@ -37,7 +37,7 @@ export default function DecisionCard({ check, minScore, autoExecute }) {
 
       {reason ? (
         <>
-          <p className="mt-2 text-[15px] leading-relaxed text-white break-words">{reason}</p>
+          <p role="status" className="mt-2 text-[15px] leading-relaxed text-white break-words">{reason}</p>
           {blockers.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm text-[#FFE29A] list-disc pl-5">
               {blockers.map((b) => <li key={b}>{b}</li>)}

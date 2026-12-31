@@ -195,3 +195,16 @@ button, a, nav, nav * {
 }
 
 svg { pointer-events: none; }
+
+/* Keyboard focus is always visible, in the brand gold. */
+@layer base {
+  a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid #F5C542;
+    outline-offset: 2px;
+  }
+}
+
+/* Respect "reduce motion": stop decorative loops (loading spinners keep turning). */
+@media (prefers-reduced-motion: reduce) {
+  .shimmer, .animate-pulse, .animate-ping, .animate-bounce { animation: none !important; }
+}
