@@ -7,7 +7,7 @@ import LoadError from "@/components/trade/LoadError";
 import { clockTime, money, pnlClass, price } from "@/components/trade/format";
 import { conditionState, conditionText, readings } from "./readings";
 import {
-  TrendingUp, TrendingDown, Zap, Radio, WifiOff,
+  TrendingUp, TrendingDown, Zap, Radio,
   Target, AlertTriangle, Brain, CheckCircle, Minus, XCircle,
 } from "lucide-react";
 
