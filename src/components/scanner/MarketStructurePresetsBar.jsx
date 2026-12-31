@@ -2,11 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Bookmark, Trash2, Plus, Check, BookmarkCheck } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
+import LoadError from "@/components/trade/LoadError";
 
 export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
   const { toast } = useToast();
   const [presets, setPresets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activePresetId, setActivePresetId] = useState(null);
   const [showSaveInput, setShowSaveInput] = useState(false);
   const [newName, setNewName] = useState("");
@@ -15,8 +17,10 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
     try {
       const res = await base44.entities.MarketStructurePreset.list("-created_date", 50);
       setPresets(res || []);
+      setLoadFailed(false);
     } catch {
       setPresets([]);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -74,7 +78,7 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-1.5 text-[10px] font-mono text-white/25">
+      <div className="flex items-center gap-2 py-1.5 text-xs font-mono text-white/60">
         <Bookmark className="w-3 h-3" /> Loading presets…
       </div>
     );
@@ -82,19 +86,18 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <Bookmark className="w-3.5 h-3.5 text-[#F5C542]" />
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-white/70">Presets</span>
-      </div>
+      <p className="text-xs text-white/60">Tapping a preset replaces the scanner settings right away, including the automatic orders setting saved in it.</p>
 
-      {presets.length === 0 && !showSaveInput ? (
-        <p className="text-[9px] font-mono text-white/30">No saved presets yet — save your current config below.</p>
+      {loadFailed ? (
+        <LoadError title="Presets did not load" onRetry={loadPresets} />
+      ) : presets.length === 0 && !showSaveInput ? (
+        <p className="text-xs text-white/60">No saved presets yet.</p>
       ) : (
-        <div className="space-y-1 max-h-32 overflow-y-auto">
+        <div className="space-y-1 max-h-60 overflow-y-auto">
           {presets.map((preset) => (
             <div
               key={preset.id}
-              className={`flex items-center justify-between rounded-md px-2 py-1.5 border transition-all ${
+              className={`flex items-center justify-between rounded-md pl-3 border transition-all ${
                 activePresetId === preset.id
                   ? "border-[#F5C542]/40 bg-[#F5C542]/5"
                   : "border-white/8 bg-white/[0.02]"
@@ -102,22 +105,26 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
             >
               <button
                 onClick={() => handleApply(preset)}
-                className="flex items-center gap-1.5 min-w-0 flex-1"
+                type="button"
+                aria-pressed={activePresetId === preset.id}
+                className="flex items-center gap-2 min-w-0 flex-1 min-h-11 text-left"
               >
                 {activePresetId === preset.id ? (
                   <BookmarkCheck className="w-3 h-3 text-[#F5C542] flex-shrink-0" />
                 ) : (
                   <Bookmark className="w-3 h-3 text-white/40 flex-shrink-0" />
                 )}
-                <span className={`text-[10px] font-mono truncate ${activePresetId === preset.id ? "text-[#F5C542]" : "text-white/70"}`}>
+                <span className={`text-xs font-mono truncate ${activePresetId === preset.id ? "text-[#F5C542]" : "text-white/70"}`}>
                   {preset.name}
                 </span>
               </button>
               <button
                 onClick={() => handleDelete(preset.id, preset.name)}
-                className="ml-1 text-white/20 hover:text-[#FF3131] transition-colors flex-shrink-0"
+                type="button"
+                aria-label={`Delete preset ${preset.name}`}
+                className="w-11 h-11 ml-2 flex items-center justify-center text-white/60 hover:text-[#FF3131] transition-colors flex-shrink-0"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -130,23 +137,27 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
             type="text"
             value={newName}
             autoFocus
+            aria-label="Preset name"
             placeholder="Preset name…"
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") setShowSaveInput(false); }}
-            className="flex-1 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white focus:outline-none focus:border-[#F5C542]/50"
+            className="flex-1 min-w-0 h-11 bg-white/5 border border-white/10 rounded-md px-3 text-base font-mono text-white focus:outline-none focus:border-[#F5C542]/50"
           />
           <button
             onClick={handleSave}
             disabled={!newName.trim()}
-            className="px-2 py-1 rounded-md text-[9px] font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 disabled:opacity-30"
+            type="button"
+            aria-label="Save preset"
+            className="w-11 h-11 flex items-center justify-center rounded-md text-xs font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 disabled:opacity-30"
           >
-            <Check className="w-3 h-3" />
+            <Check className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       ) : (
         <button
           onClick={() => setShowSaveInput(true)}
-          className="flex items-center gap-1.5 py-1 text-[10px] font-mono text-[#F5C542]/70 hover:text-[#F5C542] transition-colors"
+          type="button"
+          className="flex items-center gap-1.5 min-h-11 text-xs font-mono text-[#F5C542] hover:text-[#F5C542] transition-colors"
         >
           <Plus className="w-3 h-3" />
           <span>Save current as preset</span>

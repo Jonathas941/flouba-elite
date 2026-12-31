@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useId } from "react";
 import { Save, RotateCcw, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
@@ -84,10 +84,11 @@ function Section({ title, children, defaultOpen = false }) {
     <div className="rounded-lg border border-white/8 bg-white/[0.02] overflow-hidden">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-3 py-2 hover:bg-white/[0.03] transition-colors"
+        className="w-full min-h-11 flex items-center justify-between px-3 py-2 hover:bg-white/[0.03] transition-colors"
       >
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-white/70">{title}</span>
+        <span className="text-xs font-mono font-bold text-left text-white/80">{title}</span>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-white/40" /> : <ChevronDown className="w-3.5 h-3.5 text-white/40" />}
       </button>
       {open && <div className="px-3 pb-2 space-y-0.5">{children}</div>}
@@ -96,18 +97,21 @@ function Section({ title, children, defaultOpen = false }) {
 }
 
 function NumberRow({ label, value, onChange, step = 1, min = 0, suffix = "" }) {
+  const id = useId();
   return (
-    <div className="flex justify-between items-center py-1.5 border-b border-white/5">
-      <span className="text-[10px] font-mono text-white/50 uppercase tracking-wider">{label}</span>
+    <div className="flex justify-between items-center gap-3 py-1 border-b border-white/5">
+      <label htmlFor={id} className="text-xs text-white/70">{label}</label>
       <div className="flex items-center gap-1">
-        {suffix && <span className="text-[9px] font-mono text-white/30">{suffix}</span>}
+        {suffix && <span className="text-xs font-mono text-white/60">{suffix}</span>}
         <input
+          id={id}
           type="number"
+          inputMode="decimal"
           value={value ?? 0}
           step={step}
           min={min}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-          className="w-20 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white text-right focus:outline-none focus:border-[#F5C542]/50"
+          className="w-24 h-11 bg-white/5 border border-white/10 rounded-md px-2 text-base font-mono text-white text-right focus:outline-none focus:border-[#F5C542]/50"
         />
       </div>
     </div>
@@ -115,14 +119,16 @@ function NumberRow({ label, value, onChange, step = 1, min = 0, suffix = "" }) {
 }
 
 function SelectRow({ label, value, options, onChange }) {
+  const id = useId();
   return (
-    <div className="flex justify-between items-center py-1.5 border-b border-white/5">
-      <span className="text-[10px] font-mono text-white/50 uppercase tracking-wider">{label}</span>
+    <div className="flex justify-between items-center gap-3 py-1 border-b border-white/5">
+      <span id={id} className="text-xs text-white/70">{label}</span>
       <MobileSelect
         value={value || ""}
         onChange={onChange}
         options={options}
-        className="flex-1 max-w-[140px] h-8 text-[10px]"
+        labelledBy={id}
+        className="flex-1 max-w-[170px] text-xs"
       />
     </div>
   );
@@ -130,14 +136,19 @@ function SelectRow({ label, value, options, onChange }) {
 
 function ToggleRow({ label, value, onChange }) {
   return (
-    <div className="flex justify-between items-center py-1.5 border-b border-white/5">
-      <span className="text-[10px] font-mono text-white/50 uppercase tracking-wider">{label}</span>
+    <div className="flex justify-between items-center gap-3 py-1 border-b border-white/5">
+      <span className="text-xs text-white/70">{label}</span>
       <button
         type="button"
+        role="switch"
+        aria-checked={!!value}
+        aria-label={label}
         onClick={() => onChange(!value)}
-        className={`w-9 h-5 rounded-full transition-all relative ${value ? "bg-[#F5C542]/40" : "bg-white/10"}`}
+        className="w-14 h-11 flex items-center justify-end shrink-0"
       >
-        <span className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${value ? "left-4 bg-[#F5C542]" : "left-0.5 bg-white/40"}`} />
+        <span className={`block w-11 h-6 rounded-full transition-all relative ${value ? "bg-[#F5C542]/40" : "bg-white/20"}`}>
+          <span className={`absolute top-0.5 w-5 h-5 rounded-full transition-all ${value ? "left-[22px] bg-[#F5C542]" : "left-0.5 bg-white/60"}`} />
+        </span>
       </button>
     </div>
   );
@@ -169,7 +180,7 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
       });
       if (res?.data?.settings) {
         onUpdated(res.data.settings);
-        toast({ title: "Settings Saved", description: "Scanner presets updated.", duration: 2000 });
+        toast({ title: "Settings Saved", description: "Scanner settings updated.", duration: 2000 });
       }
     } catch (e) {
       toast({ title: "Save failed", description: e.message, variant: "destructive" });
@@ -183,41 +194,44 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
     toast({ title: "Reset to Defaults", description: "Review and save to apply.", duration: 2000 });
   };
 
-  if (!draft) return <div className="py-4 text-center text-[10px] font-mono text-white/25">Loading settings…</div>;
+  if (!draft) return <div className="py-4 text-center text-xs text-white/60">Loading settings…</div>;
 
   const cfg = draft;
 
   return (
     <div className="space-y-2">
       <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between py-1 text-[10px] font-mono text-white/50 uppercase tracking-wider"
+        className={`w-full min-h-11 flex items-center justify-between text-xs ${hasChanges ? "text-amber-300" : "text-white/70"}`}
       >
-        <span>{saving ? "Saving…" : hasChanges ? "Unsaved changes — tap to edit" : "Tap to edit settings"}</span>
+        <span>{saving ? "Saving…" : hasChanges ? "Changes not saved yet" : expanded ? "Hide settings" : "Edit settings"}</span>
         {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
       </button>
 
       {expanded ? (
         <>
           <Section title="Symbols & Timeframes" defaultOpen>
-            <div className="flex justify-between items-center py-1.5 border-b border-white/5">
-              <span className="text-[10px] font-mono text-white/50 uppercase tracking-wider">Symbols</span>
+            <div className="flex justify-between items-center gap-3 py-1 border-b border-white/5">
+              <label htmlFor="ms-symbols" className="text-xs text-white/70">Symbols</label>
               <input
+                id="ms-symbols"
                 type="text"
                 value={cfg.symbols || "XAUUSD"}
                 onChange={(e) => setField("symbols", e.target.value)}
-                className="w-28 bg-white/5 border border-white/10 rounded-md px-2 py-1 text-[10px] font-mono text-white text-right focus:outline-none focus:border-[#F5C542]/50"
+                className="w-36 h-11 bg-white/5 border border-white/10 rounded-md px-2 text-base font-mono text-white text-right focus:outline-none focus:border-[#F5C542]/50"
               />
             </div>
-            <SelectRow label="Trend TF" value={cfg.trend_timeframe} options={TIMEFRAME_OPTIONS.trend.map(t => ({ value: t, label: t }))} onChange={(v) => setField("trend_timeframe", v)} />
-            <SelectRow label="Structure TF" value={cfg.structure_timeframe} options={TIMEFRAME_OPTIONS.structure.map(t => ({ value: t, label: t }))} onChange={(v) => setField("structure_timeframe", v)} />
-            <SelectRow label="Entry TF" value={cfg.entry_timeframe} options={TIMEFRAME_OPTIONS.entry.map(t => ({ value: t, label: t }))} onChange={(v) => setField("entry_timeframe", v)} />
+            <SelectRow label="Trend timeframe" value={cfg.trend_timeframe} options={TIMEFRAME_OPTIONS.trend.map(t => ({ value: t, label: t }))} onChange={(v) => setField("trend_timeframe", v)} />
+            <SelectRow label="Structure timeframe" value={cfg.structure_timeframe} options={TIMEFRAME_OPTIONS.structure.map(t => ({ value: t, label: t }))} onChange={(v) => setField("structure_timeframe", v)} />
+            <SelectRow label="Entry timeframe" value={cfg.entry_timeframe} options={TIMEFRAME_OPTIONS.entry.map(t => ({ value: t, label: t }))} onChange={(v) => setField("entry_timeframe", v)} />
           </Section>
 
           <Section title="Risk & Capital Protection" defaultOpen>
             <NumberRow label="Risk per Trade" value={cfg.risk_percentage} step={0.1} min={0} suffix="%" onChange={(v) => setField("risk_percentage", v)} />
             <NumberRow label="Min Signal Score" value={cfg.min_signal_score} min={0} suffix="/100" onChange={(v) => setField("min_signal_score", v)} />
-            <NumberRow label="Min RR Ratio" value={cfg.min_rr} step={0.1} min={0} onChange={(v) => setField("min_rr", v)} />
+            <NumberRow label="Min risk/reward" value={cfg.min_rr} step={0.1} min={0} onChange={(v) => setField("min_rr", v)} />
             <NumberRow label="Max Daily Loss" value={cfg.max_daily_loss} min={0} suffix="$" onChange={(v) => setField("max_daily_loss", v)} />
             <NumberRow label="Max Daily Profit" value={cfg.max_daily_profit} min={0} suffix="$" onChange={(v) => setField("max_daily_profit", v)} />
             <NumberRow label="Max Spread" value={cfg.max_spread} min={0} suffix="pts" onChange={(v) => setField("max_spread", v)} />
@@ -236,7 +250,7 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
 
           <Section title="Take Profit">
             <SelectRow label="TP Method" value={cfg.tp_method} options={TP_METHODS} onChange={(v) => setField("tp_method", v)} />
-            <NumberRow label="Default RR" value={cfg.default_rr} step={0.1} min={0} onChange={(v) => setField("default_rr", v)} />
+            <NumberRow label="Default risk/reward" value={cfg.default_rr} step={0.1} min={0} onChange={(v) => setField("default_rr", v)} />
             <NumberRow label="TP1 at R" value={cfg.tp1_at_r} step={0.1} min={0} onChange={(v) => setField("tp1_at_r", v)} />
             <NumberRow label="TP2 at R" value={cfg.tp2_at_r} step={0.1} min={0} onChange={(v) => setField("tp2_at_r", v)} />
             <NumberRow label="Partial Close" value={cfg.partial_close_pct} min={0} suffix="%" onChange={(v) => setField("partial_close_pct", v)} />
@@ -250,14 +264,14 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
             <ToggleRow label="Break Even" value={cfg.break_even_enabled} onChange={(v) => setField("break_even_enabled", v)} />
             <ToggleRow label="Trailing Stop" value={cfg.trailing_stop} onChange={(v) => setField("trailing_stop", v)} />
             <ToggleRow label="Partial Profit" value={cfg.partial_profit} onChange={(v) => setField("partial_profit", v)} />
-            <ToggleRow label="Close at Opp. Structure" value={cfg.close_at_opposite_structure} onChange={(v) => setField("close_at_opposite_structure", v)} />
+            <ToggleRow label="Close at opposite structure" value={cfg.close_at_opposite_structure} onChange={(v) => setField("close_at_opposite_structure", v)} />
             <ToggleRow label="Cancel After Activation" value={cfg.cancel_remaining_after_activation} onChange={(v) => setField("cancel_remaining_after_activation", v)} />
           </Section>
 
           <Section title="Order Expiration">
             <SelectRow label="Expiration Mode" value={cfg.expiration_mode} options={EXPIRATION_MODES} onChange={(v) => setField("expiration_mode", v)} />
-            <NumberRow label="Exp Candles" value={cfg.expiration_candles} min={0} onChange={(v) => setField("expiration_candles", v)} />
-            <NumberRow label="Exp Minutes" value={cfg.expiration_minutes} min={0} onChange={(v) => setField("expiration_minutes", v)} />
+            <NumberRow label="Expire after candles" value={cfg.expiration_candles} min={0} onChange={(v) => setField("expiration_candles", v)} />
+            <NumberRow label="Expire after minutes" value={cfg.expiration_minutes} min={0} onChange={(v) => setField("expiration_minutes", v)} />
           </Section>
 
           <Section title="Filters & Sessions">
@@ -275,7 +289,7 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
             <button
               onClick={handleSave}
               disabled={!hasChanges || saving}
-              className="flex-1 h-10 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-xs disabled:opacity-30 transition-all"
+              className="flex-1 h-11 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-xs disabled:opacity-30 transition-all"
               style={{
                 background: "rgba(245,197,66,0.10)",
                 color: "#F5C542",
@@ -283,12 +297,12 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
                 boxShadow: hasChanges ? "0 0 14px rgba(245,197,66,0.15)" : "none",
               }}
             >
-              {saving ? <div className="w-3.5 h-3.5 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              SAVE PRESETS
+              {saving ? <div className="w-3.5 h-3.5 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin motion-reduce:animate-none" /> : <Save className="w-3.5 h-3.5" />}
+              Save settings
             </button>
             <button
               onClick={handleReset}
-              className="h-10 px-4 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-xs transition-all"
+              className="h-11 px-4 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-xs transition-all"
               style={{
                 background: "rgba(255,255,255,0.04)",
                 color: "rgba(255,255,255,0.6)",
@@ -296,43 +310,43 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
               }}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              RESET
+              Defaults
             </button>
           </div>
         </>
       ) : (
-        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">Symbols</span>
-            <span className="text-white font-bold">{cfg.symbols || "XAUUSD"}</span>
+        <div className="text-xs font-mono">
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Symbols</span>
+            <span className="text-white font-bold text-right">{cfg.symbols || "XAUUSD"}</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">TFs</span>
-            <span className="text-white font-bold">{cfg.trend_timeframe}/{cfg.structure_timeframe}/{cfg.entry_timeframe}</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Timeframes</span>
+            <span className="text-white font-bold text-right">{cfg.trend_timeframe}/{cfg.structure_timeframe}/{cfg.entry_timeframe}</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">Risk %</span>
-            <span className="text-white font-bold">{cfg.risk_percentage}%</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Risk per trade</span>
+            <span className="text-white font-bold text-right">{cfg.risk_percentage}%</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">Min Score</span>
-            <span className="text-white font-bold">{cfg.min_signal_score}</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Minimum score</span>
+            <span className="text-white font-bold text-right">{cfg.min_signal_score}</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">Entry</span>
-            <span className="text-white font-bold">{(cfg.entry_method || "order_block_mid").replace(/_/g, " ")}</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Entry</span>
+            <span className="text-white font-bold text-right">{(cfg.entry_method || "order_block_mid").replace(/_/g, " ")}</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">RR</span>
-            <span className="text-white font-bold">1:{cfg.default_rr}</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Risk/reward</span>
+            <span className="text-white font-bold text-right">1:{cfg.default_rr}</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">Max Pending</span>
-            <span className="text-white font-bold">{cfg.max_pending_orders}</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Max pending orders</span>
+            <span className="text-white font-bold text-right">{cfg.max_pending_orders}</span>
           </div>
-          <div className="flex justify-between items-center py-0.5 border-b border-white/5">
-            <span className="text-white/35 uppercase tracking-wider">Max Lot</span>
-            <span className="text-white font-bold">{cfg.max_lot_size}</span>
+          <div className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+            <span className="text-white/60">Max lot size</span>
+            <span className="text-white font-bold text-right">{cfg.max_lot_size}</span>
           </div>
         </div>
       )}

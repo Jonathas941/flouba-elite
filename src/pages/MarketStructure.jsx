@@ -9,6 +9,8 @@ import MarketStructureSettingsEditor from "@/components/scanner/MarketStructureS
 import MarketStructurePresetsBar from "@/components/scanner/MarketStructurePresetsBar";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
 import MobileHeader from "@/components/MobileHeader";
+import LoadError from "@/components/trade/LoadError";
+import { dateTime, price } from "@/components/trade/format";
 
 const STATUS_COLORS = {
   "Scanning": "text-cyan-400",
@@ -28,9 +30,10 @@ export default function MarketStructure() {
   const [setups, setSetups] = useState([]);
   const [activity, setActivity] = useState([]);
   const [scanning, setScanning] = useState(false);
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected] = useState(null);
   const [scanResult, setScanResult] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const loadData = useCallback(async () => {
     try {
@@ -42,7 +45,10 @@ export default function MarketStructure() {
       if (settingsRes?.data?.settings) setSettings(settingsRes.data.settings);
       if (setupsRes?.data?.setups) setSetups(setupsRes.data.setups);
       if (activityRes?.data?.activity) setActivity(activityRes.data.activity);
+      const missing = [!settingsRes?.data?.settings && "settings", !setupsRes?.data?.setups && "setups", !activityRes?.data?.activity && "activity"].filter(Boolean);
+      setLoadError(missing.length ? `Missing: ${missing.join(", ")}.` : "");
     } catch (e) {
+      setLoadError(e.message || "The scanner did not answer.");
       toast({ title: "Load failed", description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -77,9 +83,11 @@ export default function MarketStructure() {
           if (found.length > 0) {
             toast({ title: `${found.length} Setup(s) Found`, description: found.map(s => s.reason).join("\n"), duration: 5000 });
           } else {
-            toast({ title: "Scan Complete", description: "No setups found — scanner monitoring market.", duration: 3000 });
+            toast({ title: "Scan Complete", description: "No setup found.", duration: 3000 });
           }
         }
+      } else {
+        toast({ title: "Scan did not complete", description: r?.error || r?.message || "The scanner gave no result.", variant: "destructive" });
       }
       await loadData();
     } catch (e) {
@@ -168,55 +176,79 @@ export default function MarketStructure() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="w-8 h-8 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
+      <div role="status" className="min-h-screen flex flex-col items-center justify-center gap-3 bg-black">
+        <div className="w-8 h-8 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin motion-reduce:animate-none" />
+        <p className="text-sm text-white/70">Loading scanner…</p>
       </div>
     );
   }
 
   const cfg = settings || {};
+  const known = settings != null;
+  const spinner = "w-4 h-4 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin motion-reduce:animate-none";
 
   return (
-    <div className="min-h-screen bg-black max-w-md mx-auto">
-      <MobileHeader title="Market Structure" subtitle="Scanner & Setups">
+    <div className="min-h-screen bg-black max-w-md mx-auto pb-8">
+      <MobileHeader title="Market Structure" subtitle="Finds gold setups from price structure">
         <button
+          type="button"
           onClick={handleToggleScanner}
-          className={`px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold tracking-wider transition-all ${
+          disabled={!known}
+          className={`min-h-11 px-4 rounded-lg text-xs font-mono font-bold whitespace-nowrap transition-all disabled:opacity-40 ${
             cfg.scanner_active
-              ? "bg-[#FF3131]/10 text-[#FF3131] border border-[#FF3131]/40"
+              ? "bg-[#FF3131]/10 text-[#FF6B6B] border border-[#FF3131]/40"
               : "bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/40"
           }`}
         >
-          {cfg.scanner_active ? "STOP" : "START"}
+          {cfg.scanner_active ? "Stop scanner" : "Start scanner"}
         </button>
       </MobileHeader>
       <div className="px-4 py-4 space-y-3">
 
+      {loadError && (
+        <LoadError
+          title="Scanner data did not load"
+          message={known ? `${loadError} What you see below may be out of date.` : loadError}
+          onRetry={loadData}
+        />
+      )}
+
+      {/* SAFETY NOTICE */}
+      {known && (
+        <div className={`p-3 rounded-xl border ${cfg.auto_execution_enabled ? "border-[#FF3131]/50 bg-[#FF3131]/10" : "border-amber-500/30 bg-amber-500/5"}`}>
+          <p className={`text-xs leading-relaxed ${cfg.auto_execution_enabled ? "text-[#FF9B9B]" : "text-amber-300"}`}>
+            {cfg.auto_execution_enabled
+              ? "Auto mode is ON. Orders go to your MT5 account without asking you."
+              : "Manual mode. Nothing is sent until you tap Approve. Approve sends the order to your MT5 account at once."}
+          </p>
+        </div>
+      )}
+
       {/* A. SCANNER STATUS */}
-      <HudPanel label="Scanner Status" accent={cfg.scanner_active ? "#F5C542" : "#FF3131"}>
-        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+      <HudPanel label="Scanner Status" accent={!known ? "#F5C542" : cfg.scanner_active ? "#F5C542" : "#FF3131"}>
+        <div className="text-xs font-mono">
           {[
-            { label: "Scanner", value: cfg.scanner_active ? "Active" : "Stopped", color: cfg.scanner_active ? "text-[#F5C542]" : "text-[#FF3131]" },
-            { label: "MT5", value: connected ? "Connected" : "Disconnected", color: connected ? "text-[#F5C542]" : "text-[#FF3131]" },
-            { label: "Auto Exec", value: cfg.auto_execution_enabled ? "ON" : "OFF", color: cfg.auto_execution_enabled ? "text-amber-400" : "text-white/40" },
-            { label: "Last Scan", value: cfg.last_scan_time ? new Date(cfg.last_scan_time).toLocaleTimeString() : "--", color: "text-white/60" },
-            { label: "Last Signal", value: cfg.last_signal_time ? new Date(cfg.last_signal_time).toLocaleTimeString() : "--", color: "text-white/60" },
+            { label: "Scanner", value: !known ? "Unknown" : cfg.scanner_active ? "Active" : "Stopped", color: !known ? "text-white/60" : cfg.scanner_active ? "text-[#F5C542]" : "text-[#FF6B6B]" },
+            { label: "MT5", value: connected == null ? "Checking…" : connected ? "Connected" : "Not connected", color: connected == null ? "text-white/60" : connected ? "text-green-400" : "text-[#FF6B6B]" },
+            { label: "Automatic orders", value: !known ? "Unknown" : cfg.auto_execution_enabled ? "ON" : "OFF", color: cfg.auto_execution_enabled ? "text-amber-400" : "text-white/60" },
+            { label: "Last scan", value: dateTime(cfg.last_scan_time), color: "text-white/80" },
+            { label: "Last signal", value: dateTime(cfg.last_signal_time), color: "text-white/80" },
           ].map(({ label, value, color }) => (
-            <div key={label} className="flex justify-between items-center py-0.5 border-b border-white/5">
-              <span className="text-white/35 uppercase tracking-wider">{label}</span>
-              <span className={`font-bold ${color}`}>{value}</span>
+            <div key={label} className="flex justify-between items-center gap-3 py-1.5 border-b border-white/5">
+              <span className="text-white/60">{label}</span>
+              <span className={`font-bold text-right ${color}`}>{value}</span>
             </div>
           ))}
         </div>
       </HudPanel>
 
       {/* SCAN + AUTO MODE TOGGLE */}
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <motion.button
+          type="button"
           onClick={handleScan}
           disabled={scanning || !cfg.scanner_active}
-          whileTap={{ scale: 0.97 }}
-          className="flex-1 h-12 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-sm disabled:opacity-40"
+          className="flex-1 h-12 rounded-xl flex items-center justify-center gap-2 font-mono font-bold text-sm disabled:opacity-40"
           style={{
             background: "rgba(245,197,66,0.07)",
             color: "#F5C542",
@@ -224,95 +256,100 @@ export default function MarketStructure() {
             boxShadow: "0 0 18px rgba(245,197,66,0.12)",
           }}
         >
-          {scanning ? <div className="w-4 h-4 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" /> : <Activity className="w-4 h-4" />}
-          <span>{scanning ? "SCANNING…" : "SCAN NOW"}</span>
+          {scanning ? <div className={spinner} /> : <Activity className="w-4 h-4" aria-hidden="true" />}
+          <span>{scanning ? "Scanning…" : "Scan now"}</span>
         </motion.button>
         <motion.button
+          type="button"
           onClick={handleToggleAutoMode}
-          whileTap={{ scale: 0.97 }}
-          className="h-12 px-4 rounded-xl flex items-center justify-center gap-2 font-mono font-bold tracking-wider text-xs transition-all"
+          disabled={!known}
+          aria-pressed={!!cfg.auto_execution_enabled}
+          aria-label="Automatic orders"
+          className="h-12 px-4 rounded-xl flex items-center justify-center gap-2 font-mono font-bold text-xs transition-all disabled:opacity-40"
           style={{
             background: cfg.auto_execution_enabled ? "rgba(255,49,49,0.10)" : "rgba(255,204,66,0.06)",
-            color: cfg.auto_execution_enabled ? "#FF3131" : "#FFCC42",
+            color: cfg.auto_execution_enabled ? "#FF6B6B" : "#FFCC42",
             border: `1.5px solid ${cfg.auto_execution_enabled ? "rgba(255,49,49,0.5)" : "rgba(255,204,66,0.4)"}`,
-            boxShadow: cfg.auto_execution_enabled ? "0 0 14px rgba(255,49,49,0.15)" : "0 0 14px rgba(255,204,66,0.10)",
           }}
         >
-          <Zap className={`w-4 h-4 ${cfg.auto_execution_enabled ? "fill-current" : ""}`} />
-          <span>{cfg.auto_execution_enabled ? "AUTO" : "MANUAL"}</span>
+          <Zap className={`w-4 h-4 ${cfg.auto_execution_enabled ? "fill-current" : ""}`} aria-hidden="true" />
+          <span>{!known ? "Auto: --" : cfg.auto_execution_enabled ? "Auto: ON" : "Auto: OFF"}</span>
         </motion.button>
       </div>
+      {known && !cfg.scanner_active && (
+        <p className="text-xs text-white/60">Start the scanner to use Scan now.</p>
+      )}
 
-      {/* B. SCANNER PRESETS */}
-      <HudPanel label="Strategy Presets" accent="#FFCC42">
-        <MarketStructurePresetsBar settings={settings} onApplyPreset={setSettings} />
-      </HudPanel>
-
-      {/* C. SCANNER SETTINGS */}
-      <HudPanel label="Scanner Settings" accent="#F5C542">
-        <MarketStructureSettingsEditor settings={settings} onUpdated={setSettings} />
-      </HudPanel>
-
-      {/* C. CURRENT SETUPS */}
+      {/* B. CURRENT SETUPS */}
       <HudPanel label="Current Setups" accent="#F5C542">
         {setups.length === 0 ? (
-          <div className="py-6 text-center text-[10px] font-mono text-white/25">No active setups — scanner monitoring market.</div>
+          <div className="py-6 text-center text-xs text-white/60">
+            {loadError ? "Setups could not be loaded." : cfg.scanner_active ? "No setup right now." : "No setup. The scanner is stopped."}
+          </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {setups.map((s) => (
-              <div key={s.id} className="p-2 rounded-lg border border-white/5 bg-white/2">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className={`font-mono font-bold text-xs ${s.direction === "BUY" ? "text-[#F5C542]" : "text-[#FF3131]"}`}>
+              <div key={s.id} className="p-3 rounded-lg border border-white/10 bg-white/[0.02]">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="flex flex-wrap items-center gap-x-2">
+                    <span className={`font-mono font-bold text-sm ${s.direction === "BUY" ? "text-[#F5C542]" : "text-[#FF6B6B]"}`}>
                       {s.direction}
                     </span>
-                    <span className="font-mono text-[10px] text-white/60">{s.symbol}</span>
-                    <span className="font-mono text-[9px] text-white/30">{s.order_type}</span>
+                    <span className="font-mono text-xs text-white/80">{s.symbol}</span>
+                    <span className="font-mono text-xs text-white/60">{s.order_type}</span>
                   </div>
-                  <span className={`font-mono text-[9px] font-bold ${STATUS_COLORS[s.status] || "text-white/40"}`}>
+                  <span className={`font-mono text-xs font-bold text-right ${STATUS_COLORS[s.status] || "text-white/60"}`}>
                     {s.status}
                   </span>
                 </div>
-                <div className="grid grid-cols-4 gap-1 text-[9px] font-mono">
-                  <div><span className="text-white/30">Entry:</span> <span className="text-white/80">{s.entry_price?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">SL:</span> <span className="text-[#FF3131]/80">{s.stop_loss?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">TP:</span> <span className="text-[#3BE477]/80">{s.take_profit?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">Score:</span> <span className="text-amber-400">{s.signal_score}</span></div>
-                </div>
-                <div className="flex items-center justify-between mt-1.5 text-[9px] font-mono text-white/25">
-                  <span>RR 1:{s.risk_reward?.toFixed(1)}</span>
-                  <span>Lot {s.lot_size}</span>
-                  <span>{s.zone_type?.replace(/_/g, " ")}</span>
-                </div>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
+                  {[
+                    ["Entry", price(s.entry_price), "text-white"],
+                    ["Lot", s.lot_size ?? "--", "text-white"],
+                    ["Stop loss", price(s.stop_loss), "text-[#FF6B6B]"],
+                    ["Take profit", price(s.take_profit), "text-[#3BE477]"],
+                    ["Score", s.signal_score ?? "--", "text-amber-400"],
+                    ["Risk/reward", s.risk_reward != null ? `1:${Number(s.risk_reward).toFixed(1)}` : "--", "text-white/80"],
+                  ].map(([k, v, c]) => (
+                    <div key={k} className="flex justify-between gap-2">
+                      <dt className="text-white/60">{k}</dt>
+                      <dd className={c}>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {s.zone_type && <p className="mt-1.5 text-xs text-white/60">Zone: {s.zone_type.replace(/_/g, " ")}</p>}
                 {s.status === "Waiting Approval" && (
-                  <div className="flex gap-2 mt-2">
+                  <div className="flex gap-3 mt-3">
                     <button
+                      type="button"
                       onClick={() => handleApprove(s.setup_id)}
-                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 min-h-11 rounded-md text-xs font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
                     >
-                      <Check className="w-3 h-3" /> APPROVE
+                      <Check className="w-4 h-4" aria-hidden="true" /> Approve order
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleReject(s.setup_id)}
-                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#FF3131]/10 text-[#FF3131] border border-[#FF3131]/30 hover:bg-[#FF3131]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 min-h-11 rounded-md text-xs font-mono font-bold bg-[#FF3131]/10 text-[#FF6B6B] border border-[#FF3131]/30 hover:bg-[#FF3131]/20 transition-all flex items-center justify-center gap-1"
                     >
-                      <X className="w-3 h-3" /> REJECT
+                      <X className="w-4 h-4" aria-hidden="true" /> Reject
                     </button>
                   </div>
                 )}
                 {s.status === "Pending Order Placed" && s.mt5_ticket && (
-                  <div className="flex items-center justify-between mt-2 text-[9px] font-mono">
-                    <span className="text-blue-400">Ticket: {s.mt5_ticket}</span>
+                  <div className="flex items-center justify-between gap-2 mt-3 text-xs font-mono">
+                    <span className="text-blue-400">Ticket {s.mt5_ticket}</span>
                     <button
+                      type="button"
                       onClick={() => handleCancel(s.setup_id)}
-                      className="px-2 py-1 rounded-md text-[9px] font-bold bg-red-500/10 text-red-400 border border-red-500/30"
+                      className="min-h-11 px-4 rounded-md text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/30"
                     >
-                      CANCEL
+                      Cancel order
                     </button>
                   </div>
                 )}
                 {s.rejected_reason && (
-                  <div className="mt-1.5 text-[9px] font-mono text-red-400/70">⚠ {s.rejected_reason}</div>
+                  <div className="mt-2 text-xs text-red-400 break-words">Reason: {s.rejected_reason}</div>
                 )}
               </div>
             ))}
@@ -320,36 +357,39 @@ export default function MarketStructure() {
         )}
       </HudPanel>
 
-      {/* D. RECENT ACTIVITY */}
+      {/* C. RECENT ACTIVITY */}
       <HudPanel label="Recent Activity" accent="#FFCC42">
         {activity.length === 0 ? (
-          <div className="py-4 text-center text-[10px] font-mono text-white/25">No activity yet.</div>
+          <div className="py-4 text-center text-xs text-white/60">{loadError ? "Activity could not be loaded." : "No activity yet."}</div>
         ) : (
-          <div className="space-y-1 max-h-64 overflow-y-auto">
+          <div className="max-h-72 overflow-y-auto">
             {activity.slice(0, 20).map((s) => (
-              <div key={s.id} className="flex items-center justify-between py-1 px-1 text-[9px] font-mono border-b border-white/5">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className={`font-bold ${s.direction === "BUY" ? "text-[#F5C542]/70" : "text-[#FF3131]/70"}`}>
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2 text-xs font-mono border-b border-white/5">
+                <div className="flex flex-wrap items-center gap-x-2">
+                  <span className={`font-bold ${s.direction === "BUY" ? "text-[#F5C542]" : s.direction === "SELL" ? "text-[#FF6B6B]" : "text-white/60"}`}>
                     {s.direction || "--"}
                   </span>
-                  <span className="text-white/40">{s.symbol}</span>
-                  <span className={`font-bold ${STATUS_COLORS[s.status] || "text-white/40"}`}>{s.status}</span>
+                  <span className="text-white/70">{s.symbol}</span>
+                  <span className={`font-bold ${STATUS_COLORS[s.status] || "text-white/60"}`}>{s.status}</span>
                 </div>
-                <span className="text-white/20 flex-shrink-0">
-                  {s.created_date ? new Date(s.created_date).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}
-                </span>
+                <span className="text-white/60">{s.created_date ? dateTime(s.created_date) : ""}</span>
               </div>
             ))}
           </div>
         )}
       </HudPanel>
 
-      {/* SAFETY NOTICE */}
-      <div className="p-3 rounded-xl border border-amber-500/20 bg-amber-500/5">
-        <p className="text-[9px] font-mono text-amber-400/70 leading-relaxed">
-          ⚠ LIVE MODE — Real orders will be sent to MT5 when approved. Default is Manual Confirmation — you approve every order before it's sent.
-        </p>
-      </div>
+      {/* D. SCANNER PRESETS */}
+      <HudPanel label="Saved Presets" accent="#FFCC42">
+        <MarketStructurePresetsBar settings={settings} onApplyPreset={setSettings} />
+      </HudPanel>
+
+      {/* E. SCANNER SETTINGS */}
+      <HudPanel label="Scanner Settings" accent="#F5C542">
+        {!known && loadError
+          ? <p className="py-3 text-xs text-white/60">Settings could not be loaded.</p>
+          : <MarketStructureSettingsEditor settings={settings} onUpdated={setSettings} />}
+      </HudPanel>
       </div>
     </div>
   );
