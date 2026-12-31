@@ -233,8 +233,8 @@ export default function GoldMorningRangeLiveCard() {
     else if (breakout === "Sell pending close" && volUnknown) msg = "SELL breakout forming — awaiting tick volume confirmation.";
     else if (breakout === "Buy pending close" && !volOk) msg = "BUY breakout forming — tick volume below threshold.";
     else if (breakout === "Sell pending close" && !volOk) msg = "SELL breakout forming — tick volume below threshold.";
-    else if (breakout === "Buy pending close") msg = "BUY breakout + volume confirmed — awaiting M5 close / retest.";
-    else if (breakout === "Sell pending close") msg = "SELL breakout + volume confirmed — awaiting M5 close / retest.";
+    else if (breakout === "Buy pending close") msg = "Price is above the range and volume is high enough. The M5 candle has not been checked.";
+    else if (breakout === "Sell pending close") msg = "Price is below the range and volume is high enough. The M5 candle has not been checked.";
     else msg = "Waiting for a confirmed M5 breakout above/below the morning range.";
   }
 
@@ -317,10 +317,10 @@ export default function GoldMorningRangeLiveCard() {
           <StatusRow icon={Box} label="Range Building" value={phase === "building" ? "In progress" : phase === "entry" || phase === "cutoff" ? (rangeOk ? "Complete" : "No data") : "Pending"} tone={phase === "building" ? "warn" : phase === "entry" && rangeOk ? "up" : "neutral"} />
           <StatusRow icon={Clock} label="Entry Window" value={phase === "entry" ? "Open" : "Closed"} tone={phase === "entry" ? "up" : "down"} />
           <StatusRow icon={breakout.startsWith("Buy") ? TrendingUp : breakout.startsWith("Sell") ? TrendingDown : Minus} label="M5 Breakout" value={breakout} tone={breakout.startsWith("Buy") ? "up" : breakout.startsWith("Sell") ? "down" : "neutral"} />
-          <StatusRow icon={BarChart3} label="Tick Volume" value={volUnknown ? "No data" : volOk ? "Confirmed" : "Below avg"} tone={volOk ? "up" : "warn"} />
+          <StatusRow icon={BarChart3} label="Tick Volume" value={volUnknown ? "No data" : !useVol ? "Not used" : volOk ? "High enough" : "Too low"} tone={!useVol || volUnknown ? "neutral" : volOk ? "up" : "warn"} />
           <StatusRow icon={Gauge} label="ATR 14" value={fmt(atr, 3)} tone={atr == null ? "neutral" : atrOk ? "up" : "warn"} />
           <StatusRow icon={Activity} label="Retest Status" value={retest} tone={retest === "At level" ? "up" : "neutral"} />
-          <StatusRow icon={Newspaper} label="News Filter" value={newsBlocked ? "High impact" : "Clear"} tone={newsBlocked ? "down" : "up"} />
+          <StatusRow icon={Newspaper} label="News Filter" value={newsBlocked ? "High impact" : ind?.news_high_impact == null && ind?.high_impact_news == null ? "No data" : "Clear"} tone={newsBlocked ? "down" : "neutral"} />
           <StatusRow icon={Layers} label="Trades Today" value={`${tradesTakenToday} / ${maxTrades}`} tone={capHit ? "down" : "neutral"} />
         </div>
 
@@ -356,7 +356,7 @@ export default function GoldMorningRangeLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">Entry window open — watching for confirmed M5 breakout with volume.</p>
+            <p className="text-xs text-[#9dffd4]">The entry window is open by the clock. No order is placed by this card.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(251,191,36,0.05)", border: "1px solid rgba(251,191,36,0.18)" }}>

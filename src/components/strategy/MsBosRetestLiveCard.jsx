@@ -123,10 +123,10 @@ export default function MsBosRetestLiveCard() {
   const retest = ind?.retest ?? ind?.m5_retest ?? null;               // "in_zone" | "confirmed" | null
   const confirm = ind?.confirmation ?? ind?.confirm_candle ?? null;  // "bullish" | "bearish" | null
 
-  const h1Label = structure === "bullish" ? "Bullish" : structure === "bearish" ? "Bearish" : structure === "range" ? "Range" : "Analyzing";
-  const bosLabel = bos === "bullish" ? "Bullish BOS" : bos === "bearish" ? "Bearish BOS" : "Waiting";
-  const retestLabel = retest === "confirmed" ? "Confirmed" : retest === "in_zone" ? "In Retest Zone" : "Waiting";
-  const confirmLabel = confirm === "bullish" ? "Bullish" : confirm === "bearish" ? "Bearish" : "None";
+  const h1Label = structure === "bullish" ? "Bullish" : structure === "bearish" ? "Bearish" : structure === "range" ? "Range" : "No data";
+  const bosLabel = bos === "bullish" ? "Bullish BOS" : bos === "bearish" ? "Bearish BOS" : "No data";
+  const retestLabel = retest === "confirmed" ? "Confirmed" : retest === "in_zone" ? "In Retest Zone" : "No data";
+  const confirmLabel = confirm === "bullish" ? "Bullish" : confirm === "bearish" ? "Bearish" : "No data";
 
   // risk gates
   const sess = sessionState();
@@ -175,20 +175,20 @@ export default function MsBosRetestLiveCard() {
   else if (openCount >= maxOpen) { modeStatus = "Waiting"; blocked = "Max open trades reached"; }
   else if (tradesToday >= maxDay) { modeStatus = "Waiting"; blocked = "Daily trade cap reached"; }
   else if (h1Label === "Range") { modeStatus = "Waiting"; blocked = "H1 structure range — no clear BOS"; }
-  else if (h1Label === "Analyzing") { modeStatus = "Waiting"; blocked = null; }
+  else if (h1Label === "No data") { modeStatus = "Waiting"; blocked = "MT5 does not send H1 structure data"; }
   else { modeStatus = "Active"; }
 
   // live message
   let msg = "Awaiting market data";
   if (connected) {
-    if (h1Label === "Analyzing") msg = "Analyzing H1 market structure.";
+    if (h1Label === "No data") msg = "No H1 structure data, so this strategy cannot be read right now.";
     else if (h1Label === "Bullish") msg = "Bullish structure detected.";
     else if (h1Label === "Bearish") msg = "Bearish structure detected.";
-    else if (bosLabel === "Waiting") msg = "Waiting for M5 Break of Structure.";
-    else if (retestLabel === "Waiting") msg = "Breakout detected. Waiting for retest.";
+    else if (bosLabel === "No data") msg = "Waiting for M5 Break of Structure.";
+    else if (retestLabel === "No data") msg = "Breakout detected. Waiting for retest.";
     else if (retestLabel === "In Retest Zone") msg = "Retest in progress.";
-    else if (confirmLabel === "Bullish") msg = "Bullish confirmation confirmed. BUY opened.";
-    else if (confirmLabel === "Bearish") msg = "Bearish confirmation confirmed. SELL opened.";
+    else if (confirmLabel === "Bullish") msg = "Bullish confirmation candle seen. No order is placed by this card.";
+    else if (confirmLabel === "Bearish") msg = "Bearish confirmation candle seen. No order is placed by this card.";
     if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}.`;
   }
 
@@ -305,7 +305,7 @@ export default function MsBosRetestLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">Structure + BOS + retest + confirmation aligned — awaiting entry.</p>
+            <p className="text-xs text-[#9dffd4]">H1 structure shows a direction. Check the break, retest and confirmation above.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(139,92,246,0.05)", border: "1px solid rgba(139,92,246,0.18)" }}>

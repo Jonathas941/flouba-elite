@@ -161,9 +161,10 @@ export default function GoldDailyBreakoutLiveCard() {
   const capHit = tradesTakenToday >= maxTrades;
 
   // OCO state
-  let ocoState = "No orders";
-  if (xauOpenCount > 0) ocoState = xauOpen[0]?.direction?.toLowerCase().includes("sell") ? "Sell filled" : "Buy filled";
-  else if (buyStop != null && sellStop != null) ocoState = "Both stops placed";
+  let ocoState = "No levels";
+  if (xauOpenCount > 0) ocoState = "Gold trade open";
+  else if (buyStop != null && sellStop != null) ocoState = "Levels ready";
+  if (failed.includes("open positions")) ocoState = "Unknown";
 
   // Blocked reason
   let blocked = null;
@@ -176,7 +177,7 @@ export default function GoldDailyBreakoutLiveCard() {
   else if (targetReached) { modeStatus = "Blocked"; blocked = "Daily profit target reached"; }
   else if (cooldownActive) { modeStatus = "Blocked"; blocked = "Cooldown active after consecutive losses"; }
   else if (!spreadOk) { modeStatus = "Blocked"; blocked = "Spread too high"; }
-  else if (!atrOk) { modeStatus = "Waiting"; blocked = "ATR volatility too low for breakout"; }
+  else if (!atrOk) { modeStatus = "Waiting"; blocked = atr == null ? "No ATR data from MT5" : "ATR volatility too low for breakout"; }
   else if (rangeOk === false) { modeStatus = "Waiting"; blocked = `Prev-day range invalid (${dayRange != null ? dayRange.toFixed(1) : "--"} pts)`; }
   else if (xauOpenCount > 0) { modeStatus = "Active"; blocked = null; }
   else if (capHit) { modeStatus = "Blocked"; blocked = "Daily trade cap reached (1/day)"; }
@@ -184,10 +185,10 @@ export default function GoldDailyBreakoutLiveCard() {
 
   let msg = "Awaiting market data";
   if (connected) {
-    if (ocoState === "Buy filled" || ocoState === "Sell filled") msg = `${ocoState} — managing position, OCO cancelled the opposite stop.`;
+    if (xauOpenCount > 0) msg = "A gold trade is open. It may come from another source.";
     else if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}.`;
-    else if (buyStop != null && sellStop != null) msg = `Buy Stop ${buyStop.toFixed(2)} / Sell Stop ${sellStop.toFixed(2)} placed — OCO armed. Waiting for trigger.`;
-    else msg = "Waiting for previous-day D1 high/low levels from the bridge.";
+    else if (buyStop != null && sellStop != null) msg = `Levels to watch: ${buyStop.toFixed(2)} above and ${sellStop.toFixed(2)} below. No order is placed by this card.`;
+    else msg = "MT5 has not sent yesterday's high and low.";
   }
 
   // Planned trade (illustrative based on current levels)
@@ -217,7 +218,7 @@ export default function GoldDailyBreakoutLiveCard() {
             </div>
             <div>
               <h3 className="font-heading text-sm font-black text-white tracking-wide leading-tight">{STRATEGY_NAME}</h3>
-              <p className="text-xs text-white/60">{PAIR} · D1 levels · OCO pending stops</p>
+              <p className="text-xs text-white/60">{PAIR} · Yesterday&apos;s high and low</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -234,7 +235,7 @@ export default function GoldDailyBreakoutLiveCard() {
           {loading ? <Loader2 className="w-4 h-4 text-yellow-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-yellow-300" /> : <Activity className="w-4 h-4 text-amber-300" />}
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Active" ? "#ffce4d" : modeStatus === "Blocked" ? "#ff9d9d" : "#fcd34d" }}>
-              {modeStatus === "Active" ? "GOLD DAILY BREAKOUT ACTIVE" : `GOLD DAILY BREAKOUT: ${MODE_LABEL[modeStatus]}`}
+              GOLD DAILY BREAKOUT: {MODE_LABEL[modeStatus]}
             </p>
             <p className="text-xs text-white/85">{msg}</p>
           </div>
@@ -253,14 +254,14 @@ export default function GoldDailyBreakoutLiveCard() {
           <Chip label="Prev-Day Low" value={fmt(pdl, 2)} tone="down" />
         </div>
         <div className="grid grid-cols-3 gap-2 px-4 pt-2">
-          <Chip label="Buy Stop" value={fmt(buyStop, 2)} tone="up" />
-          <Chip label="Sell Stop" value={fmt(sellStop, 2)} tone="down" />
+          <Chip label="Buy level" value={fmt(buyStop, 2)} tone="up" />
+          <Chip label="Sell level" value={fmt(sellStop, 2)} tone="down" />
           <Chip label="Current Price" value={fmt(price, 2)} tone="cool" />
         </div>
 
         {/* Status rows */}
         <div className="px-4 pt-3 space-y-1.5">
-          <StatusRow icon={Link2} label="OCO State" value={ocoState} tone={ocoState.includes("filled") ? "up" : "cool"} />
+          <StatusRow icon={Link2} label="Setup" value={ocoState} tone={ocoState === "Levels ready" ? "cool" : "neutral"} />
           <StatusRow icon={Gauge} label="ATR 14" value={fmt(atr, 3)} tone={atr == null ? "neutral" : atrOk ? "up" : "warn"} />
           <StatusRow icon={Activity} label="Spread (pts)" value={spread == null ? "--" : spread} tone={!spreadOk ? "down" : "neutral"} />
           <StatusRow icon={Clock} label="XAUUSD Open Positions" value={xauOpenCount} tone={xauOpenCount > 0 ? "warn" : "up"} />
@@ -271,12 +272,12 @@ export default function GoldDailyBreakoutLiveCard() {
         {planned && (
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(255,206,77,0.06)", border: "1px solid rgba(255,206,77,0.2)" }}>
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-heading tracking-wider text-yellow-300">PLANNED BUY STOP</p>
+              <p className="text-[11px] font-heading tracking-wider text-yellow-300">EXAMPLE BUY LEVELS, NOT AN ORDER</p>
               <span className="text-[11px] font-heading font-bold text-[#FFD77A]">{planned.dir}</span>
             </div>
-            <StatusRow icon={Crosshair} label="Entry (Buy Stop)" value={fmt(planned.entry, 2)} tone="cool" />
+            <StatusRow icon={Crosshair} label="Entry" value={fmt(planned.entry, 2)} tone="cool" />
             <StatusRow icon={Lock} label="Stop Loss" value={fmt(planned.sl, 2)} tone="down" />
-            <StatusRow icon={Target} label="Take Profit (2R)" value={fmt(planned.tp, 2)} tone="up" />
+            <StatusRow icon={Target} label="Take Profit" value={fmt(planned.tp, 2)} tone="up" />
             <StatusRow icon={Activity} label="Risk Distance" value={fmt(planned.risk, 2)} tone="warn" />
             <StatusRow icon={Gauge} label="Risk : Reward" value={`1 : ${planned.rr}`} tone="up" />
           </div>
@@ -299,7 +300,7 @@ export default function GoldDailyBreakoutLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,206,77,0.08)", border: "1px solid rgba(255,206,77,0.25)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
-            <p className="text-xs text-[#fde68a]">Gold Daily Breakout active — OCO pending stops armed on previous-day high/low.</p>
+            <p className="text-xs text-[#fde68a]">This strategy&apos;s conditions allow a setup. No order is placed by this card.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(251,191,36,0.05)", border: "1px solid rgba(251,191,36,0.18)" }}>

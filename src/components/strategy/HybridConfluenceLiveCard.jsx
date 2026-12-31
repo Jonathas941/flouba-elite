@@ -181,7 +181,7 @@ export default function HybridConfluenceLiveCard() {
 
   // --- SMC LIQUIDITY SWEEP LAYER ---
   let sweepOk = false;
-  let sweepLabel = "Waiting";
+  let sweepLabel = "No data";
   if (sweep === "bullish" || sweep === "bearish") {
     sweepOk = true;
     sweepLabel = sweep === "bullish" ? "Bullish Sweep" : "Bearish Sweep";
@@ -190,7 +190,7 @@ export default function HybridConfluenceLiveCard() {
 
   // --- ENGULFING CONFIRMATION ---
   let engulfOk = false;
-  let engulfLabel = "Waiting";
+  let engulfLabel = "No data";
   if (engulf === "bullish" || engulf === "bearish") {
     engulfOk = true;
     engulfLabel = engulf === "bullish" ? "Bullish" : "Bearish";
@@ -267,7 +267,7 @@ export default function HybridConfluenceLiveCard() {
   else if (!sess.open) { modeStatus = "Blocked"; blocked = sess.reason; }
   else if (!spreadOk) { modeStatus = "Blocked"; blocked = "Spread too high"; }
   else if (openCount >= maxPos) { modeStatus = "Waiting"; blocked = "Maximum positions reached"; }
-  else if (trendDir === "Neutral" || trendDir.startsWith("Weak")) { modeStatus = "Waiting"; blocked = "Trend flat — EMAs too close or crossing"; }
+  else if (trendDir === "Neutral" || trendDir.startsWith("Weak")) { modeStatus = "Waiting"; blocked = allEma ? "Trend flat, averages too close or crossing" : "No EMA 6 and EMA 25 data from MT5"; }
   else if (!allLayers || !scorePass) { modeStatus = "Waiting"; blocked = "Confirmation layers incomplete"; }
   else { modeStatus = "Active"; }
 
@@ -291,10 +291,10 @@ export default function HybridConfluenceLiveCard() {
   let msg = "Awaiting market data";
   if (connected) {
     if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}`;
-    else if (modeStatus === "Active") msg = `Hybrid ${trendDir} confluence confirmed — ${totalScore}/100. Entry valid.`;
+    else if (modeStatus === "Active") msg = `All layers agree (${trendDir.toLowerCase()}), ${totalScore}/100. No order is placed by this card.`;
     else if (trendOk && pullbackOk && !sweepOk) msg = `Trend + pullback aligned. Waiting for liquidity sweep confirmation.`;
     else if (trendOk && !pullbackOk) msg = pullbackLabel === "Too Deep" ? "Pullback too deep beyond EMA 50." : "Trend confirmed. Waiting for pullback into EMA 20 zone.";
-    else if (!trendOk) msg = "Trend layer incomplete — EMAs not aligned or ATR too low.";
+    else if (!trendOk) msg = allEma ? "The averages are not aligned or ATR is too low." : "MT5 does not send every average this strategy needs.";
     else msg = "Confirmation layers incomplete — standing by.";
   }
 
@@ -358,7 +358,7 @@ export default function HybridConfluenceLiveCard() {
 
         {/* Trend + pullback status */}
         <div className="px-4 pt-3 space-y-1.5">
-          <StatusRow icon={trendDir === "Bullish" ? TrendingUp : trendDir === "Bearish" ? TrendingDown : Minus} label="Trend Direction" value={trendDir} tone={trendOk ? (trendDir === "Bullish" ? "up" : "down") : "neutral"} />
+          <StatusRow icon={trendDir === "Bullish" ? TrendingUp : trendDir === "Bearish" ? TrendingDown : Minus} label="Trend Direction" value={allEma ? trendDir : "No data"} tone={trendOk ? (trendDir === "Bullish" ? "up" : "down") : "neutral"} />
           <StatusRow icon={Waves} label="Pullback Status" value={pullbackLabel} tone={pullbackOk ? "up" : "neutral"} />
           <StatusRow icon={ScanLine} label="Liquidity Sweep" value={sweepLabel} tone={sweepOk ? (sweep === "bullish" ? "up" : "down") : "neutral"} />
           <StatusRow icon={Activity} label="Engulfing" value={engulfLabel} tone={engulfOk ? (engulf === "bullish" ? "up" : "down") : "neutral"} />
@@ -367,7 +367,7 @@ export default function HybridConfluenceLiveCard() {
         {/* Confluence scoring */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-2" style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.18)" }}>
           <div className="flex items-center justify-between mb-1">
-            <p className="text-[11px] font-heading tracking-wider text-cyan-300">CONFLUENCE SCORE</p>
+            <p className="text-[11px] font-heading tracking-wider text-cyan-300">REFERENCE SCORE</p>
             <p className="text-[12px] font-heading font-black" style={{ color: totalScore >= minScore ? "#FFD77A" : totalScore >= 50 ? "#ffce4d" : "#ff6b6b" }}>
               {totalScore}/{minScore} min
             </p>
@@ -381,7 +381,7 @@ export default function HybridConfluenceLiveCard() {
 
         {/* Strategy layers confirmed */}
         <div className="px-4 pt-3">
-          <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Confirmation Layers</p>
+          <p className="text-xs text-white/60 mb-2">Confirmation Layers</p>
           <div className="space-y-1.5">
             {layers.map((l, i) => (
               <div key={i} className="flex items-center gap-2">
@@ -396,7 +396,7 @@ export default function HybridConfluenceLiveCard() {
         <div className="px-4 pt-3 space-y-1.5">
           <StatusRow icon={Layers} label="Open Positions" value={`${openCount} / ${maxPos}`} tone={openCount >= maxPos ? "warn" : "neutral"} />
           <StatusRow icon={Gauge} label="Recovery Status" value={recoveryCount > 0 ? `${recoveryCount} active` : "None"} tone={recoveryCount > 0 ? "warn" : "neutral"} />
-          <StatusRow icon={Lock} label="Recovery Allowed" value={openCount === 0 ? "—" : recoveryAllowed ? "Yes" : "No"} tone={openCount === 0 ? "neutral" : recoveryAllowed ? "up" : "down"} />
+          <StatusRow icon={Lock} label="Recovery rules met" value={openCount === 0 ? "—" : recoveryAllowed ? "Yes" : "No"} tone={openCount === 0 ? "neutral" : recoveryAllowed ? "up" : "down"} />
           <StatusRow icon={Target} label="Basket Floating P&L" value={failed.includes("open positions") ? "--" : money(basketPnL)} tone={basketPnL > 0 ? "up" : basketPnL < 0 ? "down" : "neutral"} />
         </div>
 
@@ -428,12 +428,12 @@ export default function HybridConfluenceLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">All confirmation layers agree — high-quality {trendDir.toLowerCase()} entry valid.</p>
+            <p className="text-xs text-[#9dffd4]">All layers agree. This does not mean the trade would win.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.18)" }}>
             <Activity className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-            <p className="text-xs text-white/80">{blocked ? `${blocked} — awaiting confluence.` : "Scanning for multi-strategy confluence."}</p>
+            <p className="text-xs text-white/80">{blocked ? `${blocked}.` : "Scanning for multi-strategy confluence."}</p>
           </div>
         )}
 

@@ -203,10 +203,10 @@ export default function GoldMeanReversionLiveCard() {
   let msg = "Awaiting market data";
   if (connected) {
     if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}.`;
-    else if (planned) msg = `${planned.dir} signal — RSI ${rsi2 != null ? rsi2.toFixed(1) : "--"}${buyAllowed ? " < " + rsiThresh : sellAllowed ? " > " + (100 - rsiThresh) : ""}, BB touch confirmed.`;
-    else if (trendFilterOn && trendUp === false) msg = "H4 trend is DOWN — only SELL signals active. Waiting for overbought.";
-    else if (trendFilterOn && trendUp === true) msg = "H4 trend is UP — only BUY signals active. Waiting for oversold.";
-    else if (rsi == null && bbLower == null) msg = "EA indicator feed incomplete — RSI/BB not published yet.";
+    else if (planned) msg = `${planned.dir} signal — RSI ${rsi2 != null ? rsi2.toFixed(1) : "--"}${buyAllowed ? " < " + rsiThresh : sellAllowed ? " > " + (100 - rsiThresh) : ""}. RSI(14) is used in place of RSI(2). No order is placed by this card.`;
+    else if (trendFilterOn && trendUp === false) msg = "Price is below EMA 200, so only sell setups are watched.";
+    else if (trendFilterOn && trendUp === true) msg = "Price is above EMA 200, so only buy setups are watched.";
+    else if (rsi == null && bbLower == null) msg = "MT5 does not send the RSI and Bollinger data this strategy needs.";
     else msg = "Scanning for RSI + Bollinger Band mean-reversion entry.";
   }
 
@@ -243,7 +243,7 @@ export default function GoldMeanReversionLiveCard() {
           {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-amber-300" /> : <Activity className="w-4 h-4 text-amber-300" />}
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Active" ? "#ffce4d" : modeStatus === "Blocked" ? "#ff9d9d" : "#fcd34d" }}>
-              {modeStatus === "Active" ? "GOLD MEAN REVERSION ACTIVE" : `GOLD MEAN REVERSION: ${MODE_LABEL[modeStatus]}`}
+              GOLD MEAN REVERSION: {MODE_LABEL[modeStatus]}
             </p>
             <p className="text-xs text-white/85">{msg}</p>
           </div>
@@ -252,28 +252,28 @@ export default function GoldMeanReversionLiveCard() {
         {/* Time + session */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
           <Chip label="Current UTC Time" value={utcTimeStr} tone="cool" />
-          <Chip label="Session" value={inSession ? "Active" : "Closed"} tone={inSession ? "up" : "down"} />
+          <Chip label="Session" value={inSession ? "Open" : "Outside hours"} tone={inSession ? "up" : "down"} />
         </div>
 
         {/* Indicators */}
         <div className="grid grid-cols-3 gap-2 px-4 pt-2">
-          <Chip label="RSI(2)" value={rsi2 != null ? fmt(rsi2, 1) + " (14)" : "EA N/A"} tone={rsi2 != null && rsi2 < rsiThresh ? "up" : rsi2 != null && rsi2 > 100 - rsiThresh ? "down" : "neutral"} />
+          <Chip label="RSI(14)" value={rsi2 != null ? fmt(rsi2, 1) : "No data"} tone={rsi2 != null && rsi2 < rsiThresh ? "up" : rsi2 != null && rsi2 > 100 - rsiThresh ? "down" : "neutral"} />
           <Chip label="ATR(14)" value={fmt(atr, 3)} tone="cool" />
           <Chip label="Price" value={fmt(price, 2)} tone="cool" />
         </div>
         <div className="grid grid-cols-3 gap-2 px-4 pt-2">
-          <Chip label="BB Lower" value={bbLower != null ? fmt(bbLower, 2) : "EA N/A"} tone="up" />
-          <Chip label="BB Upper" value={bbUpper != null ? fmt(bbUpper, 2) : "EA N/A"} tone="down" />
+          <Chip label="BB Lower" value={bbLower != null ? fmt(bbLower, 2) : "No data"} tone={bbLower != null ? "up" : "neutral"} />
+          <Chip label="BB Upper" value={bbUpper != null ? fmt(bbUpper, 2) : "No data"} tone={bbUpper != null ? "down" : "neutral"} />
           <Chip label="EMA200" value={fmt(ema200H4, 2)} tone={trendUp === true ? "up" : trendUp === false ? "down" : "neutral"} />
         </div>
 
         {/* Status rows */}
         <div className="px-4 pt-3 space-y-1.5">
-          <StatusRow icon={trendUp === true ? TrendingUp : trendUp === false ? TrendingDown : Activity} label="H4 Trend" value={trendUp === true ? "Bullish" : trendUp === false ? "Bearish" : "--"} tone={trendUp === true ? "up" : trendUp === false ? "down" : "neutral"} />
-          <StatusRow icon={Activity} label="BUY Signal" value={buySignal ? "Active" : "No"} tone={buySignal ? "up" : "neutral"} />
-          <StatusRow icon={Activity} label="SELL Signal" value={sellSignal ? "Active" : "No"} tone={sellSignal ? "down" : "neutral"} />
+          <StatusRow icon={trendUp === true ? TrendingUp : trendUp === false ? TrendingDown : Activity} label="Price vs EMA 200" value={trendUp === true ? "Above" : trendUp === false ? "Below" : "--"} tone={trendUp === true ? "up" : trendUp === false ? "down" : "neutral"} />
+          <StatusRow icon={Activity} label="Buy conditions" value={buySignal ? "Met" : rsi2 == null || (entryMode !== "rsi" && bbLower == null) ? "No data" : "Not met"} tone={buySignal ? "up" : "neutral"} />
+          <StatusRow icon={Activity} label="Sell conditions" value={sellSignal ? "Met" : rsi2 == null || (entryMode !== "rsi" && bbUpper == null) ? "No data" : "Not met"} tone={sellSignal ? "down" : "neutral"} />
           <StatusRow icon={Activity} label="Spread (pts)" value={spread == null ? "--" : spread} tone={!spreadOk ? "down" : "neutral"} />
-          <StatusRow icon={Clock} label="XAUUSD Open Positions" value={xauOpenCount} tone={xauOpenCount > 0 ? "warn" : "up"} />
+          <StatusRow icon={Clock} label="Open gold trades" value={failed.includes("open positions") ? "--" : xauOpenCount} tone={xauOpenCount > 0 ? "warn" : "neutral"} />
           <StatusRow icon={Gauge} label="Trades Today" value={`${tradesTakenToday} / ${maxTrades}`} tone={capHit ? "down" : "neutral"} />
         </div>
 
@@ -281,7 +281,7 @@ export default function GoldMeanReversionLiveCard() {
         {planned && (
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: planned.dir === "BUY" ? "rgba(0,255,157,0.06)" : "rgba(255,77,77,0.06)", border: `1px solid ${planned.dir === "BUY" ? "rgba(0,255,157,0.2)" : "rgba(255,77,77,0.2)"}` }}>
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-heading tracking-wider text-amber-300">PLANNED {planned.dir}</p>
+              <p className="text-[11px] font-heading tracking-wider text-amber-300">EXAMPLE LEVELS, NOT AN ORDER</p>
               <span className={`text-[11px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
             </div>
             <StatusRow icon={Activity} label="Entry" value={fmt(planned.entry, 2)} tone="cool" />
@@ -310,7 +310,7 @@ export default function GoldMeanReversionLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,206,77,0.08)", border: "1px solid rgba(255,206,77,0.25)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <p className="text-xs text-[#fde68a]">Gold Mean Reversion active — scanning for RSI(2) + BB entry signals.</p>
+            <p className="text-xs text-[#fde68a]">Nothing in this strategy&apos;s rules blocks a setup. No order is placed by this card.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(251,191,36,0.05)", border: "1px solid rgba(251,191,36,0.18)" }}>

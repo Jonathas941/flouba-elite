@@ -123,7 +123,7 @@ export default function SwingPullbackLiveCard() {
 
   // EMA slope (needs scanner-provided prior EMA; otherwise unavailable)
   const slope = ind?.ema_slope ?? ind?.slope ?? null;
-  const slopeLabel = slope == null ? "Awaiting" : slope > 0 ? "Up" : slope < 0 ? "Down" : "Flat";
+  const slopeLabel = slope == null ? "No data" : slope > 0 ? "Up" : slope < 0 ? "Down" : "Flat";
 
   // Pullback zone
   let pullback = "Waiting";
@@ -138,7 +138,7 @@ export default function SwingPullbackLiveCard() {
   const engulf = !connected ? "--"
     : engulfRaw === "bullish" ? "Bullish Confirmed"
     : engulfRaw === "bearish" ? "Bearish Confirmed"
-    : "Waiting";
+    : engulfRaw == null ? "No data" : "Waiting";
 
   // Consecutive losses + cooldown from closed trades
   let consecLosses = 0;
@@ -168,7 +168,7 @@ export default function SwingPullbackLiveCard() {
   const openCount = positions.filter((p) => (p.symbol || "").toUpperCase() === "XAUUSD").length;
 
   // Trade status + blocked reason
-  let tradeStatus = "Ready";
+  let tradeStatus = "Conditions open";
   let blocked = null;
   if (!connected) { tradeStatus = "Blocked"; blocked = "MT5 not connected"; }
   else if (cooldownActive) { tradeStatus = "Cooldown"; blocked = "Cooldown active after consecutive losses"; }
@@ -176,15 +176,15 @@ export default function SwingPullbackLiveCard() {
   else if (spread != null && spread > (s.swing_max_spread_points ?? 30)) { tradeStatus = "Blocked"; blocked = "Spread too high"; }
   else if (balance > 0 && dailyLossPct <= -(s.swing_max_daily_loss_pct ?? 2)) { tradeStatus = "Blocked"; blocked = "Daily loss limit reached"; }
   else if (openCount >= (s.swing_max_open_trades ?? 2)) { tradeStatus = "Open Position"; blocked = "Maximum open trades reached"; }
-  else if (trend === "Neutral") { tradeStatus = "Blocked"; blocked = "Trend neutral — no direction"; }
+  else if (trend === "Neutral") { tradeStatus = "Blocked"; blocked = emaFast == null || emaSlow == null ? "No moving average data from MT5" : "Trend neutral, no direction"; }
 
   // Live message
   let msg = "Awaiting market data";
   if (connected) {
     if (blocked) msg = `Blocked: ${blocked.toLowerCase()}`;
-    else if (pullback === "In Zone" && engulf === "Bullish Confirmed") msg = "Bullish engulfing confirmed — BUY setup valid";
-    else if (pullback === "In Zone" && engulf === "Bearish Confirmed") msg = "Bearish engulfing confirmed — SELL setup valid";
-    else if (pullback === "In Zone") msg = trend === "Bullish" ? "Waiting for bullish pullback" : "Waiting for bearish pullback";
+    else if (pullback === "In Zone" && engulf === "Bullish Confirmed") msg = "Pullback and bullish engulfing candle seen";
+    else if (pullback === "In Zone" && engulf === "Bearish Confirmed") msg = "Pullback and bearish engulfing candle seen";
+    else if (pullback === "In Zone") msg = "Price is in the pullback zone. Waiting for a confirmation candle";
     else if (trend === "Bullish") msg = "EMA trend bullish — waiting for pullback to EMA 20";
     else if (trend === "Bearish") msg = "EMA trend bearish — waiting for pullback to EMA 20";
     else msg = "Trend neutral — standing by";
@@ -235,7 +235,7 @@ export default function SwingPullbackLiveCard() {
           <StatusRow icon={Layers} label="EMA Slope" value={slopeLabel} tone={slopeLabel === "Up" ? "up" : slopeLabel === "Down" ? "down" : "neutral"} />
           <StatusRow icon={Waves} label="Pullback Status" value={pullback} tone={pullback === "In Zone" ? "warn" : "neutral"} />
           <StatusRow icon={Activity} label="Engulfing" value={engulf} tone={engulf.includes("Bullish") ? "up" : engulf.includes("Bearish") ? "down" : "neutral"} />
-          <StatusRow icon={Target} label="Trade Status" value={tradeStatus} tone={tradeStatus === "Ready" ? "up" : tradeStatus === "Cooldown" ? "warn" : "down"} />
+          <StatusRow icon={Target} label="Trade Status" value={tradeStatus} tone={tradeStatus === "Conditions open" ? "up" : tradeStatus === "Waiting" ? "neutral" : tradeStatus === "Cooldown" ? "warn" : "down"} />
         </div>
 
         {/* Protection grid */}
@@ -283,7 +283,7 @@ export default function SwingPullbackLiveCard() {
         {!blocked && connected && (
           <div className="mx-4 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">Engine ready — scanning closed candles for valid setups.</p>
+            <p className="text-xs text-[#9dffd4]">Nothing in this strategy&apos;s rules blocks a setup. No order is placed by this card.</p>
           </div>
         )}
       </GlassCard>

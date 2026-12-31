@@ -214,8 +214,8 @@ export default function NqKillZoneLiveCard() {
     if (phase === "building") msg = "Building London Kill Zone range.";
     else if (phase === "pre") msg = "Range starts at 03:00 AM ET.";
     else if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}.`;
-    else if (breakout === "Buy pending close") msg = "BUY breakout confirmed above Kill Zone — awaiting M5 close.";
-    else if (breakout === "Sell pending close") msg = "SELL breakout confirmed below Kill Zone — awaiting M5 close.";
+    else if (breakout === "Buy pending close") msg = "Price is above the Kill Zone. The M5 candle has not closed yet.";
+    else if (breakout === "Sell pending close") msg = "Price is below the Kill Zone. The M5 candle has not closed yet.";
     else msg = "Waiting for a confirmed M5 breakout.";
   }
 
@@ -336,7 +336,7 @@ export default function NqKillZoneLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">Entry window open — watching for confirmed M5 breakout close.</p>
+            <p className="text-xs text-[#9dffd4]">The entry window is open by the clock. No order is placed by this card.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(99,102,241,0.05)", border: "1px solid rgba(99,102,241,0.18)" }}>

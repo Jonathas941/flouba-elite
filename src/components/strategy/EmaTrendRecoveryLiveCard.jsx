@@ -106,6 +106,8 @@ export default function EmaTrendRecoveryLiveCard() {
   }, []);
 
   const s = settings || {};
+  // MT5 may only send EMA 20 and 50. The label must name the averages really shown.
+  const hasOwnEmas = (ind?.ema_6 ?? ind?.ema6) != null && (ind?.ema_25 ?? ind?.ema25) != null;
   const emaFast = ind?.ema_6 ?? ind?.ema6 ?? ind?.ema_20 ?? ind?.ema20 ?? null;
   const emaSlow = ind?.ema_25 ?? ind?.ema25 ?? ind?.ema_50 ?? ind?.ema50 ?? null;
   const atr = ind?.atr_14 ?? ind?.atr14 ?? ind?.atr ?? null;
@@ -154,12 +156,14 @@ export default function EmaTrendRecoveryLiveCard() {
 
   // Daily realized from closed trades today
   const [realizedToday, setRealizedToday] = useState(0);
+  const [tradesFailed, setTradesFailed] = useState(false);
   useEffect(() => {
     base44.entities.Trade.list("-closed_at", 30).then((tr) => {
       const todayKey = new Date().toDateString();
       const sum = (tr || []).filter((t) => t.closed_at && new Date(t.closed_at).toDateString() === todayKey).reduce((a, t) => a + (t.profit ?? 0), 0);
       setRealizedToday(sum);
-    }).catch(() => {});
+      setTradesFailed(false);
+    }).catch(() => setTradesFailed(true));
   }, [loading]);
 
   const dailyTarget = s.daily_profit_target_amount ?? s.daily_profit_target ?? 100;
@@ -186,19 +190,20 @@ export default function EmaTrendRecoveryLiveCard() {
   // Live message
   let msg = "Awaiting market data";
   if (connected) {
-    if (equityStopHit) msg = "Equity protection activated. Closing positions.";
-    else if (targetReached) msg = "Daily target reached. New trading disabled.";
+    if (equityStopHit) msg = "Equity is below this strategy's stop level.";
+    else if (targetReached) msg = "Daily target reached.";
     else if (!sess.open) msg = `No new entries — ${sess.reason || "session closed"}.`;
-    else if (openCount >= 2 && basketPnL >= (s.tpr_basket_profit_target ?? 10)) msg = "Basket target reached. Closing all positions.";
-    else if (trend === "Bullish") msg = "Strong bullish EMA trend detected.";
-    else if (trend === "Bearish") msg = "Strong bearish EMA trend detected.";
+    else if (openCount >= 2 && basketPnL >= (s.tpr_basket_profit_target ?? 10)) msg = "Open trades have reached this strategy's profit target. This card does not close them.";
+    else if (trend === "Bullish") msg = "The averages point up.";
+    else if (trend === "Bearish") msg = "The averages point down.";
     else if (openCount >= 1) msg = recoveryAllowed ? "Recovery window monitoring — trend still valid." : `Recovery blocked: ${(recoveryReason || "").toLowerCase()}`;
-    else msg = "Trend neutral — standing by for EMA alignment.";
+    else msg = emaFast == null || emaSlow == null ? "No moving average data from MT5." : "No clear trend.";
   }
+  if (loading) { msg = "Loading live data…"; recoveryAllowed = false; recoveryReason = "Loading live data"; }
 
-  const closedToday = loading || failed.includes("closed trades") ? "--" : money(realizedToday);
+  const closedToday = loading || tradesFailed ? "--" : money(realizedToday);
   const fmt = (v, d = 2) => (v == null ? "--" : Number(v).toFixed(d));
-  const blocked = !connected || equityStopHit || dailyLossHit || targetReached || !sess.open || trend === "Neutral" || trend.startsWith("Weak");
+  const blocked = loading ? false : !connected || equityStopHit || dailyLossHit || targetReached || !sess.open || trend === "Neutral" || trend.startsWith("Weak");
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -220,7 +225,7 @@ export default function EmaTrendRecoveryLiveCard() {
           </div>
         </div>
 
-        <MonitorNotice failed={failed} onRetry={load} />
+        <MonitorNotice failed={tradesFailed ? [...failed, "closed trades"] : failed} onRetry={load} />
 
         {/* Live message banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
@@ -231,8 +236,8 @@ export default function EmaTrendRecoveryLiveCard() {
 
         {/* Indicator grid */}
         <div className="grid grid-cols-3 gap-2 px-4 pt-3">
-          <Chip label="EMA Fast" value={fmt(emaFast, connected ? 2 : 0)} tone={trend === "Bullish" ? "up" : trend === "Bearish" ? "down" : "neutral"} />
-          <Chip label="EMA Slow" value={fmt(emaSlow, connected ? 2 : 0)} tone="neutral" />
+          <Chip label={hasOwnEmas ? "EMA 6" : "EMA 20"} value={fmt(emaFast, connected ? 2 : 0)} tone={trend === "Bullish" ? "up" : trend === "Bearish" ? "down" : "neutral"} />
+          <Chip label={hasOwnEmas ? "EMA 25" : "EMA 50"} value={fmt(emaSlow, connected ? 2 : 0)} tone="neutral" />
           <Chip label="ATR 14" value={fmt(atr, 3)} tone="cool" />
         </div>
 
@@ -247,7 +252,7 @@ export default function EmaTrendRecoveryLiveCard() {
           <StatusRow icon={Target} label="Basket Avg Entry" value={fmt(basketAvg, 2)} tone="neutral" />
           <StatusRow icon={Target} label="Basket Floating P&L" value={failed.includes("open positions") ? "--" : money(basketPnL)} tone={basketPnL > 0 ? "up" : basketPnL < 0 ? "down" : "neutral"} />
           <StatusRow icon={ShieldAlert} label="Equity Stop Level" value={equityStopLevel != null ? `$${fmt(equityStopLevel, 2)}` : "--"} tone={equityStopHit ? "down" : "warn"} />
-          <StatusRow icon={Lock} label="Recovery Allowed" value={recoveryAllowed ? "Yes" : "No"} tone={recoveryAllowed ? "up" : "down"} />
+          <StatusRow icon={Lock} label="Recovery rules met" value={loading ? "--" : recoveryAllowed ? "Yes" : "No"} tone={recoveryAllowed ? "up" : "down"} />
         </div>
 
         {/* Protection grid */}
@@ -267,14 +272,14 @@ export default function EmaTrendRecoveryLiveCard() {
           <div className="mt-2 h-2 rounded-full bg-white/8 overflow-hidden">
             <motion.div className="h-full rounded-full" style={{ background: targetReached ? "#ffce4d" : "linear-gradient(90deg,#ffce4d,#ff9d4d)" }} animate={{ width: `${targetPct}%` }} transition={{ duration: 0.5 }} />
           </div>
-          {targetReached && <p className="text-[11px] text-amber-300 mt-1.5 font-heading">Daily target reached. New trading disabled.</p>}
+          {targetReached && <p className="text-[11px] text-amber-300 mt-1.5 font-heading">Daily target reached.</p>}
         </div>
 
         {/* Recovery block reason */}
         {recoveryAllowed ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">{openCount === 0 ? "Trend valid — awaiting initial entry confirmation." : "Trend valid — one controlled recovery position permitted."}</p>
+            <p className="text-xs text-[#9dffd4]">{openCount === 0 ? "Trend rules are met. No position is open." : "Trend rules are met for one recovery position."}</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>

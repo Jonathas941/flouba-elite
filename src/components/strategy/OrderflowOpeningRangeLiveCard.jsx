@@ -225,9 +225,9 @@ export default function OrderflowOpeningRangeLiveCard() {
     else if (breakout === "Sell pending close" && volUnknown) msg = "SELL breakout forming — awaiting order-flow confirmation.";
     else if (breakout === "Buy pending close" && !volExpansionOk) msg = "BUY breakout forming — volume participation weak.";
     else if (breakout === "Sell pending close" && !volExpansionOk) msg = "SELL breakout forming — volume participation weak.";
-    else if (breakout === "Buy pending close") msg = "BUY breakout + order flow confirmed — awaiting M5 close / retest.";
-    else if (breakout === "Sell pending close") msg = "SELL breakout + order flow confirmed — awaiting M5 close / retest.";
-    else msg = "Waiting for acceptance, not just breakout.";
+    else if (breakout === "Buy pending close") msg = "Price is above the range and volume is high enough. The M5 candle has not been checked.";
+    else if (breakout === "Sell pending close") msg = "Price is below the range and volume is high enough. The M5 candle has not been checked.";
+    else msg = "Price is inside the opening range.";
   }
 
   // planned trade (illustrative based on current range + price proxy)
@@ -311,7 +311,7 @@ export default function OrderflowOpeningRangeLiveCard() {
           <StatusRow icon={Box} label="Range Building" value={phase === "building" ? "In progress" : phase === "entry" || phase === "cutoff" ? (rangeOk ? "Complete" : "No data") : "Pending"} tone={phase === "building" ? "warn" : phase === "entry" && rangeOk ? "up" : "neutral"} />
           <StatusRow icon={Clock} label="Entry Window" value={phase === "entry" ? "Open" : "Closed"} tone={phase === "entry" ? "up" : "down"} />
           <StatusRow icon={breakout.startsWith("Buy") ? TrendingUp : breakout.startsWith("Sell") ? TrendingDown : Minus} label="Breakout Status" value={breakout} tone={breakout.startsWith("Buy") ? "up" : breakout.startsWith("Sell") ? "down" : "neutral"} />
-          <StatusRow icon={Waves} label="Order-Flow" value={volUnknown ? "No data" : volExpansionOk ? "Confirmed" : "Weak"} tone={volExpansionOk ? "up" : "warn"} />
+          <StatusRow icon={Waves} label="Volume" value={volUnknown ? "No data" : !useOf ? "Not used" : volExpansionOk ? "High enough" : "Too low"} tone={!useOf || volUnknown ? "neutral" : volExpansionOk ? "up" : "warn"} />
           <StatusRow icon={Layers} label="Trades Today" value={`${tradesTakenToday} / ${maxTrades}`} tone={capHit ? "down" : "neutral"} />
           <StatusRow icon={Gauge} label="ATR 14" value={fmt(atr, 2)} tone={atr == null ? "neutral" : atrOk ? "up" : "warn"} />
         </div>
@@ -348,7 +348,7 @@ export default function OrderflowOpeningRangeLiveCard() {
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">Entry window open — waiting for acceptance, not just breakout.</p>
+            <p className="text-xs text-[#9dffd4]">The entry window is open by the clock. No order is placed by this card.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(217,70,239,0.05)", border: "1px solid rgba(217,70,239,0.18)" }}>
