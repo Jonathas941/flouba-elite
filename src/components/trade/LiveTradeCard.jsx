@@ -86,7 +86,7 @@ export default function LiveTradeCard({ trade, onClose }) {
           { label: "SPREAD",  value: spread != null ? String(spread) : "--" },
         ].map(({ label, value }) => (
           <div key={label} className="flex flex-col items-center py-2 px-1">
-            <span className="text-[10px] uppercase tracking-widest text-white/50">{label}</span>
+            <span className="text-[10px] uppercase text-white/60">{label}</span>
             <span className="font-heading text-[11px] font-bold text-white/80 mt-0.5">{value}</span>
           </div>
         ))}
