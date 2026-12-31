@@ -3,8 +3,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { B44, bridgeHeaders, resolveUserApiKey } from '../../shared/mt5Bridge.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const BACKFILL_DAYS = 45; // first sync, while no closed trade is saved yet
-const RECENT_DAYS = 4;    // later syncs
+const USER_DAYS = 45;     // someone opened the Trade Journal: also fills any earlier gap
+const SCHEDULED_DAYS = 4; // frequent scheduled syncs
 
 // The bridge's GET /history is a stub that always returns an empty list. Closed
 // deals are stored per New York day, so read them day by day. Starts at tomorrow:
@@ -112,8 +112,7 @@ Deno.serve(async (req) => {
       // Fetch closed trade history from MT5
       let mt5Trades = [];
       try {
-        const saved = await base44.asServiceRole.entities.Trade.filter({ status: "Closed" }, "-created_date", 1);
-        mt5Trades = await fetchClosedTrades(authHeaders, saved.length ? RECENT_DAYS : BACKFILL_DAYS);
+        mt5Trades = await fetchClosedTrades(authHeaders, useServiceRole ? SCHEDULED_DAYS : USER_DAYS);
       } catch (e) { errors.push(e.message); continue; }
 
       if (!mt5Trades.length) continue;
