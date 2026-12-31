@@ -224,7 +224,7 @@ export default function GoldMorningRangeLiveCard() {
   else { modeStatus = "Active"; }
 
   // live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (phase === "building") msg = "Building Gold Morning Range (08:00–09:30 ET).";
     else if (phase === "pre") msg = "Range starts at 08:00 AM ET.";
@@ -308,7 +308,7 @@ export default function GoldMorningRangeLiveCard() {
         </div>
         <div className="grid grid-cols-3 gap-2 px-4 pt-2">
           <Chip label="Current Price" value={fmt(price, 2)} tone="cool" />
-          <Chip label="Range Size (pts)" value={rangeSize != null ? rangeSize.toFixed(2) : "--"} tone={rangeSizeOk ? "up" : "warn"} />
+          <Chip label="Range size (price)" value={rangeSize != null ? rangeSize.toFixed(2) : "--"} tone={rangeSizeOk ? "up" : "warn"} />
           <Chip label="Spread (pts)" value={spread == null ? "--" : spread} tone={!spreadOk ? "down" : "neutral"} />
         </div>
 

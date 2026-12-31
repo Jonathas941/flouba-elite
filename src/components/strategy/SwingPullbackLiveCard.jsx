@@ -179,7 +179,7 @@ export default function SwingPullbackLiveCard() {
   else if (trend === "Neutral") { tradeStatus = "Blocked"; blocked = emaFast == null || emaSlow == null ? "No moving average data from MT5" : "Trend neutral, no direction"; }
 
   // Live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (blocked) msg = `Blocked: ${blocked.toLowerCase()}`;
     else if (pullback === "In Zone" && engulf === "Bullish Confirmed") msg = "Pullback and bullish engulfing candle seen";

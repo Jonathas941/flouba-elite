@@ -146,7 +146,7 @@ export default function Risk() {
       label={label}
       unit={unit}
       hint={hint}
-      placeholder="Not reported"
+      placeholder="Unknown"
       value={limits?.[key]}
       onChange={(e) => { setJustSaved(false); setLimits((prev) => ({ ...prev, [key]: parseFloat(e.target.value) || 0 })); }}
     />

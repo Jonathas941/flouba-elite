@@ -216,7 +216,7 @@ export default function OrderflowOpeningRangeLiveCard() {
   else { modeStatus = "Active"; }
 
   // live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (phase === "building") msg = "Building Opening Range (09:30–10:00 ET).";
     else if (phase === "pre") msg = "Range starts at 09:30 AM ET.";
@@ -302,7 +302,7 @@ export default function OrderflowOpeningRangeLiveCard() {
         </div>
         <div className="grid grid-cols-3 gap-2 px-4 pt-2">
           <Chip label="Current Price" value={fmt(price, 1)} tone="cool" />
-          <Chip label="Range Size (pts)" value={rangeSize != null ? rangeSize.toFixed(1) : "--"} tone={rangeSizeOk ? "up" : "warn"} />
+          <Chip label="Range size (price)" value={rangeSize != null ? rangeSize.toFixed(1) : "--"} tone={rangeSizeOk ? "up" : "warn"} />
           <Chip label="Spread (pts)" value={spread == null ? "--" : spread} tone={!spreadOk ? "down" : "neutral"} />
         </div>
 

@@ -188,7 +188,7 @@ export default function EmaTrendRecoveryLiveCard() {
   else if (recoveryCount >= (s.tpr_max_recovery_positions ?? 1)) { recoveryAllowed = false; recoveryReason = "Recovery blocked: maximum positions reached"; }
 
   // Live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (equityStopHit) msg = "Equity is below this strategy's stop level.";
     else if (targetReached) msg = "Daily target reached.";

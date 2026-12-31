@@ -135,7 +135,7 @@ export default function RedLineSettingsPanel() {
         </div>
       )}
 
-      <Button onClick={save} disabled={saving} className="w-full h-11 rounded-xl font-heading tracking-widest text-[11px] bg-red-600 hover:bg-red-500">
+      <Button onClick={save} disabled={saving} className="w-full h-11 rounded-xl font-heading tracking-widest text-xs text-white bg-red-600 hover:bg-red-500">
         <Save className="w-3.5 h-3.5 mr-1.5" />
         {saving ? "SAVING…" : "SAVE RED LINE"}
       </Button>

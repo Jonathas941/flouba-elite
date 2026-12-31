@@ -41,9 +41,16 @@ const SCORE_WEIGHTS = [
   ["Support, resistance and liquidity", 10], ["Spread", 5], ["Trading session", 5], ["News", 5],
 ];
 
-function GroupTitle({ title, children }) {
+const GROUPS = [
+  ["trading", "Trading and risk"],
+  ["robot", "Robot controls"],
+  ["strategy", "Strategy and market"],
+  ["tools", "Messages and tools"],
+];
+
+function GroupTitle({ id, title, children }) {
   return (
-    <div className="pt-4">
+    <div id={`settings-${id}`} className="pt-4 scroll-mt-4">
       <h2 className="font-heading text-lg font-bold text-[#F5C542]">{title}</h2>
       <p className="mt-1 text-xs text-white/75 leading-relaxed">{children}</p>
     </div>
@@ -195,10 +202,23 @@ export default function Settings() {
       <MobileHeader title="Bot Settings" subtitle="How the app trades and how much it may risk." />
       <div className="px-4 sm:px-6 lg:px-8 space-y-4">
 
+        <nav aria-label="Settings sections" className="grid grid-cols-2 gap-2">
+          {GROUPS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => document.getElementById(`settings-${id}`)?.scrollIntoView()}
+              className="min-h-[44px] px-2 rounded-xl border border-[#F5C542]/30 bg-white/5 text-xs font-semibold text-white/90"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
         <RiskLimitsNote balance={balance} riskPct={s.risk_percentage} />
 
         {/* ══ Group 1: everything the Save button writes ══ */}
-        <GroupTitle title="Trading and risk">Changes in this part count only after you press Save settings.</GroupTitle>
+        <GroupTitle id="trading" title="Trading and risk">Changes in this part count only after you press Save settings.</GroupTitle>
 
         {/* Trading Mode */}
         <GlassCard>
@@ -310,7 +330,7 @@ export default function Settings() {
         </div>
 
         {/* ══ Group 2: controls that save by themselves ══ */}
-        <GroupTitle title="Robot controls">
+        <GroupTitle id="robot" title="Robot controls">
           These are not covered by the Save button above. Switches here work as soon as you tap them; cards with their own save
           button need that button.{dirty ? " Save your changes above first: switching account or auto-start reloads this page's values." : ""}
         </GroupTitle>
@@ -338,14 +358,14 @@ export default function Settings() {
         <RedLineSettingsPanel />
         <SignalAssistantPanel connected={connected} />
 
-        <GroupTitle title="Strategy and market">Which strategy runs, and what the robot sees now.</GroupTitle>
+        <GroupTitle id="strategy" title="Strategy and market">Which strategy runs, and what the robot sees now.</GroupTitle>
         <StrategyControlCard />
         <StrategyTimeframePanel settings={botSettings} />
         <AdaptiveStrategyPanel connected={connected} settings={botSettings} />
         <EmaIndicatorPanel />
         <TradeManagerCard />
 
-        <GroupTitle title="Messages and tools">Telegram messages, other pages and downloads.</GroupTitle>
+        <GroupTitle id="tools" title="Messages and tools">Telegram messages, other pages and downloads.</GroupTitle>
         <GlassCard>
           <CardTitle title="Telegram messages">Get robot messages on Telegram. Save the chat ID first, then send a test.</CardTitle>
           <Label htmlFor={telegramId} className="text-xs font-semibold text-white/85">Telegram chat ID</Label>

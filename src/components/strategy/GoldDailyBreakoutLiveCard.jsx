@@ -183,7 +183,7 @@ export default function GoldDailyBreakoutLiveCard() {
   else if (capHit) { modeStatus = "Blocked"; blocked = "Daily trade cap reached (1/day)"; }
   else { modeStatus = "Active"; }
 
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (xauOpenCount > 0) msg = "A gold trade is open. It may come from another source.";
     else if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}.`;
@@ -264,7 +264,7 @@ export default function GoldDailyBreakoutLiveCard() {
           <StatusRow icon={Link2} label="Setup" value={ocoState} tone={ocoState === "Levels ready" ? "cool" : "neutral"} />
           <StatusRow icon={Gauge} label="ATR 14" value={fmt(atr, 3)} tone={atr == null ? "neutral" : atrOk ? "up" : "warn"} />
           <StatusRow icon={Activity} label="Spread (pts)" value={spread == null ? "--" : spread} tone={!spreadOk ? "down" : "neutral"} />
-          <StatusRow icon={Clock} label="XAUUSD Open Positions" value={xauOpenCount} tone={xauOpenCount > 0 ? "warn" : "up"} />
+          <StatusRow icon={Clock} label="Open gold trades" value={failed.includes("open positions") ? "--" : xauOpenCount} tone={xauOpenCount > 0 ? "warn" : "neutral"} />
           <StatusRow icon={Layers} label="Trades Today" value={`${tradesTakenToday} / ${maxTrades}`} tone={capHit ? "down" : "neutral"} />
         </div>
 

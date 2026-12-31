@@ -179,7 +179,7 @@ export default function MsBosRetestLiveCard() {
   else { modeStatus = "Active"; }
 
   // live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (h1Label === "No data") msg = "No H1 structure data, so this strategy cannot be read right now.";
     else if (h1Label === "Bullish") msg = "Bullish structure detected.";

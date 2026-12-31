@@ -209,7 +209,7 @@ export default function NqKillZoneLiveCard() {
   else { modeStatus = "Active"; }
 
   // live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (phase === "building") msg = "Building London Kill Zone range.";
     else if (phase === "pre") msg = "Range starts at 03:00 AM ET.";
@@ -291,7 +291,7 @@ export default function NqKillZoneLiveCard() {
           <Chip label="Current Price" value={fmt(price, 1)} tone="cool" />
         </div>
         <div className="grid grid-cols-2 gap-2 px-4 pt-2">
-          <Chip label="Range Size (pts)" value={rangeSize != null ? rangeSize.toFixed(1) : "--"} tone={rangeSizeOk ? "up" : "warn"} />
+          <Chip label="Range size (price)" value={rangeSize != null ? rangeSize.toFixed(1) : "--"} tone={rangeSizeOk ? "up" : "warn"} />
           <Chip label="Spread (pts)" value={spread == null ? "--" : spread} tone={!spreadOk ? "down" : "neutral"} />
         </div>
 

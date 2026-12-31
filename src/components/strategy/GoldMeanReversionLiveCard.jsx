@@ -200,7 +200,7 @@ export default function GoldMeanReversionLiveCard() {
   else if (capHit) { modeStatus = "Blocked"; blocked = "Daily trade cap reached"; }
   else { modeStatus = "Active"; }
 
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}.`;
     else if (planned) msg = `${planned.dir} signal — RSI ${rsi2 != null ? rsi2.toFixed(1) : "--"}${buyAllowed ? " < " + rsiThresh : sellAllowed ? " > " + (100 - rsiThresh) : ""}. RSI(14) is used in place of RSI(2). No order is placed by this card.`;

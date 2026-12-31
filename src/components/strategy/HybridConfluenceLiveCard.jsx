@@ -288,7 +288,7 @@ export default function HybridConfluenceLiveCard() {
   }
 
   // live message
-  let msg = "Awaiting market data";
+  let msg = "No market data yet";
   if (connected) {
     if (blocked && modeStatus === "Blocked") msg = `Blocked: ${blocked.toLowerCase()}`;
     else if (modeStatus === "Active") msg = `All layers agree (${trendDir.toLowerCase()}), ${totalScore}/100. No order is placed by this card.`;
