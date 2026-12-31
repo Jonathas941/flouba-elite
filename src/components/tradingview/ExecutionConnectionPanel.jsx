@@ -236,7 +236,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
         <h2 className="text-sm font-heading font-bold text-white/90 flex items-center gap-2">
           <Shield className="w-3.5 h-3.5" /> Other broker connection
         </h2>
-        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${statusColor(connection?.connection_status)}`}>
+        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${statusColor(connection?.connection_status)}`}>
           {connected && connection.provider_type !== "ctrader" ? "Saved, not tested" : statusLabel}
         </span>
       </div>
@@ -245,7 +245,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
       {error && (
         <div className="flex items-start gap-2 bg-[#FF3131]/10 border border-[#FF3131]/30 rounded-lg p-2.5">
           <AlertTriangle className="w-3.5 h-3.5 text-[#FF3131] mt-0.5 flex-shrink-0" />
-          <p className="text-[10px] text-white/80">{error}</p>
+          <p className="text-[11px] text-white/80">{error}</p>
         </div>
       )}
 
@@ -404,8 +404,8 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                 </button>
               </div>
               <div className="bg-black/30 rounded-lg p-2.5 border border-white/5">
-                <p className="text-[9px] text-white/60 uppercase tracking-wider mb-1">OAuth Redirect URL (auto-generated)</p>
-                <p className="text-[10px] text-[#F5C542] font-mono break-all">{redirectUri}</p>
+                <p className="text-[11px] text-white/60 uppercase tracking-wider mb-1">OAuth Redirect URL (auto-generated)</p>
+                <p className="text-[11px] text-[#F5C542] font-mono break-all">{redirectUri}</p>
               </div>
               <Button onClick={handleConnectCtrader} disabled={oauthLoading} size="sm" className="min-h-11 w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
                 {oauthLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none mr-1" /> : <ExternalLink className="w-3.5 h-3.5 mr-1" />} Connect cTrader Account
@@ -436,7 +436,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                     <p className="text-xs text-white/60">Account #{acct.accountId || acct.account_id || acct.id}</p>
                   </div>
                 </div>
-                <Check className="w-3.5 h-3.5 text-white/20" />
+                <Check className="w-3.5 h-3.5 text-white/50" />
               </button>
             ))
           )}

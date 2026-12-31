@@ -71,11 +71,11 @@ export default function ScannerStatusPanel() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${running ? "bg-green-500/15" : "bg-white/5"}`}>
-            <Zap className={`w-3 h-3 ${running ? "text-green-400" : "text-white/30"}`} />
+            <Zap className={`w-3 h-3 ${running ? "text-green-400" : "text-white/50"}`} />
           </div>
           <p className="font-heading font-bold text-xs text-white uppercase tracking-wider">Scanner Status</p>
         </div>
-        <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-heading font-bold uppercase ${running ? "bg-green-500/10 text-green-400 border border-green-500/25" : "bg-white/5 text-white/30 border border-white/10"}`}>
+        <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-heading font-bold uppercase ${running ? "bg-green-500/10 text-green-400 border border-green-500/25" : "bg-white/5 text-white/50 border border-white/10"}`}>
           <motion.div
             className={`w-1 h-1 rounded-full ${running ? "bg-green-400" : "bg-white/20"}`}
             animate={running ? { scale: [1, 1.8, 1], opacity: [1, 0.3, 1] } : {}}
@@ -100,9 +100,9 @@ export default function ScannerStatusPanel() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        {strategy && <span className="text-[9px] font-heading font-bold px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 uppercase">{strategy.replace(/_/g," ")}</span>}
-        {symbol   && <span className="text-[9px] font-heading font-bold px-2 py-0.5 rounded bg-white/5 border border-white/10 text-white/50">{symbol}</span>}
-        {degraded && <span className="text-[9px] font-heading font-bold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 ">Connected, no indicators yet</span>}
+        {strategy && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 uppercase">{strategy.replace(/_/g," ")}</span>}
+        {symbol   && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-white/5 border border-white/10 text-white/50">{symbol}</span>}
+        {degraded && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 ">Connected, no indicators yet</span>}
         <span className="text-[11px] text-white/60 ml-auto">{lastTick ? `Data from ${lastTick}` : "No market data time"}</span>
       </div>
 

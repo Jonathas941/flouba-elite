@@ -120,7 +120,7 @@ export default function TradeJournal() {
         </div>
       ) : !known ? null : filtered.length === 0 ? (
         <div className="rounded-2xl p-8 text-center" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
-          <Calendar className="w-6 h-6 mx-auto mb-2 text-white/20" />
+          <Calendar className="w-6 h-6 mx-auto mb-2 text-white/50" />
           <p className="text-sm text-white/70">{trades.length ? `No ${filter.toLowerCase()} in this list` : "No closed trades yet"}</p>
           {!trades.length && <p className="text-xs text-white/50 mt-1">Closed trades will appear here with their date and time.</p>}
         </div>
@@ -150,11 +150,11 @@ export default function TradeJournal() {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-0.5">
                     <span className="text-xs font-heading font-bold text-white">{t.pair || "--"}</span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded font-heading tracking-wider"
+                    <span className="text-[11px] px-1.5 py-0.5 rounded font-heading tracking-wider"
                       style={{ background: "rgba(255,255,255,0.08)", color: "#fff" }}>
                       {t.direction?.toUpperCase() || "--"}
                     </span>
-                    <span className="text-[9px] text-white/60">{t.lot ? `${t.lot} lot` : ""}</span>
+                    <span className="text-[11px] text-white/60">{t.lot ? `${t.lot} lot` : ""}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-white/60">
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" aria-hidden="true" />{dateTime(t.closed_at)}</span>
@@ -167,7 +167,7 @@ export default function TradeJournal() {
                   <p className="text-sm font-mono font-bold" style={{ color }}>
                     {money(profit)}
                   </p>
-                  <p className="text-[8px] font-heading tracking-wider uppercase" style={{ color }}>
+                  <p className="text-[10px] font-heading tracking-wider uppercase" style={{ color }}>
                     {isWin ? "WIN" : isLoss ? "LOSS" : "BREAKEVEN"}
                   </p>
                 </div>

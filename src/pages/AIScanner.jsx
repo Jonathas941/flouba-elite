@@ -131,10 +131,10 @@ export default function AIScanner() {
                     <p className="text-xs text-white/60">{s.hours}</p>
                     <p className="text-[11px] text-white/50">{s.pairs}</p>
                   </div>
-                  <span className={`text-[9px] font-heading font-bold px-2 py-0.5 rounded-full border ${
+                  <span className={`text-[11px] font-heading font-bold px-2 py-0.5 rounded-full border ${
                     s.activity === "Peak" ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
                     : s.activity === "High" ? "text-green-400 border-green-500/30 bg-green-500/10"
-                    : "text-white/30 border-white/10 bg-white/5"
+                    : "text-white/50 border-white/10 bg-white/5"
                   }`}>{s.activity}</span>
                 </div>
               ))}
@@ -161,7 +161,7 @@ export default function AIScanner() {
                     </div>
                     <div className="flex items-center gap-2">
                       <h3 className={`font-heading text-sm font-bold ${item.color}`}>{item.label}</h3>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full border ${item.bg} ${item.color} font-bold`}>{item.tag}</span>
+                      <span className={`text-[11px] px-2 py-0.5 rounded-full border ${item.bg} ${item.color} font-bold`}>{item.tag}</span>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
@@ -260,12 +260,12 @@ export default function AIScanner() {
                         initial={{ width: 0 }} animate={{ width: `${weight * 5}%` }}
                         transition={{ duration: 0.8 }} />
                     </div>
-                    <span className="text-[10px] font-heading font-bold text-white/50 w-6 text-right">{weight}</span>
+                    <span className="text-[11px] font-heading font-bold text-white/50 w-6 text-right">{weight}</span>
                   </div>
                 ))}
                 <div className="flex items-center justify-between pt-1 border-t border-white/5 mt-1">
-                  <span className="text-[10px] font-heading font-black text-white/60">TOTAL</span>
-                  <span className="text-[10px] font-heading font-black text-white">100</span>
+                  <span className="text-[11px] font-heading font-black text-white/60">TOTAL</span>
+                  <span className="text-[11px] font-heading font-black text-white">100</span>
                 </div>
               </div>
             </div>

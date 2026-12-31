@@ -110,15 +110,15 @@ export default function TradeHistoryTable() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-heading font-bold text-[11px] text-white/80">{pair}</span>
-                  <span className={`text-[9px] font-bold font-heading ${isBuy ? "text-green-400/70" : "text-red-400/70"}`}>
+                  <span className={`text-[11px] font-bold font-heading ${isBuy ? "text-green-400/70" : "text-red-400/70"}`}>
                     {side ? side.toUpperCase() : "--"}
                   </span>
-                  {t.volume != null && <span className="text-[9px] text-white/60">{t.volume} lot</span>}
+                  {t.volume != null && <span className="text-[11px] text-white/60">{t.volume} lot</span>}
                 </div>
-                <p className="text-[9px] text-white/60 mt-0.5">{fmtDate(closeTime || openTime)}</p>
+                <p className="text-[11px] text-white/60 mt-0.5">{fmtDate(closeTime || openTime)}</p>
               </div>
               <span className={`font-heading font-bold text-sm shrink-0 ${pnlClass(profit)}`}>{money(profit)}</span>
-              <ChevronDown className={`w-3.5 h-3.5 text-white/20 shrink-0 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+              <ChevronDown className={`w-3.5 h-3.5 text-white/50 shrink-0 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
             </button>
 
             <AnimatePresence>

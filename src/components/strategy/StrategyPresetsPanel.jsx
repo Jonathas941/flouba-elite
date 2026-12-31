@@ -107,10 +107,10 @@ export default function StrategyPresetsPanel() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-heading text-sm font-black uppercase tracking-[0.12em] text-white">{preset.name}</h3>
-                <p className="font-mono text-[10px] text-white/60 mt-0.5">{preset.tagline}</p>
+                <p className="font-mono text-[11px] text-white/60 mt-0.5">{preset.tagline}</p>
               </div>
               <span
-                className="shrink-0 px-2 py-1 rounded-md font-mono text-[9px] font-bold tracking-[0.15em]"
+                className="shrink-0 px-2 py-1 rounded-md font-mono text-[11px] font-bold tracking-[0.15em]"
                 style={preset.direction === "buy"
                   ? { background: "rgba(245,197,66,0.12)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.35)" }
                   : { background: "rgba(255,204,66,0.10)", color: "#FFCC42", border: "1px solid rgba(255,204,66,0.3)" }}
@@ -122,7 +122,7 @@ export default function StrategyPresetsPanel() {
             <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
               {presetRows(preset).map((row) => (
                 <div key={row.label} className="flex items-center justify-between border-b border-white/5 pb-1">
-                  <span className="font-mono text-[9px] uppercase tracking-wide text-white/60">{row.label}</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wide text-white/60">{row.label}</span>
                   <span className="font-mono text-[11px] text-white/85">{row.value}</span>
                 </div>
               ))}

@@ -9,7 +9,7 @@ import { conditionState, conditionText, readings } from "@/components/scanner/re
 function Metric({ label, value, color = "text-white", small = false }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[8px] uppercase tracking-wider text-white/60 font-heading">{label}</span>
+      <span className="text-[10px] uppercase tracking-wider text-white/60 font-heading">{label}</span>
       <span className={`font-heading font-bold ${small ? "text-[11px]" : "text-sm"} ${color} leading-tight`}>{value ?? "--"}</span>
     </div>
   );
@@ -94,7 +94,7 @@ export default function AIDashboard({ scanner }) {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-[9px] uppercase tracking-widest text-white/70 font-heading">{scanner.symbol}</p>
+          <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading">{scanner.symbol}</p>
         </div>
       </div>
 
@@ -102,10 +102,10 @@ export default function AIDashboard({ scanner }) {
       <div className="rounded-2xl px-4 py-4 flex items-center justify-between"
         style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
         <div>
-          <p className="text-[9px] uppercase tracking-widest text-white/60 font-heading mb-1">Scan score</p>
+          <p className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-1">Scan score</p>
           <div className="flex items-end gap-1">
             <span className={`font-heading font-black text-4xl ${scoreColor}`}>{score ?? "--"}</span>
-            <span className="font-heading text-sm text-white/30 mb-1">/100</span>
+            <span className="font-heading text-sm text-white/50 mb-1">/100</span>
           </div>
           <div className="w-40 h-1.5 bg-white/5 rounded-full overflow-hidden mt-2">
             <motion.div
@@ -117,7 +117,7 @@ export default function AIDashboard({ scanner }) {
           </div>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <div className={`px-2 py-1 rounded-lg font-heading font-black text-[10px] tracking-widest ${
+          <div className={`px-2 py-1 rounded-lg font-heading font-black text-[11px] tracking-widest ${
             direction === "BUY"
               ? "bg-green-500/20 text-green-400 border border-green-500/40"
               : direction === "SELL"
@@ -192,7 +192,7 @@ export default function AIDashboard({ scanner }) {
       {scanner.conditions?.length > 0 && (
         <div className="px-4 py-3 rounded-xl space-y-1"
           style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-          <p className="text-[9px] uppercase tracking-widest text-white/60 font-heading mb-2">Conditions checked</p>
+          <p className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-2">Conditions checked</p>
           {scanner.conditions.map((label, i) => {
             const state = conditionState(label);
             return (
@@ -211,12 +211,12 @@ export default function AIDashboard({ scanner }) {
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl px-3 py-2.5 flex flex-col gap-0.5"
           style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)" }}>
-          <span className="text-[8px] uppercase tracking-widest text-red-400 font-heading">Example SL distance</span>
+          <span className="text-[10px] uppercase tracking-widest text-red-400 font-heading">Example SL distance</span>
           <span className="font-heading font-bold text-sm text-red-400">{slDistance}</span>
         </div>
         <div className="rounded-xl px-3 py-2.5 flex flex-col gap-0.5"
           style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
-          <span className="text-[8px] uppercase tracking-widest text-green-400 font-heading">Example TP distance</span>
+          <span className="text-[10px] uppercase tracking-widest text-green-400 font-heading">Example TP distance</span>
           <span className="font-heading font-bold text-sm text-green-400">{tpDistance}</span>
         </div>
       </div>

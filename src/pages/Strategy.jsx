@@ -382,7 +382,7 @@ function StrategyBlock({ item, index }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h3 className="font-heading text-sm font-bold text-white">{item.title}</h3>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${item.tagColor}`}>{item.tag}</span>
+              <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${item.tagColor}`}>{item.tag}</span>
             </div>
             <p className={`text-xs text-muted-foreground leading-relaxed ${open ? "" : "line-clamp-2"}`}>{item.summary}</p>
           </div>
@@ -422,10 +422,10 @@ function PatternCard({ p, i }) {
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }}>
       <GlassCard className="h-full">
         <div className="flex items-center justify-between mb-2">
-          <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${buy ? "bg-green-500/15 text-green-400" : "bg-red-500/15 text-red-400"}`}>
+          <span className={`text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${buy ? "bg-green-500/15 text-green-400" : "bg-red-500/15 text-red-400"}`}>
             {p.type}
           </span>
-          <span className="text-[10px] text-muted-foreground border border-white/10 px-2 py-0.5 rounded-full">{p.signal}</span>
+          <span className="text-[11px] text-muted-foreground border border-white/10 px-2 py-0.5 rounded-full">{p.signal}</span>
         </div>
         <h4 className="font-heading text-sm font-bold text-white mb-1">{p.name}</h4>
         <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>

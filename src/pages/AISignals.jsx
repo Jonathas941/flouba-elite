@@ -157,13 +157,13 @@ export default function AISignals() {
           </div>
         )}
         {autoExecEnabled && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-heading tracking-widest text-amber-400"
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-heading tracking-widest text-amber-400"
             style={{ background: "rgba(255,204,66,0.08)", border: "1px solid rgba(255,204,66,0.3)" }}>
             <Activity className="w-3 h-3" aria-hidden="true" /> AUTO-EXECUTE ON
           </div>
         )}
         {signal?.dangerMode && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-heading tracking-widest text-red-400 neon-red"
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-heading tracking-widest text-red-400 neon-red"
             style={{ background: "rgba(255,49,49,0.12)", border: "1px solid rgba(255,49,49,0.4)" }}>
             <AlertCircle className="w-3 h-3" /> DANGER MODE
           </div>
@@ -249,19 +249,19 @@ export default function AISignals() {
             {trade && (
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="px-3 py-2 rounded-lg bg-white/3">
-                  <p className="text-[9px] text-white/60 uppercase tracking-wider">Entry</p>
+                  <p className="text-[11px] text-white/60 uppercase tracking-wider">Entry</p>
                   <p className="text-sm font-bold text-white">{price(trade.entry)}</p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-white/3">
-                  <p className="text-[9px] text-white/60 uppercase tracking-wider">Lot Size</p>
+                  <p className="text-[11px] text-white/60 uppercase tracking-wider">Lot Size</p>
                   <p className="text-sm font-bold text-white">{trade.lot_size ?? "--"}</p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-red-500/5 border border-red-500/15">
-                  <p className="text-[9px] text-red-400/50 uppercase tracking-wider">Stop Loss</p>
+                  <p className="text-[11px] text-red-400/50 uppercase tracking-wider">Stop Loss</p>
                   <p className="text-sm font-bold text-red-400">{price(trade.stop_loss)}</p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-green-500/5 border border-green-500/15">
-                  <p className="text-[9px] text-green-400/50 uppercase tracking-wider">Take Profit</p>
+                  <p className="text-[11px] text-green-400/50 uppercase tracking-wider">Take Profit</p>
                   <p className="text-sm font-bold text-green-400">{price(trade.take_profit)}</p>
                 </div>
               </div>
@@ -281,7 +281,7 @@ export default function AISignals() {
                         style={{ width: `${Math.min(100, p.score || 0)}%` }}
                       />
                     </div>
-                    <span className={`text-[10px] font-heading font-bold w-6 text-right ${p.pass ? "text-[#F5C542]" : "text-red-400"}`}>
+                    <span className={`text-[11px] font-heading font-bold w-6 text-right ${p.pass ? "text-[#F5C542]" : "text-red-400"}`}>
                       {p.score || 0}
                     </span>
                   </div>
@@ -331,12 +331,12 @@ export default function AISignals() {
       {signal && (
         <div className="grid grid-cols-2 gap-3">
           <GlassCard>
-            <p className="text-[9px] text-white/60 uppercase tracking-widest font-heading mb-2">Market state</p>
+            <p className="text-[11px] text-white/60 uppercase tracking-widest font-heading mb-2">Market state</p>
             <p className="text-sm font-bold text-white">{signal.regime || "--"}</p>
-            {signal.regimeDir && <p className="text-[10px] text-white/40">{signal.regimeDir}</p>}
+            {signal.regimeDir && <p className="text-[11px] text-white/40">{signal.regimeDir}</p>}
           </GlassCard>
           <GlassCard>
-            <p className="text-[9px] text-white/60 uppercase tracking-widest font-heading mb-2">Robot</p>
+            <p className="text-[11px] text-white/60 uppercase tracking-widest font-heading mb-2">Robot</p>
             <p className={`text-sm font-bold ${signal.robotRunning ? "text-green-400" : "text-white/70"}`}>
               {signal.robotRunning == null ? "Unknown" : signal.robotRunning ? "Running" : "Paused"}
             </p>

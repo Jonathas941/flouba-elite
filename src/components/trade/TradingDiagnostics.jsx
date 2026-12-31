@@ -65,11 +65,11 @@ function DiagRow({ label, value, status, detail = "" }) {
     <div className="flex items-start justify-between gap-3 py-2.5 border-b border-white/5 last:border-0">
       <div className="flex items-center gap-2 min-w-0">
         {statusIcon}
-        <span className="text-[10px] text-white/60 font-heading uppercase tracking-wider">{label}</span>
+        <span className="text-[11px] text-white/60 font-heading uppercase tracking-wider">{label}</span>
       </div>
       <div className="text-right shrink-0 max-w-[55%]">
         <span className={`font-heading font-bold text-[11px] ${valueColor} block`}>{value}</span>
-        {detail && <span className="text-[9px] text-white/60 block leading-tight break-words">{detail}</span>}
+        {detail && <span className="text-[11px] text-white/60 block leading-tight break-words">{detail}</span>}
       </div>
     </div>
   );
@@ -87,10 +87,10 @@ function ExecStep({ label, status, detail }) {
     <div className="flex items-start gap-2 py-1">
       {icons[status] || icons.pending}
       <div>
-        <span className={`text-[10px] font-heading font-bold ${status === "ok" ? "text-white/70" : status === "error" ? "text-red-400" : status === "running" ? "text-amber-400" : "text-white/60"}`}>
+        <span className={`text-[11px] font-heading font-bold ${status === "ok" ? "text-white/70" : status === "error" ? "text-red-400" : status === "running" ? "text-amber-400" : "text-white/60"}`}>
           {label}
         </span>
-        {detail && <p className="text-[9px] text-white/60 leading-tight mt-0.5">{detail}</p>}
+        {detail && <p className="text-[11px] text-white/60 leading-tight mt-0.5">{detail}</p>}
       </div>
     </div>
   );
@@ -349,7 +349,7 @@ export default function TradingDiagnostics() {
         <button type="button" aria-expanded={expanded} onClick={() => setExpanded(e => !e)}
           className="w-full min-h-11 flex items-center justify-between px-4 py-3 border-b border-white/5">
           <span className="font-heading font-bold text-xs text-white/60 uppercase tracking-widest">Full Diagnostics</span>
-          {expanded ? <ChevronUp className="w-4 h-4 text-white/30" /> : <ChevronDown className="w-4 h-4 text-white/30" />}
+          {expanded ? <ChevronUp className="w-4 h-4 text-white/50" /> : <ChevronDown className="w-4 h-4 text-white/50" />}
         </button>
 
         <AnimatePresence>
@@ -460,20 +460,20 @@ export default function TradingDiagnostics() {
             <p className="font-heading font-black text-sm text-red-400">CHECK FAILED</p>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[9px] text-white/60 uppercase font-heading">Error Code</span>
+            <span className="text-[11px] text-white/60 uppercase font-heading">Error Code</span>
             <span className="font-heading font-bold text-sm text-red-300">{testResult.errorCode}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[9px] text-white/60 uppercase font-heading">Error Label</span>
+            <span className="text-[11px] text-white/60 uppercase font-heading">Error Label</span>
             <span className="font-heading font-bold text-[11px] text-red-300 text-right max-w-[60%]">{testResult.errorMsg}</span>
           </div>
           <div className="pt-2 border-t border-red-500/15">
-            <p className="text-[10px] text-red-200/60 leading-relaxed">{testResult.errorReason}</p>
+            <p className="text-[11px] text-red-200/60 leading-relaxed">{testResult.errorReason}</p>
           </div>
           {testResult.allPreChecksOk && (
             <div className="pt-2 border-t border-white/5">
-              <p className="text-[9px] text-green-400/70 font-heading">✓ All pre-trade checks passed (connection, session, spread, RSI, ATR, SL, margin)</p>
-              <p className="text-[9px] text-white/30 mt-1">The only missing piece is the MT5 bridge endpoint to physically relay the order.</p>
+              <p className="text-[11px] text-green-400/70 font-heading">✓ All pre-trade checks passed (connection, session, spread, RSI, ATR, SL, margin)</p>
+              <p className="text-[11px] text-white/50 mt-1">The only missing piece is the MT5 bridge endpoint to physically relay the order.</p>
             </div>
           )}
         </motion.div>
@@ -504,7 +504,7 @@ export default function TradingDiagnostics() {
       {testSteps.length > 0 && (
         <div className="px-4 py-4 rounded-2xl space-y-0.5"
           style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
-          <p className="text-[9px] uppercase tracking-widest text-white/60 font-heading mb-3">Readiness check steps</p>
+          <p className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-3">Readiness check steps</p>
           {testSteps.map((step, i) => (
             <ExecStep key={i} label={step.label} status={step.status} detail={step.detail} />
           ))}

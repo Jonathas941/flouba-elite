@@ -40,7 +40,7 @@ function SlBadge({ pos, breakevenOffset = 0.1 }) {
   else if (isBreakeven) { label = "Break-even"; color = "#FFCC42"; }
 
   return (
-    <span className="px-1 py-0.5 rounded text-[8px] font-heading font-bold tracking-wide whitespace-nowrap"
+    <span className="px-1 py-0.5 rounded text-[10px] font-heading font-bold tracking-wide whitespace-nowrap"
       style={{ background: `${color}15`, border: `1px solid ${color}40`, color }}>
       {label}
     </span>
@@ -97,23 +97,23 @@ export default function PositionsTable({ positions = [], onClose }) {
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-x-1.5">
                 <span className="font-heading font-bold text-sm text-white">{p.pair}</span>
-                <span className={`text-[9px] font-bold font-heading ${isBuy ? "text-green-400" : "text-red-400"}`}>
+                <span className={`text-[11px] font-bold font-heading ${isBuy ? "text-green-400" : "text-red-400"}`}>
                   {p.direction.toUpperCase()}
                 </span>
-                <span className="text-[9px] text-white/50">#{p.ticket}</span>
+                <span className="text-[11px] text-white/50">#{p.ticket}</span>
               </div>
               <div className="flex flex-wrap items-center gap-x-2 mt-0.5">
-                <span className="text-[9px] text-white/60">{p.lot} lot</span>
+                <span className="text-[11px] text-white/60">{p.lot} lot</span>
                 {p.entry != null && (
-                  <span className="text-[9px] text-white/60">@ {price(p.entry)}</span>
+                  <span className="text-[11px] text-white/60">@ {price(p.entry)}</span>
                 )}
                 {p.current != null && (
-                  <span className="text-[9px] text-white/60">→ {price(p.current)}</span>
+                  <span className="text-[11px] text-white/60">→ {price(p.current)}</span>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
-                <span className="text-[9px] text-red-400/90">SL: <span className="font-semibold">{p.sl ? price(p.sl) : "not set"}</span></span>
-                <span className="text-[9px] text-green-400/90">TP: <span className="font-semibold">{p.tp ? price(p.tp) : "not set"}</span></span>
+                <span className="text-[11px] text-red-400/90">SL: <span className="font-semibold">{p.sl ? price(p.sl) : "not set"}</span></span>
+                <span className="text-[11px] text-green-400/90">TP: <span className="font-semibold">{p.tp ? price(p.tp) : "not set"}</span></span>
                 <SlBadge pos={p} breakevenOffset={0.1} />
               </div>
             </div>

@@ -18,7 +18,7 @@ const CORE_STRATEGIES = [
 ];
 
 function scoreColor(score) {
-  if (score == null) return "text-white/30";
+  if (score == null) return "text-white/50";
   if (score >= 80) return "text-green-400";
   if (score >= 60) return "text-amber-400";
   if (score >= 40) return "text-orange-400";
@@ -148,24 +148,24 @@ export default function ScanAllStrategies() {
                 <div className="flex-1 min-w-0">
                   <p className="font-heading font-bold text-xs text-white truncate">{r.name}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-heading font-bold ${
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-heading font-bold ${
                       r.mentality === "Premium" ? "bg-purple-500/15 text-purple-400 border border-purple-500/30" : "bg-sky-500/15 text-sky-400 border border-sky-500/30"
                     }`}>{r.mentality}</span>
                     {r.enabled == null ? (
-                      <span className="text-[8px] text-white/60">No saved data</span>
+                      <span className="text-[10px] text-white/60">No saved data</span>
                     ) : r.enabled ? (
-                      <span className="flex items-center gap-0.5 text-[8px] text-green-400"><CheckCircle className="w-2.5 h-2.5" aria-hidden="true" />Enabled</span>
+                      <span className="flex items-center gap-0.5 text-[10px] text-green-400"><CheckCircle className="w-2.5 h-2.5" aria-hidden="true" />Enabled</span>
                     ) : (
-                      <span className="flex items-center gap-0.5 text-[8px] text-white/60"><XCircle className="w-2.5 h-2.5" aria-hidden="true" />Not enabled</span>
+                      <span className="flex items-center gap-0.5 text-[10px] text-white/60"><XCircle className="w-2.5 h-2.5" aria-hidden="true" />Not enabled</span>
                     )}
                     {r.winRate != null && (
-                      <span className="text-[8px] text-white/60">Win rate {Math.round(r.winRate)}%</span>
+                      <span className="text-[10px] text-white/60">Win rate {Math.round(r.winRate)}%</span>
                     )}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <p className={`font-heading font-black text-sm ${scoreColor(r.score)}`}>{r.score != null ? Math.round(r.score) : "--"}</p>
-                  <p className="text-[8px] text-white/60">/ 100</p>
+                  <p className="text-[10px] text-white/60">/ 100</p>
                 </div>
               </motion.div>
             ))}
@@ -176,7 +176,7 @@ export default function ScanAllStrategies() {
       {!results && !scanning && (
         <div className="rounded-2xl px-4 py-6 flex flex-col items-center gap-2 text-center"
           style={{ background: "rgba(255,255,255,0.02)", border: "1px dashed rgba(255,255,255,0.08)" }}>
-          <Zap className="w-5 h-5 text-white/20" />
+          <Zap className="w-5 h-5 text-white/50" />
           <p className="text-xs text-white/60">Tap Compare Strategies to load the scores.</p>
         </div>
       )}

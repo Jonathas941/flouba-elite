@@ -63,7 +63,7 @@ export default function LiveTradeCard({ trade, onClose }) {
           </div>
           <div>
             <span className="font-heading font-bold text-white text-sm">{pair}</span>
-            <span className={`ml-2 text-[10px] font-bold uppercase tracking-widest ${isBuy ? "text-green-400" : "text-red-400"}`}>{direction}</span>
+            <span className={`ml-2 text-[11px] font-bold uppercase tracking-widest ${isBuy ? "text-green-400" : "text-red-400"}`}>{direction}</span>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -86,7 +86,7 @@ export default function LiveTradeCard({ trade, onClose }) {
           { label: "SPREAD",  value: spread != null ? String(spread) : "--" },
         ].map(({ label, value }) => (
           <div key={label} className="flex flex-col items-center py-2 px-1">
-            <span className="text-[8px] uppercase tracking-widest text-white/30">{label}</span>
+            <span className="text-[10px] uppercase tracking-widest text-white/50">{label}</span>
             <span className="font-heading text-[11px] font-bold text-white/80 mt-0.5">{value}</span>
           </div>
         ))}
@@ -94,12 +94,12 @@ export default function LiveTradeCard({ trade, onClose }) {
 
       {/* Footer */}
       <div className="flex items-center justify-between px-4 py-2 border-t border-white/5">
-        <div className="flex items-center gap-1 text-white/30">
+        <div className="flex items-center gap-1 text-white/50">
           <Clock className="w-3 h-3" />
-          <span className="text-[10px] font-heading">{formatDuration(openTime)}</span>
+          <span className="text-[11px] font-heading">{formatDuration(openTime)}</span>
         </div>
         {ticket && (
-          <span className="text-[9px] font-heading text-white/20">#{ticket}</span>
+          <span className="text-[11px] font-heading text-white/50">#{ticket}</span>
         )}
       </div>
     </motion.div>

@@ -197,14 +197,14 @@ export default function AISignalExecutionPanel() {
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-heading font-bold text-white">{s.symbol}</span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded font-heading tracking-wider"
+                        <span className="text-[11px] px-1.5 py-0.5 rounded font-heading tracking-wider"
                           style={{ background: `${color}12`, color }}>{s.direction}</span>
                       </div>
-                      <span className={`text-[9px] font-mono font-bold ${STATUS_COLORS[s.status] || "text-white/60"}`}>{STATUS_LABELS[s.status] || s.status}</span>
+                      <span className={`text-[11px] font-mono font-bold ${STATUS_COLORS[s.status] || "text-white/60"}`}>{STATUS_LABELS[s.status] || s.status}</span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[9px] font-mono text-white/40">Score</p>
+                    <p className="text-[11px] font-mono text-white/40">Score</p>
                     <p className="text-sm font-mono font-bold text-amber-400">{s.confidence_score ?? "--"}</p>
                   </div>
                 </div>
@@ -217,7 +217,7 @@ export default function AISignalExecutionPanel() {
                 </div>
 
                 {s.strategy_name && (
-                  <p className="text-[9px] font-mono text-white/30 mb-2">Strategy: {s.strategy_name}</p>
+                  <p className="text-[11px] font-mono text-white/50 mb-2">Strategy: {s.strategy_name}</p>
                 )}
 
                 {s.status === "WAITING_FOR_ENTRY" && (
@@ -241,7 +241,7 @@ export default function AISignalExecutionPanel() {
                 )}
 
                 {s.status === "CONFIRMED" && s.ticket_id && (
-                  <div className="flex items-center justify-between text-[9px] font-mono">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-blue-400">Ticket: {s.ticket_id}</span>
                     <button
                       onClick={() => handleCancel(s.id)}

@@ -80,22 +80,22 @@ export default function EmaCrossOverlay({ scanner }) {
       style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
       <div className="flex items-center gap-1.5">
         <span className="w-2 h-2 rounded-full" style={{ background: leftColor }} />
-        <span className="text-[9px] text-white/30">×</span>
+        <span className="text-[11px] text-white/50">×</span>
         <span className="w-2 h-2 rounded-full" style={{ background: rightColor }} />
-        <span className="text-[10px] text-white/50 font-heading ml-1">{label}</span>
+        <span className="text-[11px] text-white/50 font-heading ml-1">{label}</span>
       </div>
       {state == null ? (
-        <span className="text-[9px] text-white/25 font-heading">--</span>
+        <span className="text-[11px] text-white/50 font-heading">--</span>
       ) : state === "bull" ? (
-        <span className="flex items-center gap-1 text-[9px] font-heading font-bold text-green-400">
+        <span className="flex items-center gap-1 text-[11px] font-heading font-bold text-green-400">
           <TrendingUp className="w-3 h-3" aria-hidden="true" /> FASTER ABOVE
         </span>
       ) : state === "bear" ? (
-        <span className="flex items-center gap-1 text-[9px] font-heading font-bold text-red-400">
+        <span className="flex items-center gap-1 text-[11px] font-heading font-bold text-red-400">
           <TrendingDown className="w-3 h-3" aria-hidden="true" /> FASTER BELOW
         </span>
       ) : (
-        <span className="text-[9px] font-heading font-bold text-white/40">FLAT</span>
+        <span className="text-[11px] font-heading font-bold text-white/40">FLAT</span>
       )}
     </div>
   );
@@ -115,8 +115,8 @@ export default function EmaCrossOverlay({ scanner }) {
         <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px bg-white/8" />
 
         {/* low / high labels */}
-        <span className="absolute -bottom-1 left-0 text-[8px] text-white/25 font-heading">{lo.toFixed(2)}</span>
-        <span className="absolute -bottom-1 right-0 text-[8px] text-white/25 font-heading">{hi.toFixed(2)}</span>
+        <span className="absolute -bottom-1 left-0 text-[10px] text-white/50 font-heading">{lo.toFixed(2)}</span>
+        <span className="absolute -bottom-1 right-0 text-[10px] text-white/50 font-heading">{hi.toFixed(2)}</span>
 
         {values.map((v) => {
           const left = pct(v.val);
@@ -141,7 +141,7 @@ export default function EmaCrossOverlay({ scanner }) {
               {/* label chip */}
               <div className="absolute left-1/2 -translate-x-1/2 -bottom-5 whitespace-nowrap"
                 style={{ transform: "translate(-50%, 0)" }}>
-                <span className="text-[8px] font-heading font-bold" style={{ color: v.color }}>
+                <span className="text-[10px] font-heading font-bold" style={{ color: v.color }}>
                   {isPrice ? "PRICE" : v.label}
                 </span>
               </div>

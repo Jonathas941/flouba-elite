@@ -9,24 +9,24 @@ function StatBox({ label, stats }) {
       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[9px] uppercase tracking-widest text-white/70 font-heading">{label}</span>
-        <span className="text-[8px] text-white/60 font-heading">{stats.trades} closed {stats.trades === 1 ? "trade" : "trades"}</span>
+        <span className="text-[11px] uppercase tracking-widest text-white/70 font-heading">{label}</span>
+        <span className="text-[10px] text-white/60 font-heading">{stats.trades} closed {stats.trades === 1 ? "trade" : "trades"}</span>
       </div>
       <div className="flex items-center justify-between mb-2.5">
-        <span className="text-[8px] text-white/60 uppercase tracking-wider">Net P&amp;L</span>
+        <span className="text-[10px] text-white/60 uppercase tracking-wider">Net P&amp;L</span>
         <span className={`font-heading font-black text-base ${pnlClass(net)}`}>{money(net)}</span>
       </div>
       <div className="grid grid-cols-3 gap-1 text-center">
         <div className="rounded-lg py-1.5" style={{ background: "rgba(34,197,94,0.06)" }}>
-          <p className="text-[8px] text-green-400/80 uppercase tracking-wider">Wins</p>
+          <p className="text-[10px] text-green-400/80 uppercase tracking-wider">Wins</p>
           <p className="font-heading font-bold text-sm text-green-400">{stats.wins}</p>
         </div>
         <div className="rounded-lg py-1.5" style={{ background: "rgba(239,68,68,0.06)" }}>
-          <p className="text-[8px] text-red-400/80 uppercase tracking-wider">Losses</p>
+          <p className="text-[10px] text-red-400/80 uppercase tracking-wider">Losses</p>
           <p className="font-heading font-bold text-sm text-red-400">{stats.losses}</p>
         </div>
         <div className="rounded-lg py-1.5" style={{ background: "rgba(255,255,255,0.03)" }}>
-          <p className="text-[8px] text-white/60 uppercase tracking-wider">Win %</p>
+          <p className="text-[10px] text-white/60 uppercase tracking-wider">Win %</p>
           <p className="font-heading font-bold text-sm text-white">
             {stats.winRate != null ? `${stats.winRate.toFixed(0)}%` : "--"}
           </p>

@@ -385,7 +385,7 @@ export default function HybridConfluenceLiveCard() {
           <div className="space-y-1.5">
             {layers.map((l, i) => (
               <div key={i} className="flex items-center gap-2">
-                {l.ok ? <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-white/25 shrink-0" />}
+                {l.ok ? <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-white/50 shrink-0" />}
                 <span className={`text-[11px] ${l.ok ? "text-white/85" : "text-white/40"}`}>{l.name}</span>
               </div>
             ))}

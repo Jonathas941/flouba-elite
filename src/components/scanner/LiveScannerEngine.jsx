@@ -169,7 +169,7 @@ export default function LiveScannerEngine({ onScanUpdate }) {
                 <Zap className={`w-4 h-4 ${alert.direction === "BUY" ? "text-green-400" : "text-red-400"}`} />
                 <div>
                   <p className="font-heading font-black text-white text-sm">SIGNAL — {alert.pair}</p>
-                  <p className="text-[10px] text-muted-foreground">{alert.strategy} · Score {alert.score}/100</p>
+                  <p className="text-[11px] text-muted-foreground">{alert.strategy} · Score {alert.score}/100</p>
                 </div>
               </div>
               <SignalBadge direction={alert.direction} />
@@ -192,7 +192,7 @@ export default function LiveScannerEngine({ onScanUpdate }) {
               <p className="font-heading font-black text-white text-sm">{scanner.symbol}</p>
               <div className="flex items-center gap-1 mt-0.5">
                 <Brain className={`w-2.5 h-2.5 ${stratColor}`} />
-                <p className={`text-[9px] font-heading font-bold ${stratColor}`}>{strategy}</p>
+                <p className={`text-[11px] font-heading font-bold ${stratColor}`}>{strategy}</p>
               </div>
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function LiveScannerEngine({ onScanUpdate }) {
             <SignalBadge direction={scanner.last_signal} />
             <div className="text-right">
               <p className={`font-heading font-black text-lg leading-none ${isLive ? "text-green-400" : "text-white/70"}`}>{score ?? "--"}</p>
-              <p className="text-[9px] text-muted-foreground">/ 100</p>
+              <p className="text-[11px] text-muted-foreground">/ 100</p>
             </div>
           </div>
         </div>
@@ -214,8 +214,8 @@ export default function LiveScannerEngine({ onScanUpdate }) {
             { label: "Spread", val: r.spread != null ? `${r.spread} pts` : "--" },
           ].map(({ label, val }) => (
             <div key={label} className="flex flex-col gap-0.5">
-              <span className="text-[9px] text-muted-foreground/60 uppercase">{label}</span>
-              <span className="text-[10px] font-bold text-white leading-tight truncate">{val ?? "--"}</span>
+              <span className="text-[11px] text-muted-foreground/60 uppercase">{label}</span>
+              <span className="text-[11px] font-bold text-white leading-tight truncate">{val ?? "--"}</span>
             </div>
           ))}
         </div>
@@ -227,22 +227,22 @@ export default function LiveScannerEngine({ onScanUpdate }) {
             { label: "EMA50", val: price(r.ema50) },
           ].map(({ label, val }) => (
             <div key={label} className="flex flex-col gap-0.5">
-              <span className="text-[9px] text-muted-foreground/60 uppercase">{label}</span>
-              <span className="text-[10px] font-bold text-white/70 leading-tight truncate">{val ?? "--"}</span>
+              <span className="text-[11px] text-muted-foreground/60 uppercase">{label}</span>
+              <span className="text-[11px] font-bold text-white/70 leading-tight truncate">{val ?? "--"}</span>
             </div>
           ))}
         </div>
         {/* EMA 200 — trend confirmation & dynamic support/resistance */}
         <div className="grid grid-cols-2 gap-1 pt-2 border-t border-white/5 mt-2">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[9px] text-muted-foreground/60 uppercase">EMA200</span>
-            <span className={`text-[10px] font-bold leading-tight truncate ${
+            <span className="text-[11px] text-muted-foreground/60 uppercase">EMA200</span>
+            <span className={`text-[11px] font-bold leading-tight truncate ${
               r.ema200 != null && r.bid != null ? (r.bid > r.ema200 ? "text-green-400" : "text-red-400") : "text-white/70"
             }`}>{price(r.ema200)}</span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[9px] text-muted-foreground/60 uppercase">Price vs EMA200</span>
-            <span className="text-[10px] font-bold text-white/70 leading-tight truncate">
+            <span className="text-[11px] text-muted-foreground/60 uppercase">Price vs EMA200</span>
+            <span className="text-[11px] font-bold text-white/70 leading-tight truncate">
               {r.ema200 != null && r.bid != null ? (r.bid > r.ema200 ? "Above" : "Below") : "--"}
             </span>
           </div>
