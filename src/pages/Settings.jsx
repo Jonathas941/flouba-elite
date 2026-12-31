@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useId, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import GlassCard from "@/components/GlassCard";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { Save, Radar, FileText, BookOpen, Download, ChevronRight, LineChart, Network, Bot, ShieldAlert } from "lucide-react";
+import { Save, Radar, FileText, BookOpen, Download, ChevronRight, AlertTriangle, LineChart, Network, Bot, ShieldAlert } from "lucide-react";
 import MobileHeader from "@/components/MobileHeader";
 import AutoStartButton from "@/components/dashboard/AutoStartButton";
 import HftModeButton from "@/components/dashboard/HftModeButton";
@@ -21,11 +21,54 @@ import CooldownBanner from "@/components/dashboard/CooldownBanner";
 import AccountSwitcher from "@/components/dashboard/AccountSwitcher";
 import TradeManagerCard from "@/components/dashboard/TradeManagerCard";
 import TrailingStopSettings from "@/components/settings/TrailingStopSettings";
+import NumberField from "@/components/settings/NumberField";
+import RiskLimitsNote from "@/components/settings/RiskLimitsNote";
+import SaveState from "@/components/settings/SaveState";
+import LoadError from "@/components/settings/LoadError";
 import BasketExitSettings from "@/components/settings/BasketExitSettings";
 import RedLineSettingsPanel from "@/components/settings/RedLineSettingsPanel";
 
+// Minimum score and target risk the AI engine uses for each Trading Mode.
+const MODE_INFO = {
+  Conservative: { score: 85, risk: 0.5 },
+  Balanced: { score: 75, risk: 1 },
+  Aggressive: { score: 70, risk: 2 },
+};
+
+// How the AI engine builds its 0-100 signal score.
+const SCORE_WEIGHTS = [
+  ["Trend", 20], ["Market structure", 20], ["Trend strength (ADX)", 15], ["Momentum (RSI)", 10], ["Volatility (ATR)", 10],
+  ["Support, resistance and liquidity", 10], ["Spread", 5], ["Trading session", 5], ["News", 5],
+];
+
+function GroupTitle({ title, children }) {
+  return (
+    <div className="pt-4">
+      <h2 className="font-heading text-lg font-bold text-[#F5C542]">{title}</h2>
+      <p className="mt-1 text-xs text-white/75 leading-relaxed">{children}</p>
+    </div>
+  );
+}
+
+function CardTitle({ title, children = null }) {
+  return (
+    <div className="mb-3">
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
+      {children && <p className="mt-1 text-xs text-white/75 leading-relaxed">{children}</p>}
+    </div>
+  );
+}
+
 export default function Settings() {
   const [s, setS] = useState(null);
+  const [savedS, setSavedS] = useState(null); // the record as last read from or written to the database
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [balance, setBalance] = useState(null);
+  const telegramId = useId();
   const [connected, setConnected] = useState(false);
   const [botSettings, setBotSettings] = useState(null);
   const [downloadingDocs, setDownloadingDocs] = useState(false);
@@ -80,20 +123,38 @@ export default function Settings() {
 
   useEffect(() => {
     (async () => {
+      setLoadError("");
+      try {
       const list = await base44.entities.BotSettings.list();
       const rec = list[0] || (await base44.entities.BotSettings.create({}));
       setS(rec);
+      setSavedS(rec);
       setBotSettings(rec);
       setConnected(rec?.mt5_account != null);
       setTelegramChatId(rec?.telegram_chat_id || "");
+      } catch (e) {
+        setLoadError(e?.message || "Unknown error");
+      }
     })();
-  }, []);
+  }, [loadAttempt]);
 
-  const set = (k, v) => setS((prev) => ({ ...prev, [k]: v }));
+  const set = (k, v) => { setJustSaved(false); setS((prev) => ({ ...prev, [k]: v })); };
 
   const save = async () => {
-    await base44.entities.BotSettings.update(s.id, s);
-    toast({ title: "Settings saved", description: "Your bot configuration has been updated." });
+    setSaving(true);
+    setSaveError("");
+    try {
+      await base44.entities.BotSettings.update(s.id, s);
+      setSavedS(s);
+      setJustSaved(true);
+      toast({ title: "Settings saved", description: "Your bot configuration has been updated." });
+    } catch (e) {
+      const msg = e?.message || "Unknown error";
+      setSaveError(msg);
+      toast({ title: "Save failed", description: msg, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const reload = useCallback(async () => {
@@ -102,160 +163,199 @@ export default function Settings() {
     try {
       const rec = await base44.entities.BotSettings.get(id);
       setS(rec);
+      setSavedS(rec);
       setBotSettings(rec);
     } catch {}
   }, [s?.id]);
 
-  if (!s) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-red-500/30 border-t-red-500 rounded-full animate-spin" /></div>;
-
-  const num = (key, label) => (
-    <div>
-      <Label className="text-xs uppercase tracking-widest text-muted-foreground">{label}</Label>
-      <Input
-        type="number"
-        value={s[key] ?? ""}
-        onChange={(e) => set(key, parseFloat(e.target.value) || 0)}
-        className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1"
-      />
+  if (!s && loadError) return (
+    <div className="space-y-4 pb-4">
+      <MobileHeader title="Bot Settings" />
+      <div className="px-4"><LoadError title="Your settings did not load" onRetry={() => setLoadAttempt((n) => n + 1)}>{loadError}</LoadError></div>
     </div>
   );
 
+  if (!s) return <div role="status" aria-label="Loading settings" className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-red-500/30 border-t-red-500 rounded-full animate-spin" /></div>;
+
+  const num = (key, label, unit = "", hint = "") => (
+    <NumberField label={label} unit={unit} hint={hint} value={s[key]} onChange={(e) => set(key, parseFloat(e.target.value) || 0)} />
+  );
+
+  const dirty = JSON.stringify(s) !== JSON.stringify(savedS);
+  const saveState = saving ? "saving" : saveError ? "failed" : dirty ? "dirty" : justSaved ? "saved" : "clean";
+  const mode = s.trading_mode || "Balanced";
+  const modeInfo = MODE_INFO[mode] || MODE_INFO.Balanced;
+  const autoRisk = s.lot_size_mode === "Auto Risk";
+  const tpSplit = [s.tv_tp_split_1 ?? 40, s.tv_tp_split_2 ?? 30, s.tv_tp_split_3 ?? 30].reduce((sum, v) => sum + (Number(v) || 0), 0);
+  // The HFT switch saves on its own; this page's Save would write the older value back.
+  const hftOutOfDate = !!botSettings && (s.hft_mode_enabled === true) !== (botSettings.hft_mode_enabled === true);
+
   return (
     <div className="space-y-4 pb-4">
-      <MobileHeader title="Bot Settings" subtitle="Tune your robot's behavior and risk." />
+      <MobileHeader title="Bot Settings" subtitle="How the app trades and how much it may risk." />
       <div className="px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <RiskLimitsNote balance={balance} riskPct={s.risk_percentage} />
+
+        {/* ══ Group 1: everything the Save button writes ══ */}
+        <GroupTitle title="Trading and risk">Changes in this part count only after you press Save settings.</GroupTitle>
 
         {/* Trading Mode */}
         <GlassCard>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Trading Mode</p>
           <SegmentRow
-            label="Mode"
+            label="Trading mode"
             options={["Conservative", "Balanced", "Aggressive"]}
-            value={s.trading_mode || "Balanced"}
+            value={mode}
             onChange={(v) => set("trading_mode", v)}
           />
-          <div className="mt-3 p-3 rounded-xl bg-white/5 border border-white/5">
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              <span className="text-white font-bold">Conservative</span>: Signal ≥ 85 pts &nbsp;·&nbsp;
-              <span className="text-white font-bold">Balanced</span>: Signal ≥ 70 pts &nbsp;·&nbsp;
-              <span className="text-white font-bold">Aggressive</span>: Signal ≥ 60 pts
-            </p>
+          <p className="mt-2 text-xs text-white/75 leading-relaxed">
+            <span className="text-white font-bold">{mode}</span>: the AI engine trades only when its signal score is {modeInfo.score} or
+            more out of 100, and aims to risk {modeInfo.risk}% of the balance per trade. A high score does not mean the trade will win.
+          </p>
+          <details className="mt-2 rounded-xl bg-white/5 border border-white/10">
+            <summary className="min-h-[44px] flex items-center px-3 text-xs font-semibold text-white/85 cursor-pointer">How the score is built</summary>
+            <ul className="px-3 pb-3 space-y-2">
+              {SCORE_WEIGHTS.map(([label, points]) => (
+                <li key={label} className="flex items-center justify-between gap-3 text-xs text-white/80">
+                  <span className="flex-1 min-w-0">{label}</span>
+                  <span className="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden" aria-hidden="true">
+                    <span className="block h-full bg-[#F5C542] rounded-full" style={{ width: `${points * 5}%` }} />
+                  </span>
+                  <span className="font-bold text-white w-12 text-right">{points} pts</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </GlassCard>
+
+        {/* Lot size and risk */}
+        <GlassCard>
+          <SegmentRow
+            label="How the lot size is chosen"
+            options={["Fixed", "Auto Risk"]}
+            labels={{ Fixed: "Fixed lot", "Auto Risk": "Auto, from risk" }}
+            value={s.lot_size_mode}
+            onChange={(v) => set("lot_size_mode", v)}
+          />
+          <p className="mt-2 mb-4 text-xs text-white/75 leading-relaxed">
+            {autoRisk
+              ? "Auto: the lot is worked out from the trading mode's risk and the stop loss distance. The lot size below still sets the upper limit."
+              : "Fixed: the lot size below is used, and made smaller when it would risk more than the trading mode allows."}
+          </p>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {num("lot_size", "Lot size", "lots", Number(s.lot_size) > 0 ? `About $${(Number(s.lot_size) * 100).toFixed(2)} for each $1 move in gold.` : "Smallest order: 0.01.")}
+            {num("risk_percentage", "Risk per trade", "% of balance", "The AI engine uses the trading mode's risk instead of this number.")}
+            {num("stop_loss", "Stop loss", "points", "The AI engine sets its own stop from volatility.")}
+            {num("take_profit", "Take profit", "points", "The AI engine sets its own target.")}
           </div>
         </GlassCard>
 
-        {/* Signal Score Breakdown */}
+        {/* Daily limits */}
         <GlassCard>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Signal Score Weights</p>
-          <div className="space-y-2">
-            {[
-              { label: "EMA Trend Confirmation", points: 30, color: "bg-green-500" },
-              { label: "RSI Confirmation",        points: 25, color: "bg-blue-500" },
-              { label: "ATR Volatility",          points: 20, color: "bg-amber-500" },
-              { label: "Market Direction",        points: 25, color: "bg-red-500" },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between gap-3">
-                <span className="text-xs text-muted-foreground flex-1">{item.label}</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-20 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                    <div className={`h-full ${item.color} rounded-full`} style={{ width: `${item.points}%` }} />
-                  </div>
-                  <span className="text-xs font-bold text-white w-8 text-right">{item.points}pt</span>
-                </div>
-              </div>
-            ))}
+          <CardTitle title="Daily limits">
+            At a limit, the app opens no new AI trades. Trades already open are not closed and can still lose more. If Dynamic Daily
+            Target is on, the stricter value counts.
+          </CardTitle>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {num("daily_loss_limit", "Loss limit", "$ per day")}
+            {num("stop_after_losses", "Losses in a row", "trades", "Pause after this many losing trades.")}
+            {num("daily_profit_target", "Profit target", "$ per day", "Backup value. The target in Start Robot, Daily Limits, comes first.")}
           </div>
         </GlassCard>
 
-        {/* Lot Size Mode */}
+        {/* Protection */}
         <GlassCard>
-          <SegmentRow label="Lot Size Mode" options={["Fixed", "Auto Risk"]} value={s.lot_size_mode} onChange={(v) => set("lot_size_mode", v)} />
+          <CardTitle title="Protection and trading hours" />
+          <ToggleRow label="Break even" desc="Move the stop loss to the entry price once the trade is in profit." checked={s.break_even} onChange={(v) => set("break_even", v)} />
+          <ToggleRow label="Trailing stop" desc="Let the stop loss follow the price." checked={s.trailing_stop} onChange={(v) => set("trailing_stop", v)} />
+          <ToggleRow label="News filter" desc="No new AI trades close to major news. Off means trading through news." checked={s.news_filter} onChange={(v) => set("news_filter", v)} />
+          <ToggleRow label="London session" desc="Allow trading during London hours." checked={s.london_session} onChange={(v) => set("london_session", v)} />
+          <ToggleRow label="New York session" desc="Allow trading during New York hours." checked={s.new_york_session} onChange={(v) => set("new_york_session", v)} />
         </GlassCard>
 
-        {/* Risk Controls */}
-        <GlassCard className="grid grid-cols-2 gap-3">
-          {num("lot_size", "Lot Size")}
-          {num("risk_percentage", "Risk %")}
-          {num("stop_loss", "Stop Loss (pts)")}
-          {num("take_profit", "Take Profit (pts)")}
-          {num("stop_after_losses", "Stop After N Losses")}
-          {num("daily_profit_target", "Profit Target $")}
-          {num("daily_loss_limit", "Loss Limit $")}
-        </GlassCard>
-
-        {/* TradingView Signal Execution */}
-        <GlassCard className="grid grid-cols-2 gap-3">
-          {num("tv_risk_percent", "TV Risk %")}
-          {num("tv_max_total_lot", "TV Max Total Lot")}
-          {num("tv_contract_size", "TV Contract Size")}
-          {num("tv_max_open_signal_groups", "TV Max Open Groups")}
-          {num("tv_tp_split_1", "TP1 Split %")}
-          {num("tv_tp_split_2", "TP2 Split %")}
-          {num("tv_tp_split_3", "TP3 Split %")}
-        </GlassCard>
-
-        {/* Trailing Stop Settings */}
         <TrailingStopSettings s={s} set={set} />
 
-        {/* Basket Equity Take Profit */}
-        <BasketExitSettings settings={botSettings} />
-
-        {/* Trade Manager (read-only info) */}
-        <TradeManagerCard />
-
-        {/* Risk Management Toggles */}
+        {/* TradingView Signal Execution */}
         <GlassCard>
-          <ToggleRow label="Break Even" desc="Move SL to entry once in profit" checked={s.break_even} onChange={(v) => set("break_even", v)} />
-          <ToggleRow label="Trailing Stop" desc="Lock profits as price moves" checked={s.trailing_stop} onChange={(v) => set("trailing_stop", v)} />
-          <ToggleRow label="News Filter" desc="Pause around high-impact news" checked={s.news_filter} onChange={(v) => set("news_filter", v)} />
-          <ToggleRow label="London Session" checked={s.london_session} onChange={(v) => set("london_session", v)} />
-          <ToggleRow label="New York Session" checked={s.new_york_session} onChange={(v) => set("new_york_session", v)} />
+          <CardTitle title="TradingView signals">Used only for trades that come from your TradingView alerts.</CardTitle>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {num("tv_risk_percent", "Risk per signal", "% of balance", Number(s.tv_risk_percent) > 2 ? "Above the 2% the server accepts. Orders over it are refused." : "")}
+            {num("tv_max_total_lot", "Highest total lot", "lots")}
+            {num("tv_contract_size", "Contract size", "oz per lot", "100 for standard gold. A wrong value gives a wrong lot size.")}
+            {num("tv_max_open_signal_groups", "Signals open at once")}
+            {num("tv_tp_split_1", "Share closed at TP1", "%")}
+            {num("tv_tp_split_2", "Share closed at TP2", "%")}
+            {num("tv_tp_split_3", "Share closed at TP3", "%")}
+          </div>
+          <p className={`mt-3 text-xs ${tpSplit === 100 ? "text-white/75" : "text-amber-300"}`}>
+            TP1, TP2 and TP3 add up to {tpSplit}%{tpSplit === 100 ? "." : ". They should add up to 100%."}
+          </p>
         </GlassCard>
 
-        {/* ── Advanced Panels (moved from dashboard) ── */}
+        {/* Save: stays in view while there is something to save */}
+        <div className={`rounded-2xl border p-3 space-y-3 ${dirty || saveError ? "sticky z-20 bottom-[calc(96px+env(safe-area-inset-bottom))] lg:bottom-4 border-[#F5C542]/50 bg-[#140708]" : "border-white/10 bg-white/5"}`}>
+          <SaveState state={saveState} detail={saveError} />
+          {hftOutOfDate && (
+            <div className="flex items-start gap-2 text-xs text-amber-200 leading-relaxed">
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <div>
+                <p>HFT mode was changed on this page. Saving now would turn it back {s.hft_mode_enabled ? "ON" : "OFF"}. Load the latest settings first; this drops your unsaved changes.</p>
+                <button type="button" onClick={reload} className="min-h-[44px] font-bold underline">Load latest settings</button>
+              </div>
+            </div>
+          )}
+          <Button onClick={save} disabled={saving} className="w-full h-12 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-heading tracking-widest">
+            <Save className="w-4 h-4 mr-2" /> {saving ? "SAVING…" : "SAVE SETTINGS"}
+          </Button>
+        </div>
 
-        {/* Account Switcher */}
+        {/* ══ Group 2: controls that save by themselves ══ */}
+        <GroupTitle title="Robot controls">
+          These are not covered by the Save button above. Switches here work as soon as you tap them; cards with their own save
+          button need that button.{dirty ? " Save your changes above first: switching account or auto-start reloads this page's values." : ""}
+        </GroupTitle>
+
         <AccountSwitcher botSettings={botSettings} onSwitched={reload} />
 
         {/* Auto-Start Schedule */}
-        <AutoStartButton settings={botSettings} onUpdate={(ns) => { setBotSettings(ns); setS(ns); }} />
+        <AutoStartButton settings={botSettings} onUpdate={(ns) => { setBotSettings(ns); setS(ns); setSavedS(ns); }} />
 
         {/* HFT / Danger Mode */}
-        <HftModeButton settings={botSettings} onUpdate={(ns) => setBotSettings(ns)} onAutoStart={async () => {
-          toast({ title: "Use dashboard", description: "Start HFT mode from the dashboard.", duration: 3000 });
-        }} />
+        <div className="space-y-2">
+          <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+            Danger: one tap below switches HFT mode, with no confirmation. When it is on, the app can start the robot by itself with
+            no stop loss and no daily loss limit. The app's own HFT trading engine is retired, and AI trades pause while this is on.
+            Keep it off unless you accept losing the balance.
+          </p>
+          <HftModeButton settings={botSettings} onUpdate={(ns) => setBotSettings(ns)} onAutoStart={async () => {
+            toast({ title: "Use dashboard", description: "Start HFT mode from the dashboard.", duration: 3000 });
+          }} />
+        </div>
 
-        {/* Cooldown Banner */}
         <CooldownBanner settings={botSettings} />
-
-        {/* EMA Indicator */}
-        <EmaIndicatorPanel />
-
-        {/* Signal Assistant */}
+        <DynamicDailyTargetPanel />
+        <BasketExitSettings onBalance={setBalance} />
+        <RedLineSettingsPanel />
         <SignalAssistantPanel connected={connected} />
 
-        {/* Dynamic Daily Target */}
-        <DynamicDailyTargetPanel />
-
-        {/* Strategy Control */}
+        <GroupTitle title="Strategy and market">Which strategy runs, and what the robot sees now.</GroupTitle>
         <StrategyControlCard />
-
-        {/* Strategy Timeframe Engine */}
         <StrategyTimeframePanel settings={botSettings} />
-
-        <RedLineSettingsPanel />
-
-        {/* Adaptive Strategy Manager */}
         <AdaptiveStrategyPanel connected={connected} settings={botSettings} />
+        <EmaIndicatorPanel />
+        <TradeManagerCard />
 
-        {/* Telegram Notifications */}
+        <GroupTitle title="Messages and tools">Telegram messages, other pages and downloads.</GroupTitle>
         <GlassCard>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Telegram Notifications</p>
-          <Label className="text-xs text-muted-foreground">Telegram Chat ID</Label>
+          <CardTitle title="Telegram messages">Get robot messages on Telegram. Save the chat ID first, then send a test.</CardTitle>
+          <Label htmlFor={telegramId} className="text-xs font-semibold text-white/85">Telegram chat ID</Label>
           <Input
+            id={telegramId}
+            autoComplete="off"
             value={telegramChatId}
             onChange={(e) => setTelegramChatId(e.target.value)}
             placeholder="e.g. 123456789"
-            className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1"
+            className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1.5 text-base"
           />
           <div className="flex gap-2 mt-3">
             <Button
@@ -272,7 +372,7 @@ export default function Settings() {
               disabled={telegramSaving}
               className="flex-1 h-11 rounded-xl bg-[#F5C542] hover:bg-[#D4A017] text-black"
             >
-              {telegramSaving ? "Saving…" : "Save"}
+              {telegramSaving ? "Saving…" : "Save chat ID"}
             </Button>
             <Button
               onClick={async () => {
@@ -288,12 +388,11 @@ export default function Settings() {
               variant="outline"
               className="flex-1 h-11 rounded-xl"
             >
-              {telegramTesting ? "Sending…" : "Send Test"}
+              {telegramTesting ? "Sending…" : "Send test"}
             </Button>
           </div>
         </GlassCard>
 
-        {/* ── Tools & Resources (moved from Home) ── */}
         <GlassCard className="p-0 overflow-hidden">
           <button onClick={() => navigate("/tradingview")}
             className="w-full flex items-center gap-3 px-4 py-4 hover:bg-white/5 transition-colors border-b border-white/5">
@@ -324,7 +423,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">AI Analyst</p>
-              <p className="text-[11px] text-muted-foreground">Market analysis & performance review</p>
+              <p className="text-[11px] text-muted-foreground">Market and performance review</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -335,7 +434,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Risk Management</p>
-              <p className="text-[11px] text-muted-foreground">Drawdown, equity guard & kill switch</p>
+              <p className="text-[11px] text-muted-foreground">Server limits and emergency stop</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -357,7 +456,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Trade Journal</p>
-              <p className="text-[11px] text-muted-foreground">Every win &amp; loss with date &amp; time</p>
+              <p className="text-[11px] text-muted-foreground">Closed trades with date &amp; time</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -370,7 +469,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">System Docs</p>
-              <p className="text-[11px] text-muted-foreground">{downloadingDocs ? "Generating PDF…" : "Full reference — functions, strategies"}</p>
+              <p className="text-[11px] text-muted-foreground">{downloadingDocs ? "Generating PDF…" : "PDF reference"}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -388,10 +487,6 @@ export default function Settings() {
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
         </GlassCard>
-
-        <Button onClick={save} className="w-full h-12 py-3 rounded-2xl bg-red-600 hover:bg-red-500 neon-red font-heading tracking-widest mb-24">
-          <Save className="w-4 h-4 mr-2" /> SAVE SETTINGS
-        </Button>
       </div>
     </div>
   );
