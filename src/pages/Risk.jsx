@@ -258,7 +258,7 @@ export default function Risk() {
           <h2 className="text-sm font-semibold text-white">Emergency stop</h2>
           <p className="mt-1 mb-3 text-xs text-white/75 leading-relaxed">
             Asks the server to close every open trade and stop trading. Do not rely on this button alone: the trading server may not
-            support it. If it fails, stop the robot from the dashboard and close your trades in the MT5 app.
+            support it. If it fails, turn off Algo Trading in MT5, stop the robot from the dashboard, and close your trades in the MT5 app.
           </p>
 
           {killError && (
@@ -266,7 +266,7 @@ export default function Risk() {
               <AlertTriangle className="w-4 h-4 text-[#FF6B6B] flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="min-w-0 text-xs text-white/90 leading-relaxed">
                 <p className="font-bold text-white">The kill switch did not go through. Your trades may still be open.</p>
-                <p className="mt-1">Stop the robot from the dashboard, then close your trades in the MT5 app.</p>
+                <p className="mt-1">Turn off Algo Trading in MT5 (this also stops strategies inside the EA), stop the robot from the dashboard, then close your trades in the MT5 app.</p>
                 <p className="mt-1 text-white/70 break-words">Reason: {killError}</p>
               </div>
             </div>
