@@ -305,7 +305,7 @@ export default function AISignals() {
               className="w-full h-12 rounded-xl font-heading font-black tracking-widest text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               style={executed
                 ? { background: "rgba(245,197,66,0.12)", border: "1px solid rgba(245,197,66,0.4)", color: "#F5C542" }
-                : { background: "linear-gradient(90deg, #F5C542, #D4A017)", color: "#0B0809", boxShadow: "none" }}
+                : { background: "linear-gradient(90deg, #F5C542, #D4A017)", color: "#0B0809" }}
             >
               {executing ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> SENDING…</>
                 : executed ? <><CheckCircle2 className="w-4 h-4" aria-hidden="true" /> TRADE PLACED</>

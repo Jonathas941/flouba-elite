@@ -60,7 +60,6 @@ export default function HftModeButton({ settings, onUpdate, onAutoStart }) {
           ? "linear-gradient(135deg, rgba(244,96,111,0.18), rgba(244,96,111,0.05))"
           : "rgba(255,255,255,0.03)",
         border: enabled ? "1.5px solid rgba(244,96,111,0.55)" : "1px solid rgba(255,255,255,0.07)",
-        boxShadow: enabled ? "none" : "none",
       }}
     >
       <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"

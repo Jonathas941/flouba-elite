@@ -92,7 +92,6 @@ export default function ScanAllStrategies() {
           background: "rgba(244,96,111,0.08)",
           color: "#F4606F",
           border: "1px solid rgba(244,96,111,0.4)",
-          boxShadow: "none",
         }}
       >
         {scanning ? (

@@ -277,7 +277,7 @@ export default function Risk() {
               onClick={() => setConfirmKill(true)}
               disabled={killing || killed}
               className="w-full h-14 rounded-2xl bg-red-700 hover:bg-red-600 text-white font-heading tracking-widest disabled:opacity-40"
-              style={{ boxShadow: "none" }}
+              style={{  }}
             >
               <Skull className="w-5 h-5 mr-2" /> KILL SWITCH
             </Button>

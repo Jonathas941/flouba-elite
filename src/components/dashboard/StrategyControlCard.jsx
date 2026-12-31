@@ -44,7 +44,7 @@ export default function StrategyControlCard() {
       <button
         onClick={() => navigate("/strategy")}
         className="w-full mt-3 h-11 rounded-xl flex items-center justify-center gap-1.5 font-heading font-bold tracking-widest text-[11px] active:scale-[0.98] transition-transform"
-        style={{ background: "linear-gradient(90deg, rgba(245,197,66,0.18), rgba(0,204,51,0.12))", border: "1px solid rgba(245,197,66,0.45)", color: "#F5C542", boxShadow: "none" }}
+        style={{ background: "linear-gradient(90deg, rgba(245,197,66,0.18), rgba(0,204,51,0.12))", border: "1px solid rgba(245,197,66,0.45)", color: "#F5C542" }}
       >
         MANAGE STRATEGIES
         <ChevronRight className="w-3.5 h-3.5" />

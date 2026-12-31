@@ -45,7 +45,6 @@ export default function AutoStartButton({ settings, onUpdate }) {
       style={{
         background: enabled ? "linear-gradient(135deg, rgba(245,197,66,0.12), rgba(245,197,66,0.03))" : "rgba(255,255,255,0.03)",
         border: enabled ? "1.5px solid rgba(245,197,66,0.45)" : "1px solid rgba(255,255,255,0.07)",
-        boxShadow: enabled ? "none" : "none",
       }}>
       <motion.button
         onClick={toggle}

@@ -93,7 +93,7 @@ export default function DrawdownProtection() {
         onClick={save}
         disabled={saving || !settingsId}
         className="w-full h-11 rounded-xl font-heading font-black text-xs tracking-widest text-white disabled:opacity-50"
-        style={{ background: "rgba(220,38,38,0.8)", boxShadow: "none" }}
+        style={{ background: "rgba(220,38,38,0.8)" }}
       >
         {saving ? "SAVING…" : "SAVE LIMITS"}
       </button>

@@ -294,7 +294,6 @@ export default function MarketStructureSettingsEditor({ settings, onUpdated }) {
                 background: "rgba(245,197,66,0.10)",
                 color: "#F5C542",
                 border: "1.5px solid rgba(245,197,66,0.4)",
-                boxShadow: hasChanges ? "none" : "none",
               }}
             >
               {saving ? <div className="w-3.5 h-3.5 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin motion-reduce:animate-none" /> : <Save className="w-3.5 h-3.5" />}

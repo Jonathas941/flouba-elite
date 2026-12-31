@@ -29,7 +29,6 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
             background: "rgba(245,197,66,0.06)",
             border: "1.5px solid rgba(245,197,66,0.5)",
             color: "#F5C542",
-            boxShadow: "none",
           }}
         >
           <Pause className="w-4 h-4 fill-current" />
@@ -45,7 +44,6 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
             background: "rgba(244,96,111,0.05)",
             border: "1.5px solid rgba(244,96,111,0.5)",
             color: "#F4606F",
-            boxShadow: "none",
           }}
         >
           <OctagonX className="w-4 h-4" />

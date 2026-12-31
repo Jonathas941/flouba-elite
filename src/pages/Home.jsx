@@ -517,7 +517,7 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading dashboard">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 border-2 border-[#F5C542]/25 border-t-[#F5C542] rounded-full animate-spin" style={{ boxShadow: "none" }} />
+          <div className="w-12 h-12 border-2 border-[#F5C542]/25 border-t-[#F5C542] rounded-full animate-spin" style={{  }} />
           <p className="font-display text-xs tracking-[0.4em] gold-text">FLOUBA ELITE</p>
         </div>
       </div>

@@ -273,7 +273,6 @@ export default function MarketStructure() {
             background: "rgba(245,197,66,0.07)",
             color: "#F5C542",
             border: "1.5px solid rgba(245,197,66,0.4)",
-            boxShadow: "none",
           }}
         >
           {scanning ? <div className={spinner} /> : <Activity className="w-4 h-4" aria-hidden="true" />}

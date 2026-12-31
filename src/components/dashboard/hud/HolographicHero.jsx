@@ -56,7 +56,7 @@ export default function HolographicHero({ connected, account, openPnl, active, r
             <Bell className="w-4 h-4 text-[#F5C542]/70" />
             {unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#F4606F] text-[8px] font-bold text-white flex items-center justify-center"
-                style={{ boxShadow: "none" }}>{unreadCount > 9 ? "9+" : unreadCount}</span>
+                style={{  }}>{unreadCount > 9 ? "9+" : unreadCount}</span>
             )}
           </button>
         </div>
@@ -99,7 +99,7 @@ export default function HolographicHero({ connected, account, openPnl, active, r
             <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 35%, transparent 35%, rgba(245,197,66,0.06) 68%, rgba(20,16,18,0.55) 100%)" }} />
             {/* Horizontal scan line */}
             <motion.div className="absolute left-0 right-0 h-px"
-              style={{ background: "linear-gradient(to right, transparent, rgba(245,197,66,0.6), transparent)", boxShadow: "none" }}
+              style={{ background: "linear-gradient(to right, transparent, rgba(245,197,66,0.6), transparent)" }}
               animate={{ top: ["10%", "85%", "10%"] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} />
           </div>
@@ -122,7 +122,7 @@ export default function HolographicHero({ connected, account, openPnl, active, r
             const isNeg = isProfit && value !== "--" && value.startsWith("-");
             return (
               <div key={label} className="px-3 py-1.5 flex flex-col items-center hud-clip-sm"
-                style={{ background: "rgba(20,16,18,0.8)", border: `1px solid ${isNeg ? "rgba(244,96,111,0.3)" : "rgba(245,197,66,0.3)"}`, boxShadow: "none" }}>
+                style={{ background: "rgba(20,16,18,0.8)", border: `1px solid ${isNeg ? "rgba(244,96,111,0.3)" : "rgba(245,197,66,0.3)"}` }}>
                 <span className="text-[7px] font-mono text-[#F5C542]/50 tracking-[0.15em]">{label}</span>
                 <span className={`text-[11px] font-mono font-bold ${
                   value === "--" ? "text-white/30" : isNeg ? "text-[#F4606F]" : isPos ? "text-[#F5C542]" : "text-white"

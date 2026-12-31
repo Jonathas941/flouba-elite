@@ -42,7 +42,7 @@ export default function FloubaHeader({ onMenu, onBell, unread = 0 }) {
         <Bell className="w-5 h-5 text-[#F5C542]" strokeWidth={2} />
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-heading font-bold text-[#0B0809]"
-            style={{ background: "#F4606F", boxShadow: "none" }}>
+            style={{ background: "#F4606F" }}>
             {unread > 9 ? "9+" : unread}
           </span>
         )}
