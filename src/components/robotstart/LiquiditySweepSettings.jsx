@@ -15,7 +15,7 @@ export default function LiquiditySweepSettings({ visible, form, set, Field, Numb
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-4 space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-400 font-heading font-bold">🎯 Liquidity Sweep Scalping Settings</p>
+            <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-400 font-heading font-bold">Liquidity Sweep Scalping Settings</p>
 
             <div>
               <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trend Filter (Higher Timeframe)</p>

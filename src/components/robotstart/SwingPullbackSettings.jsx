@@ -15,7 +15,7 @@ export default function SwingPullbackSettings({ visible, form, set, Field, Numbe
         >
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-4 space-y-4">
             <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-400 font-heading font-bold">
-              ↯ Swing Trend Pullback Continuation 2026
+              Swing Trend Pullback Continuation 2026
             </p>
             <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               Trend-following pullback engine. Waits for EMA 20/50 alignment, a pullback into the EMA 20 zone, then a closed-candle engulfing confirmation. ATR-based SL, minimum 1:2 RR. No grid, no martingale.

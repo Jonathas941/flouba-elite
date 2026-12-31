@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Play, Lock } from "lucide-react";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { X, Play, Lock, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import RiskDisclaimer from "@/components/RiskDisclaimer";
+import RiskLimitsNote from "@/components/settings/RiskLimitsNote";
+import LoadError from "@/components/settings/LoadError";
 import LiquiditySweepSettings from "@/components/robotstart/LiquiditySweepSettings";
 import AutoScheduleSettings from "@/components/robotstart/AutoScheduleSettings";
 import HedgeScalperSettings from "@/components/robotstart/HedgeScalperSettings";
@@ -76,6 +78,12 @@ function changedOnly(next, loaded) {
   return Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(loaded[k])));
 }
 
+const MODE_HELP = {
+  Conservative: "Conservative: the AI engine needs a signal score of 85 or more and aims to risk 0.5% per trade.",
+  Balanced: "Balanced: the AI engine needs a signal score of 75 or more and aims to risk 1% per trade.",
+  Aggressive: "Aggressive: the AI engine accepts a signal score of 70 or more and aims to risk 2% per trade.",
+};
+
 export default function RobotStartModal({ open, onClose, onStart }) {
   const [form, setForm] = useState({ ...DEFAULT });
   const [saForm, setSaForm] = useState({ ...SIGNAL_ASSISTANT_DEFAULT });
@@ -84,16 +92,24 @@ export default function RobotStartModal({ open, onClose, onStart }) {
   const [error, setError] = useState(null);
   const [atrPreview, setAtrPreview] = useState(null);
   const loadedRef = useRef({ bot: null, sa: null });
+  const [loadState, setLoadState] = useState("loading"); // loading | ready | error
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  const loadingRef = useRef(loading);
+  useEffect(() => { onCloseRef.current = onClose; loadingRef.current = loading; });
 
   // Load saved BotSettings on open
   useEffect(() => {
     if (!open) return;
     loadedRef.current = { bot: null, sa: null };
+    setLoadState("loading");
     base44.entities.BotSettings.list().then((records) => {
+      setLoadState((prev) => (prev === "error" ? prev : "ready"));
       if (!records?.length) return;
       loadedRef.current.bot = buildPatch(mergeSavedSettings({ ...DEFAULT }, records[0]));
       setForm((prev) => mergeSavedSettings(prev, records[0]));
-    }).catch(() => {});
+    }).catch(() => setLoadState("error"));
     // Load SignalAssistantSettings (separate entity)
     base44.entities.SignalAssistantSettings.list().then((records) => {
       if (!records?.length) return;
@@ -103,7 +119,35 @@ export default function RobotStartModal({ open, onClose, onStart }) {
       }
       loadedRef.current.sa = { ...SIGNAL_ASSISTANT_DEFAULT, ...saved };
       setSaForm((prev) => ({ ...prev, ...saved }));
-    }).catch(() => {});
+    }).catch(() => setLoadState("error"));
+  }, [open, loadAttempt]);
+
+  // Dialog behaviour: focus moves in and back out, Escape closes, Tab stays inside, page behind does not scroll
+  useEffect(() => {
+    if (!open) return;
+    const previousFocus = /** @type {HTMLElement | null} */ (document.activeElement);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (e) => {
+      const dialog = dialogRef.current;
+      // A picker opened on top (it lives outside this dialog) handles its own keys.
+      if (!dialog || e.defaultPrevented || !dialog.contains(document.activeElement)) return;
+      if (e.key === "Escape" && !loadingRef.current) { onCloseRef.current(); return; }
+      if (e.key !== "Tab") return;
+      const items = [...dialog.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]")];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.({ preventScroll: true });
+    };
   }, [open]);
 
   // Fetch live ATR to preview the volatility-adjusted stop loss
@@ -171,13 +215,19 @@ export default function RobotStartModal({ open, onClose, onStart }) {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="robot-start-title"
+          tabIndex={-1}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 overflow-y-auto"
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain outline-none"
           style={{ background: "#050505" }}
           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
@@ -190,21 +240,33 @@ export default function RobotStartModal({ open, onClose, onStart }) {
             style={{ background: "#050505" }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-white/5">
+            <div className="flex items-center justify-between px-5 pb-4 border-b border-white/5" style={{ paddingTop: "calc(20px + env(safe-area-inset-top))" }}>
               <div>
-                <h2 className="font-heading font-black text-white text-sm uppercase tracking-widest">Start Robot</h2>
-                <p className="text-[11px] text-white/70">Strategy &amp; risk</p>
+                <h2 id="robot-start-title" className="font-heading font-black text-white text-base uppercase tracking-widest">Start Robot</h2>
+                <p className="text-[11px] text-white/70">Tap a section to change it. Settings are saved when you launch.</p>
               </div>
-              <button onClick={onClose} className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center">
+              <button type="button" aria-label="Close" onClick={onClose} className="w-11 h-11 shrink-0 rounded-full bg-white/5 flex items-center justify-center">
                 <X className="w-4 h-4 text-white/70" />
               </button>
             </div>
 
             <div className="px-5 py-4 space-y-4">
+              {loadState === "loading" && (
+                <p role="status" className="flex items-center gap-2 text-xs text-white/80">
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading your saved settings… Wait for this before you launch.
+                </p>
+              )}
+              {loadState === "error" && (
+                <LoadError title="Your saved settings did not load" onRetry={() => setLoadAttempt((n) => n + 1)}>
+                  Some values below are app defaults, not yours. If you launch now, they can be saved over your own settings.
+                </LoadError>
+              )}
+
+              <RiskLimitsNote />
 
               <CollapsibleSection title="Pair & Strategy" defaultOpen={true}>
                 <div className="space-y-2.5">
-                  <Field label="Multi-Pair Auto-Select">
+                  <Field label="Let the app choose several pairs">
                     <Toggle value={form.multi_pair_enabled} onChange={set("multi_pair_enabled")} />
                   </Field>
                   {form.multi_pair_enabled ? (
@@ -213,7 +275,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                         <NumberInput value={form.multi_pair_count} onChange={set("multi_pair_count")} min={2} max={8} />
                       </Field>
                       <p className="text-[11px] text-white/70 leading-relaxed">
-                        AI scans all available pairs and auto-selects the best {form.multi_pair_count} for concurrent multi-pair trading.
+                        The app picks up to {form.multi_pair_count} pairs. More pairs means more trades can be open at once.
                       </p>
                     </>
                   ) : (
@@ -227,28 +289,38 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                   <Field label="Trading Mode">
                     <SelectInput value={form.trading_mode} onChange={setTradingMode} options={MODES} />
                   </Field>
+                  <p className="text-[11px] text-white/70 leading-relaxed">{MODE_HELP[form.trading_mode]}</p>
+                  {form.trading_mode === "Aggressive" && (
+                    <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+                      Higher risk: choosing Aggressive also sets Risk % to 5, stop after 5 losses, a $100 daily loss limit and up to 5 open trades. The server still refuses orders over 2%. Check these values below.
+                    </p>
+                  )}
                   <Field label="Bot Mentality">
                     <SelectInput value={form.bot_mentality} onChange={set("bot_mentality")} options={MENTALITIES} />
                   </Field>
                   <p className="text-[11px] text-white/70 leading-relaxed">
-                    {form.bot_mentality === "Basic"
-                      ? "Basic: patient, selective, defensive. Capital protection first."
-                      : "Premium: aggressive execution with controlled risk."}
+                    In the app's AI engine this only changes the wording of its messages, not the lot size or the risk.
                   </p>
                 </div>
               </CollapsibleSection>
 
-              <CollapsibleSection title="Lot & Risk" defaultOpen={false}>
+              <CollapsibleSection title="Lot & Risk" defaultOpen={true}>
                 <div className="space-y-2.5">
                   <Field label="Lot Size">
                     <NumberInput value={form.lot_size} onChange={set("lot_size")} min={0.01} step={0.01} />
                   </Field>
-                  <Field label="Max Concurrent Trades">
-                    <div className="bg-black/40 rounded-lg px-3 py-2 border border-white/5">
-                      <p className="text-[11px] text-[#F5C542] font-bold">1 active signal basket — fixed</p>
+                  {form.symbol === "XAUUSD" && Number(form.lot_size) > 0 && (
+                    <p className="text-[11px] text-white/70 leading-relaxed">
+                      At {form.lot_size} lot, each $1 move in gold gains or loses about <span className="font-bold text-white">${(Number(form.lot_size) * 100).toFixed(2)}</span>. Smallest order: 0.01 lot.
+                    </p>
+                  )}
+                  <Field label="Open trades at once">
+                    <div className="bg-black/40 rounded-lg px-3 py-2 border border-white/10 text-right">
+                      <p className="text-xs text-[#F5C542] font-bold">1 signal basket (fixed)</p>
+                      <p className="text-[11px] text-white/70">App limit: {form.max_concurrent_trades}, set by Trading Mode</p>
                     </div>
                   </Field>
-                  <Field label="Risk %">
+                  <Field label="Risk per trade (% of balance)">
                     <NumberInput value={form.risk_percentage} onChange={set("risk_percentage")} min={0.1} step={0.1} />
                   </Field>
                   <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-lg p-2.5">
@@ -256,26 +328,29 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       Max 2% planned risk per signal (all 3 TP orders combined). Signals above this are rejected, not resized.
                     </p>
                   </div>
-                  <Field label="Lot Multiplier">
+                  {Number(form.risk_percentage) > 2 && (
+                    <p className="text-xs text-red-300 leading-relaxed">Risk is set to {form.risk_percentage}%, above the 2% the server accepts.</p>
+                  )}
+                  <Field label="Lot multiplier (×)">
                     <NumberInput value={form.lot_multiplier} onChange={set("lot_multiplier")} min={1} step={0.1} />
                   </Field>
-                  <Field label="Multiplier Equity Ratio">
+                  <Field label="Multiply only when equity is at least (× balance)">
                     <NumberInput value={form.multiplier_min_equity_ratio} onChange={set("multiplier_min_equity_ratio")} min={1} step={0.5} />
                   </Field>
-                  <Field label="Auto Multiplier">
+                  <Field label="Also require a winning record">
                     <Toggle value={form.auto_multiplier_enabled} onChange={set("auto_multiplier_enabled")} />
                   </Field>
                   <p className="text-[11px] text-white/70 leading-relaxed">
                     {form.auto_multiplier_enabled
-                      ? "Auto: compounding activates only after proven profitability."
-                      : "Multiplier activates when equity reaches this ratio × balance."}
+                      ? "The multiplier also waits for 30 closed trades, a 55% win rate and a net profit. A bigger lot loses more when a trade fails."
+                      : "The multiplier applies once equity reaches this ratio. A bigger lot loses more when a trade fails."}
                   </p>
                 </div>
               </CollapsibleSection>
 
               <CollapsibleSection title="Stop Loss & Take Profit" defaultOpen={false}>
                 <div className="space-y-2.5">
-                  <Field label="Dynamic SL (ATR-based)">
+                  <Field label="Set stop loss from volatility (ATR)">
                     <Toggle value={form.dynamic_stop_loss} onChange={set("dynamic_stop_loss")} />
                   </Field>
                   {form.dynamic_stop_loss ? (
@@ -283,22 +358,22 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       <NumberInput value={form.atr_sl_multiplier} onChange={set("atr_sl_multiplier")} min={0.5} step={0.5} />
                     </Field>
                   ) : (
-                    <Field label="Stop Loss">
+                    <Field label="Stop Loss (points)">
                       <NumberInput value={form.stop_loss} onChange={set("stop_loss")} min={1} />
                     </Field>
                   )}
-                  <Field label="Take Profit">
+                  <Field label="Take Profit (points)">
                     <NumberInput value={form.take_profit} onChange={set("take_profit")} min={1} />
                   </Field>
                 </div>
                 {form.dynamic_stop_loss && (
                   <p className="text-[11px] text-white/70 leading-relaxed mt-2">
-                    {dynamicSlPoints ? `SL ≈ ${dynamicSlPoints} pips (live ATR).` : "Fetching live ATR…"}
+                    {dynamicSlPoints ? `Stop loss is about ${dynamicSlPoints} points, from the live ATR.` : `Live ATR is not available yet. Until it is, the fixed stop loss of ${form.stop_loss} points is used.`}
                   </p>
                 )}
               </CollapsibleSection>
 
-              <CollapsibleSection title="📈 Pyramiding & Trailing TP" defaultOpen={false}>
+              <CollapsibleSection title="Pyramiding & Trailing TP" defaultOpen={false} badge={form.pyramiding_enabled ? "Pyramiding on" : "Pyramiding off"} badgeTone={form.pyramiding_enabled ? "danger" : "neutral"}>
                 <PyramidingSettings
                   form={form}
                   set={set}
@@ -309,7 +384,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                 />
               </CollapsibleSection>
 
-              <CollapsibleSection title="🚀 Win Compounding" defaultOpen={false}>
+              <CollapsibleSection title="Win Compounding" defaultOpen={false} badge={form.win_compounding_enabled ? "On" : "Off"} badgeTone={form.win_compounding_enabled ? "danger" : "neutral"}>
                 <WinCompoundingSettings
                   form={form}
                   set={set}
@@ -319,7 +394,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                 />
               </CollapsibleSection>
 
-              <CollapsibleSection title="🤖 AI Auto-Execute" defaultOpen={false} accent="green">
+              <CollapsibleSection title="AI Auto-Execute" defaultOpen={false} badge={form.ai_auto_execute_enabled ? "On" : "Off"} badgeTone={form.ai_auto_execute_enabled ? "on" : "neutral"} accent="green">
                 <AiAutoExecuteSettings
                   form={form}
                   set={set}
@@ -329,7 +404,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                 />
               </CollapsibleSection>
 
-              <CollapsibleSection title="📡 Signal Assistant" defaultOpen={false} accent="gold">
+              <CollapsibleSection title="Signal Assistant" defaultOpen={false} badge={saForm.execution_mode === "full_auto" ? "Full auto" : saForm.execution_mode === "semi_auto" ? "You confirm" : "Signals only"} badgeTone={saForm.execution_mode === "full_auto" ? "danger" : "neutral"} accent="gold">
                 <SignalAssistantSettings
                   saForm={saForm}
                   setSa={setSa}
@@ -342,7 +417,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
 
               <CollapsibleSection title="Daily Limits" defaultOpen={false}>
                 <div className="space-y-2.5">
-                  <Field label="Stop After Losses">
+                  <Field label="Stop after this many losses in a row">
                     <NumberInput value={form.stop_after_losses} onChange={set("stop_after_losses")} min={1} />
                   </Field>
                   <Field label="Daily Profit Target">
@@ -355,10 +430,10 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       </Field>
                       {form.daily_profit_target_mode === "Fixed" ? (
                         <>
-                          <Field label="Target Amount ($)">
+                          <Field label="Target amount ($)">
                             <NumberInput value={form.daily_profit_target_amount} onChange={set("daily_profit_target_amount")} min={0} step={10} />
                           </Field>
-                          <Field label="Target % (Balance)">
+                          <Field label="Target (% of balance, 0 = off)">
                             <NumberInput value={form.daily_profit_target_percent} onChange={set("daily_profit_target_percent")} min={0} max={100} step={0.5} />
                           </Field>
                         </>
@@ -367,7 +442,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                           Bot sets the target from market conditions (regime + volatility + balance).
                         </p>
                       )}
-                      <Field label="Stop at Target">
+                      <Field label="No new trades after the target">
                         <Toggle value={form.stop_trading_at_daily_target} onChange={set("stop_trading_at_daily_target")} />
                       </Field>
                       <p className="text-[11px] text-white/70 leading-relaxed">
@@ -375,7 +450,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                           ? "Pauses at the auto-computed session profit."
                           : `Pauses at ${form.daily_profit_target_percent > 0 ? `${form.daily_profit_target_percent}%` : `$${form.daily_profit_target_amount}`} session profit.`}
                       </p>
-                      <Field label="Cooldown (min)">
+                      <Field label="Pause after the target (minutes)">
                         <NumberInput value={form.session_cooldown_minutes} onChange={set("session_cooldown_minutes")} min={0} step={5} />
                       </Field>
                       <p className="text-[11px] text-white/70 leading-relaxed">
@@ -383,16 +458,19 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       </p>
                     </>
                   )}
-                  <Field label="Loss Limit ($)">
+                  <Field label="Daily loss limit ($)">
                     <NumberInput value={form.daily_loss_limit} onChange={set("daily_loss_limit")} min={0} />
                   </Field>
+                  <p className="text-[11px] text-white/70 leading-relaxed">
+                    These limits stop the app from opening new AI trades. Trades that are already open stay open and can still lose more.
+                  </p>
                 </div>
               </CollapsibleSection>
 
-              <CollapsibleSection title="🛑 Equity Guard (Hard-Stop)" defaultOpen={false} accent="red">
+              <CollapsibleSection title="Equity Guard" defaultOpen={false} badge="Always on" badgeTone="on" accent="red">
                 <div className="space-y-2.5">
-                  <Field label="Enable Equity Guard">
-                    <div className="flex items-center gap-1.5">
+                  <Field label="Equity Guard (locked on)">
+                    <div className="flex items-center gap-1.5" role="img" aria-label="Locked on">
                       <Lock className="w-3 h-3 text-green-400" />
                       <div className="w-11 h-6 rounded-full bg-green-500 flex items-center pointer-events-none">
                         <div className="w-5 h-5 rounded-full bg-white shadow ml-[22px]" />
@@ -400,15 +478,15 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                     </div>
                   </Field>
                   {form.equity_guard_enabled && (
-                    <Field label="Min Equity (% of Balance)">
+                    <Field label="Lowest equity allowed (% of balance)">
                       <NumberInput value={form.equity_guard_min_equity_pct} onChange={set("equity_guard_min_equity_pct")} min={1} max={99} />
                     </Field>
                   )}
-                  <p className="text-[11px] text-white/70 leading-relaxed">Closes all trades if equity drops below this %.</p>
+                  <p className="text-[11px] text-white/70 leading-relaxed">Below this level the AI engine opens no new trades. It does not close the trades you already have.</p>
                 </div>
               </CollapsibleSection>
 
-              <CollapsibleSection title="Trend Filter" defaultOpen={false} accent="blue">
+              <CollapsibleSection title="Trend Filter" defaultOpen={false} accent="blue" badge={form.trend_filter_enabled ? "On" : "Off"} badgeTone={form.trend_filter_enabled ? "on" : "neutral"}>
                 <TrendFilterSettings
                   form={form}
                   set={set}
@@ -418,6 +496,10 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                   Toggle={Toggle}
                 />
               </CollapsibleSection>
+
+              <p className="text-xs text-white/75 leading-relaxed">
+                Launching sends the server the symbol, lot size and strategy name. Other values on this screen are saved in your settings; they are not part of the start order.
+              </p>
 
               {/* Grid Trading Settings — only shown when that strategy is selected */}
               <AnimatePresence>
@@ -429,7 +511,10 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                     className="overflow-hidden"
                   >
                     <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 px-4 py-4 space-y-2.5">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-sky-400 font-heading font-bold">▦ Grid Trading Settings</p>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-sky-400 font-heading font-bold">Grid Trading Settings</p>
+                      <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+                        Higher risk: a grid keeps adding orders as price moves. In a strong trend against you, they all lose together.
+                      </p>
                       <Field label="Grid Distance (pips)">
                         <NumberInput value={form.grid_distance_pips} onChange={set("grid_distance_pips")} min={1} />
                       </Field>
@@ -556,7 +641,10 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                     className="overflow-hidden"
                   >
                     <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-4 space-y-4">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-amber-400 font-heading font-bold">⚡ HFT Scalper Settings</p>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-amber-400 font-heading font-bold">HFT Scalper Settings</p>
+                      <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200">
+                        Higher risk: this strategy stacks several trades quickly. The values below apply to this screen only: they are not saved and are not sent with the start order.
+                      </p>
 
                       {/* Multi-trade stacking */}
                       <div className="space-y-2.5">
@@ -608,7 +696,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                 )}
               </AnimatePresence>
 
-              <CollapsibleSection title="Auto Schedule" defaultOpen={false} accent="purple">
+              <CollapsibleSection title="Auto Schedule" defaultOpen={false} badge={form.auto_start_enabled ? `Daily ${form.auto_start_time}` : "Off"} badgeTone={form.auto_start_enabled ? "on" : "neutral"} accent="purple">
                 <AutoScheduleSettings
                   form={form}
                   set={set}
@@ -622,16 +710,17 @@ export default function RobotStartModal({ open, onClose, onStart }) {
               </CollapsibleSection>
 
               {error && (
-                <div className="px-3 py-2 rounded-xl border border-red-500/30 bg-red-500/10">
-                  <p className="text-[11px] text-red-400 font-heading">{error}</p>
+                <div role="alert" className="px-3 py-2 rounded-xl border border-red-500/40 bg-red-500/10">
+                  <p className="text-xs text-red-300 break-words">The robot was not started: {error}</p>
                 </div>
               )}
             </div>
 
             {/* Launch */}
-            <div className="px-5 pt-3 pb-8 border-t border-white/5 shrink-0 sticky bottom-0"
-              style={{ background: "#050505" }}
+            <div className="px-5 pt-3 border-t border-white/10 shrink-0 sticky bottom-0"
+              style={{ background: "#050505", paddingBottom: "calc(16px + env(safe-area-inset-bottom))" }}
             >
+              <p className="mb-2 text-center text-xs text-amber-200">Real account: once started, the robot can place real trades.</p>
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 onClick={handleStart}
@@ -651,5 +740,6 @@ export default function RobotStartModal({ open, onClose, onStart }) {
         </motion.div>
       )}
     </AnimatePresence>
+    </MotionConfig>
   );
 }
