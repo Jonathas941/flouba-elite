@@ -5,8 +5,8 @@ import { Bell } from "lucide-react";
 export default function HeroBanner({ image, unreadCount }) {
   return (
     <header className="relative overflow-hidden rounded-3xl h-[148px] sm:h-[180px] lg:h-[220px]">
-      <img src={image} alt="" className="absolute right-0 top-0 h-full w-[62%] sm:w-1/2 object-cover"
-        style={{ objectPosition: "50% 14%", WebkitMaskImage: "radial-gradient(ellipse 75% 95% at 62% 35%,#000 45%,transparent 100%)", maskImage: "radial-gradient(ellipse 75% 95% at 62% 35%,#000 45%,transparent 100%)" }} />
+      <img src={image} alt="" className="absolute right-0 top-0 h-full w-[66%] sm:w-1/2 object-cover hero-fade"
+        style={{ objectPosition: "50% 14%" }} />
       <div className="relative z-10 h-full flex flex-col justify-center px-2 sm:px-4">
         <h1 className="font-display leading-none">
           <span className="gold-text block font-black text-[28px] sm:text-4xl lg:text-5xl">FLOUBA</span>

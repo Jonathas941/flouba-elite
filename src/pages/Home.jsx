@@ -579,8 +579,11 @@ export default function Home() {
           statusLabel={statusLabel} statusDesc={statusDesc} statusColor={statusColor} statusDot={statusDot}
           onStart={handleStart} onStop={handleStop} />
         {active && (
-          <DecisionCard check={engineCheck} autoExecute={botSettings?.ai_auto_execute_enabled}
+          <div className="flex flex-col gap-4 min-w-0 [&>*]:flex-1">
+            <DecisionCard check={engineCheck} autoExecute={botSettings?.ai_auto_execute_enabled}
             minScore={botSettings?.ai_auto_execute_min_score ?? 70} />
+            <NewsCard settings={botSettings} />
+          </div>
         )}
       </div>
 
@@ -588,21 +591,19 @@ export default function Home() {
         <ChartCard pair={pair} pairMeta={pairMeta} strategy={strategy} />
         <div className="grid md:grid-cols-2 lg:grid-cols-1 gap-4 content-start">
           <RiskCard settings={botSettings} leverage={connected ? account?.leverage : null} />
-          <NewsCard settings={botSettings} />
+          {!active && <NewsCard settings={botSettings} />}
+          <section className="min-w-0">
+            <RedLinePanel />
+          </section>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4 mt-4">
         <PerformanceCard perf={perf} />
-        <div className="flex flex-col gap-4 min-w-0">
           <section className="gold-card p-4 min-w-0">
             <h2 className="font-semibold text-base text-white mb-2">Engine details</h2>
             <TerminalScanner active={active} connected={connected} onCheck={handleEngineCheck} />
           </section>
-          <section className="min-w-0">
-            <RedLinePanel />
-          </section>
-        </div>
       </div>
 
       <div className="mt-4"><AngelCard image={HERO_IMG} /></div>

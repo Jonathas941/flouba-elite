@@ -14,7 +14,7 @@ export default function RiskLimitsNote({ balance = null, riskPct = null, classNa
   const money = (p) => `$${((bal * p) / 100).toFixed(2)}`;
 
   return (
-    <section className={`rounded-2xl border border-[#F5C542]/30 bg-[#F5C542]/5 p-4 ${className}`} aria-label="How trade risk is limited">
+    <section className={`rounded-2xl border border-[#F5C542]/20 bg-[#F5C542]/[0.04] p-4 ${className}`} aria-label="How trade risk is limited">
       <p className="flex items-center gap-2 text-sm font-semibold text-[#F5C542]">
         <Info className="w-4 h-4 shrink-0" aria-hidden="true" /> What limits every trade
       </p>

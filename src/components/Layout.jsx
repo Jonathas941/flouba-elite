@@ -46,7 +46,7 @@ function TabFace({ icon: Icon, label, active }) {
       <span className={cn("flex items-center justify-center w-14 h-7 rounded-full transition-colors", active && "bg-primary/15")}>
         <Icon className="w-5 h-5" />
       </span>
-      <span className="text-[11px] font-semibold truncate w-full text-center leading-none">{label}</span>
+      <span className="text-[11px] font-semibold truncate w-full text-center leading-[1.3]">{label}</span>
     </>
   );
 }
