@@ -67,7 +67,7 @@ export default function CooldownBanner({ settings }) {
         </div>
       </div>
       <div className="text-right shrink-0">
-        <p className="text-[8px] uppercase tracking-widest text-white/35 font-heading">Resumes In</p>
+        <p className="text-[10px] uppercase tracking-widest text-white/35 font-heading">Resumes In</p>
         <p className="font-heading font-black text-[16px] text-white tabular-nums tracking-wider">{label}</p>
       </div>
     </motion.div>

@@ -120,12 +120,12 @@ export default function SignalAssistantPanel({ connected }) {
           <Radar className="w-4 h-4 text-[#FFCC42]" />
           <p className="font-mono font-bold text-xs text-white tracking-[0.15em]">SIGNAL ASSISTANT</p>
         </div>
-        <span className="text-[9px] font-mono font-bold tracking-[0.15em]" style={{ color: modeMeta.color }}>{modeMeta.label}</span>
+        <span className="text-[10px] font-mono font-bold tracking-[0.15em]" style={{ color: modeMeta.color }}>{modeMeta.label}</span>
       </div>
 
       <div className="px-4 py-3 space-y-3">
         {/* Mode description */}
-        <p className="text-[9px] text-white/35 font-mono leading-relaxed">{modeMeta.desc} · {settings?.virtual_trigger_mode ? "Virtual Trigger" : "Broker Pending"} · Exp {settings?.signal_expiration_minutes ?? 30}min</p>
+        <p className="text-[10px] text-white/35 font-mono leading-relaxed">{modeMeta.desc} · {settings?.virtual_trigger_mode ? "Virtual Trigger" : "Broker Pending"} · Exp {settings?.signal_expiration_minutes ?? 30}min</p>
 
         {/* Scan button */}
         <motion.button
@@ -157,12 +157,12 @@ export default function SignalAssistantPanel({ connected }) {
                   </div>
                   <div>
                     <p className="font-mono font-bold text-sm text-white">{currentSignal.symbol}</p>
-                    <p className="text-[9px] text-white/40">{currentSignal.strategy_name}</p>
+                    <p className="text-[10px] text-white/40">{currentSignal.strategy_name}</p>
                   </div>
                 </div>
                 <div className="text-right">
                   <StatusBadge status={currentSignal.status} />
-                  <p className="text-[9px] font-mono text-white/30 mt-0.5">{currentSignal.direction === "BUY" ? "BUY" : "SELL"}</p>
+                  <p className="text-[10px] font-mono text-white/30 mt-0.5">{currentSignal.direction === "BUY" ? "BUY" : "SELL"}</p>
                 </div>
               </div>
 
@@ -171,7 +171,7 @@ export default function SignalAssistantPanel({ connected }) {
                 <div className="flex items-center gap-1.5">
                   <Target className="w-3 h-3 text-[#FFCC42]" />
                   <span className="font-mono font-bold text-sm text-[#FFCC42]" style={{ textShadow: "0 0 8px rgba(255,204,66,0.4)" }}>{currentSignal.confidence_score}</span>
-                  <span className="text-[9px] text-white/30">/100</span>
+                  <span className="text-[10px] text-white/30">/100</span>
                 </div>
                 <ExpirationTimer expiration={currentSignal.expiration_time} now={now} />
               </div>
@@ -239,7 +239,7 @@ export default function SignalAssistantPanel({ connected }) {
 
               {/* Signal Only mode */}
               {mode === "signal_only" && currentSignal.status === "WAITING_FOR_ENTRY" && (
-                <p className="text-[9px] text-white/25 text-center pt-1">Signal Only Mode — review and decide manually.</p>
+                <p className="text-[10px] text-white/25 text-center pt-1">Signal Only Mode — review and decide manually.</p>
               )}
             </motion.div>
           ) : (
@@ -255,7 +255,7 @@ export default function SignalAssistantPanel({ connected }) {
         {/* Recent signals */}
         {recentSignals.length > 0 && (
           <div className="space-y-1 pt-1" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-            <p className="text-[8px] text-white/25 font-mono uppercase tracking-wider pt-1">Recent</p>
+            <p className="text-[10px] text-white/25 font-mono uppercase tracking-wider pt-1">Recent</p>
             {recentSignals.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
@@ -264,7 +264,7 @@ export default function SignalAssistantPanel({ connected }) {
                     : <XCircle className="w-3 h-3 text-white/30" />}
                   <span className="text-[10px] font-mono text-white/40">{s.direction} {s.symbol}</span>
                 </div>
-                <span className="text-[9px] font-mono" style={{ color: STATUS_META[s.status]?.color }}>{STATUS_META[s.status]?.label}</span>
+                <span className="text-[10px] font-mono" style={{ color: STATUS_META[s.status]?.color }}>{STATUS_META[s.status]?.label}</span>
               </div>
             ))}
           </div>
@@ -277,7 +277,7 @@ export default function SignalAssistantPanel({ connected }) {
 function StatusBadge({ status }) {
   const meta = STATUS_META[status] || STATUS_META.WAITING_FOR_ENTRY;
   return (
-    <span className="text-[8px] font-mono font-bold tracking-[0.15em] px-1.5 py-0.5 rounded"
+    <span className="text-[10px] font-mono font-bold tracking-[0.15em] px-1.5 py-0.5 rounded"
       style={{ background: meta.bg, color: meta.color }}>{meta.label}</span>
   );
 }
@@ -300,7 +300,7 @@ function ExpirationTimer({ expiration, now }) {
 function ParamCell({ label, value, color = "#FFCC42" }) {
   return (
     <div className="px-2 py-1.5 rounded-md" style={{ background: "rgba(255,255,255,0.02)" }}>
-      <p className="text-[8px] text-white/30 font-mono uppercase tracking-wider">{label}</p>
+      <p className="text-[10px] text-white/30 font-mono uppercase tracking-wider">{label}</p>
       <p className="text-xs font-mono font-bold" style={{ color: color || "white" }}>{value}</p>
     </div>
   );
@@ -310,8 +310,8 @@ function ReasonRow({ label, text }) {
   if (!text) return null;
   return (
     <div className="px-2 py-1.5 rounded-md" style={{ background: "rgba(255,255,255,0.015)" }}>
-      <p className="text-[8px] text-white/30 font-mono uppercase tracking-wider mb-0.5">{label}</p>
-      <p className="text-[9px] text-white/50 leading-relaxed">{text}</p>
+      <p className="text-[10px] text-white/30 font-mono uppercase tracking-wider mb-0.5">{label}</p>
+      <p className="text-[10px] text-white/50 leading-relaxed">{text}</p>
     </div>
   );
 }

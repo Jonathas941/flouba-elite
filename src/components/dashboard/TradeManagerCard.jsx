@@ -15,7 +15,7 @@ export default function TradeManagerCard() {
       <div className="flex items-center gap-2 mb-3">
         <Shield className="w-4 h-4 text-[#F5C542]" />
         <p className="text-sm font-heading font-bold text-white">Trade Manager</p>
-        <span className="ml-auto text-[8px] font-heading tracking-widest text-white/30 px-1.5 py-0.5 rounded bg-white/5">
+        <span className="ml-auto text-[10px] font-heading tracking-widest text-white/30 px-1.5 py-0.5 rounded bg-white/5">
           EA ON VPS · READ-ONLY
         </span>
       </div>
@@ -31,7 +31,7 @@ export default function TradeManagerCard() {
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-heading font-bold text-white/80">{p.label}</p>
-              <p className="text-[9px] text-white/40 leading-tight">{p.desc}</p>
+              <p className="text-[10px] text-white/40 leading-tight">{p.desc}</p>
             </div>
           </div>
         ))}

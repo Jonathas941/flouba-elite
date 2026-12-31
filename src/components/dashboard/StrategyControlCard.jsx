@@ -35,7 +35,7 @@ export default function StrategyControlCard() {
 
       <div className="flex flex-wrap gap-1.5 mt-3">
         {STRATEGY_TAGS.map((t) => (
-          <span key={t} className="px-2 py-1 rounded-full text-[9px] font-heading tracking-wider bg-[#F5C542]/8 text-[#F5C542]/80 border border-[#F5C542]/25">
+          <span key={t} className="px-2 py-1 rounded-full text-[10px] font-heading tracking-wider bg-[#F5C542]/8 text-[#F5C542]/80 border border-[#F5C542]/25">
             {t}
           </span>
         ))}

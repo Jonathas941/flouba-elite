@@ -1,14 +1,16 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Drawer } from "vaul";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
  * Mobile-first select using Vaul Drawer instead of a Popover.
- * Props: value, onChange, options (string[] | {label, value}[]), placeholder, label
+ * Props: value, onChange, options (string[] | {label, value}[]), placeholder, label,
+ * labelledBy (id of a visible label outside the component)
  */
-export default function MobileSelect({ value, onChange, options = [], placeholder = "Select…", label, className = "" }) {
+export default function MobileSelect({ value, onChange, options = [], placeholder = "Select…", label, labelledBy = undefined, className = "" }) {
   const [open, setOpen] = useState(false);
+  const valueId = useId();
 
   const normalized = options.map((o) =>
     typeof o === "string" ? { label: o, value: o } : o
@@ -20,15 +22,17 @@ export default function MobileSelect({ value, onChange, options = [], placeholde
     <Drawer.Root open={open} onOpenChange={setOpen}>
       <Drawer.Trigger asChild>
         <button
+          type="button"
+          aria-labelledby={labelledBy ? `${labelledBy} ${valueId}` : undefined}
           className={cn(
             "w-full flex items-center justify-between px-4 h-11 rounded-xl glass text-sm font-semibold text-white transition-opacity active:opacity-70",
             className
           )}
         >
-          <span className={cn(!selected && "text-muted-foreground")}>
+          <span id={valueId} className={cn("min-w-0 text-left break-words", !selected && "text-muted-foreground")}>
             {selected ? selected.label : placeholder}
           </span>
-          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 ml-2" />
+          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 ml-2" aria-hidden="true" />
         </button>
       </Drawer.Trigger>
 
@@ -45,21 +49,21 @@ export default function MobileSelect({ value, onChange, options = [], placeholde
               <div className="w-10 h-1 rounded-full bg-white/20" />
             </div>
 
-            {label && (
-              <p className="font-heading text-xs uppercase tracking-widest text-muted-foreground text-center py-3 border-b border-white/5">
-                {label}
-              </p>
-            )}
+            <Drawer.Title className={label ? "font-heading text-xs uppercase tracking-widest text-muted-foreground text-center py-3 border-b border-white/5" : "sr-only"}>
+              {label || placeholder}
+            </Drawer.Title>
 
-            <div className="py-2 max-h-72 overflow-y-auto">
+            <div className="py-2 max-h-[60vh] overscroll-contain overflow-y-auto">
               {normalized.map((opt) => {
                 const active = opt.value === value;
                 return (
                   <button
                     key={opt.value}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => { onChange(opt.value); setOpen(false); }}
                     className={cn(
-                      "w-full flex items-center justify-between px-5 py-4 text-sm font-semibold transition-colors active:bg-white/5",
+                      "w-full min-h-[48px] flex items-center justify-between gap-3 text-left px-5 py-4 text-sm font-semibold transition-colors active:bg-white/5",
                       active ? "text-red-400" : "text-white/80 hover:text-white"
                     )}
                   >

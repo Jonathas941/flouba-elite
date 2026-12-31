@@ -134,7 +134,7 @@ export default function AdaptiveStrategyPanel({ connected, settings: propSetting
           </div>
           <div className="flex items-center gap-1.5">
             <span className={`w-1.5 h-1.5 rounded-full ${s.adaptive_enabled ? "bg-[#FFD77A] animate-pulse" : "bg-white/30"}`} />
-            <span className="text-[9px] font-heading tracking-widest text-white/50">{s.adaptive_enabled ? "ACTIVE" : "OFF"}</span>
+            <span className="text-[10px] font-heading tracking-widest text-white/50">{s.adaptive_enabled ? "ACTIVE" : "OFF"}</span>
           </div>
         </div>
 
@@ -149,14 +149,14 @@ export default function AdaptiveStrategyPanel({ connected, settings: propSetting
         {/* Regime + active strategy */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
           <div className="rounded-xl px-3 py-2.5" style={{ background: `${rt.color}12`, border: `1px solid ${rt.color}44` }}>
-            <p className="text-[8px] uppercase tracking-[0.2em] text-white/45 font-heading">Market Regime</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-white/45 font-heading">Market Regime</p>
             <div className="flex items-center gap-1.5 mt-1">
               <RegimeIcon className="w-3.5 h-3.5" style={{ color: rt.color }} />
               <p className="font-heading font-bold text-[12px]" style={{ color: rt.color }}>{rt.label}</p>
             </div>
           </div>
           <div className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
-            <p className="text-[8px] uppercase tracking-[0.2em] text-white/45 font-heading">Active Strategy</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-white/45 font-heading">Active Strategy</p>
             <p className="font-heading font-bold text-[11px] text-white mt-1 leading-tight">{activeShort}</p>
           </div>
         </div>
@@ -269,12 +269,12 @@ function ScoreRow({ label, short, metric, accent, active, pend, pendBars, barsCo
       <div className="mt-1 h-1.5 rounded-full bg-white/8 overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${score}%`, background: accent }} />
       </div>
-      <div className="flex items-center justify-between mt-1.5 text-[9px] text-white/50">
+      <div className="flex items-center justify-between mt-1.5 text-[10px] text-white/50">
         <span>WR {metric?.win_rate != null ? `${metric.win_rate}%` : "--"}</span>
         <span>P&L today {metric?.profit_today != null ? `${metric.profit_today >= 0 ? "+" : ""}$${metric.profit_today.toFixed(2)}` : "--"}</span>
         <span>Consec {metric?.consecutive_losses ?? 0}</span>
       </div>
-      <div className="flex items-center justify-between mt-0.5 text-[9px]">
+      <div className="flex items-center justify-between mt-0.5 text-[10px]">
         {enabled ? <span className="text-[#FFD77A]">Eligible</span> : <span className="text-[#ff6b6b]">{metric?.status_message || "Blocked"}</span>}
         {pend && <span className="text-orange-400 font-heading">confirming {pendBars}/{barsConfirm}</span>}
       </div>
@@ -288,7 +288,7 @@ function CooldownChip({ label, until, wide = false }) {
     <div className={`rounded-xl px-3 py-2 ${wide ? "col-span-2" : ""}`} style={{ background: active ? "rgba(255,140,66,0.08)" : "rgba(255,255,255,0.04)", border: `1px solid ${active ? "rgba(255,140,66,0.25)" : "rgba(255,255,255,0.08)"}` }}>
       <div className="flex items-center gap-1.5">
         <Clock className="w-3 h-3" style={{ color: active ? "#ff8c42" : "rgba(255,255,255,0.3)" }} />
-        <p className="text-[8px] uppercase tracking-[0.18em] text-white/45 font-heading">{label}</p>
+        <p className="text-[10px] uppercase tracking-[0.18em] text-white/45 font-heading">{label}</p>
       </div>
       <p className="text-[11px] font-heading font-bold mt-0.5" style={{ color: active ? "#ff8c42" : "rgba(255,255,255,0.4)" }}>
         {active ? countdown(until) : "None"}

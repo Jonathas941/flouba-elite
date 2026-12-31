@@ -21,7 +21,7 @@ function ActionBadge({ action }) {
   const color = isBuy ? "#F5C542" : isSell ? "#FF3131" : isClose ? "#FFCC42" : "#888";
   return (
     <span
-      className="px-1.5 py-0.5 rounded text-[9px] font-heading font-bold tracking-wider"
+      className="px-1.5 py-0.5 rounded text-[10px] font-heading font-bold tracking-wider"
       style={{ background: `${color}15`, border: `1px solid ${color}40`, color }}
     >
       {(action || "--").toUpperCase()}
@@ -37,7 +37,7 @@ function StrategyBadge({ payload }) {
   const color = isOB ? "#B388FF" : isGens ? "#4FC3F7" : "#F5C542";
   return (
     <span
-      className="px-1.5 py-0.5 rounded text-[8px] font-heading font-bold tracking-wider"
+      className="px-1.5 py-0.5 rounded text-[10px] font-heading font-bold tracking-wider"
       style={{ background: `${color}12`, border: `1px solid ${color}35`, color }}
       title={isOB && payload?.model ? `Order Block A+ · ${payload.model}` : undefined}
     >
@@ -53,13 +53,13 @@ function LegBadge({ leg }) {
   const color = opened ? "#F5C542" : failed ? "#FF3131" : simulated ? "#FFCC42" : "#888";
   const Icon = opened ? CheckCircle2 : failed ? XCircle : simulated ? Radio : AlertTriangle;
   return (
-    <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-[9px] font-heading tracking-wide"
+    <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-[10px] font-heading tracking-wide"
       style={{ background: `${color}10`, border: `1px solid ${color}30`, color }}>
       <Icon className="w-2.5 h-2.5" />
       <span className="font-bold">{leg.label}</span>
       <span>{leg.lot?.toFixed(2) ?? "--"}</span>
       <span className="opacity-60">TP:{leg.tp ?? "--"}</span>
-      {failed && leg.error && <span className="text-[8px] opacity-70 truncate max-w-[80px]">{leg.error}</span>}
+      {failed && leg.error && <span className="text-[10px] opacity-70 truncate max-w-[80px]">{leg.error}</span>}
     </div>
   );
 }
@@ -111,18 +111,18 @@ export default function TradingViewSignals() {
 
       {/* Today's totals */}
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[9px] font-heading tracking-wider text-white/60"
+        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-heading tracking-wider text-white/60"
           style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
           TODAY: {todaySignals.length}
         </div>
         {todayAccepted > 0 && (
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg text-[9px] font-heading tracking-wider text-[#F5C542]"
+          <div className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-heading tracking-wider text-[#F5C542]"
             style={{ background: "rgba(245,197,66,0.06)", border: "1px solid rgba(245,197,66,0.2)" }}>
             <CheckCircle2 className="w-2.5 h-2.5" /> {todayAccepted} ACCEPTED
           </div>
         )}
         {todayRejected > 0 && (
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg text-[9px] font-heading tracking-wider text-[#FF3131]"
+          <div className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-heading tracking-wider text-[#FF3131]"
             style={{ background: "rgba(255,49,49,0.06)", border: "1px solid rgba(255,49,49,0.2)" }}>
             <XCircle className="w-2.5 h-2.5" /> {todayRejected} REJECTED
           </div>
@@ -172,19 +172,19 @@ export default function TradingViewSignals() {
                       {accepted && !tradeOpen && <Radio className="w-3 h-3 text-[#F5C542]" />}
                       {partial && <AlertTriangle className="w-3 h-3 text-[#FFCC42]" />}
                       {(rejected || errored) && <XCircle className="w-3 h-3 text-[#FF3131]" />}
-                      <span className="text-[9px] text-white/30">{formatTime(sig.received_at)}</span>
+                      <span className="text-[10px] text-white/30">{formatTime(sig.received_at)}</span>
                     </div>
                   </div>
 
                   {/* SL / Entry / Total Lot */}
-                  <div className="flex items-center gap-3 text-[9px] text-white/40 mb-1">
+                  <div className="flex items-center gap-3 text-[10px] text-white/40 mb-1">
                     <span>SL: <span className="text-white/70 font-semibold">{sig.sl ?? "--"}</span></span>
                     <span>Entry: <span className="text-white/70 font-semibold">{sig.price ?? "--"}</span></span>
                     {sig.total_lot != null && <span>Total: <span className="text-white/70 font-semibold">{sig.total_lot?.toFixed(2)}</span></span>}
                   </div>
 
                   {/* TP targets */}
-                  <div className="flex items-center gap-3 text-[9px] text-white/40 mb-1">
+                  <div className="flex items-center gap-3 text-[10px] text-white/40 mb-1">
                     <span>TP1: <span className="text-white/70 font-semibold">{sig.tp1 ?? "--"}</span></span>
                     <span>TP2: <span className="text-white/70 font-semibold">{sig.tp2 ?? "--"}</span></span>
                     <span>TP3: <span className="text-white/70 font-semibold">{sig.tp3 ?? "--"}</span></span>
@@ -199,9 +199,9 @@ export default function TradingViewSignals() {
 
                   {/* Status badge + rejection reason */}
                   <div className="flex items-center gap-2 mt-1">
-                    <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase ${statusColor(sig.status)}`}>{mappedStatus}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${statusColor(sig.status)}`}>{mappedStatus}</span>
                     {(sig.rejection_reason || sig.message) && (
-                      <p className={`text-[9px] truncate ${partial ? "text-[#FFCC42]/80" : (rejected || errored) ? "text-[#FF3131]/80" : "text-white/30"}`}>
+                      <p className={`text-[10px] truncate ${partial ? "text-[#FFCC42]/80" : (rejected || errored) ? "text-[#FF3131]/80" : "text-white/30"}`}>
                         {sig.rejection_reason || sig.message}
                       </p>
                     )}

@@ -26,7 +26,7 @@ function TierBar({ label, target, current, color, isLoss = false }) {
   const reached = isLoss ? current <= -target : current >= target;
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[8px] font-mono text-white/40 w-8 shrink-0">{label}</span>
+      <span className="text-[10px] font-mono text-white/40 w-8 shrink-0">{label}</span>
       <div className="flex-1 h-4 relative overflow-hidden hud-clip-sm"
         style={{ background: "rgba(0,0,0,0.4)", border: `1px solid ${color}30` }}>
         <motion.div className="h-full"
@@ -34,11 +34,11 @@ function TierBar({ label, target, current, color, isLoss = false }) {
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.5 }} />
-        <span className="absolute inset-0 flex items-center justify-center text-[8px] font-mono font-bold text-white/90">
+        <span className="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white/90">
           {isLoss ? `-$${target}` : `$${target}`}
         </span>
       </div>
-      <span className="text-[8px] font-mono w-12 shrink-0 text-right"
+      <span className="text-[10px] font-mono w-12 shrink-0 text-right"
         style={{ color: reached ? color : "rgba(255,255,255,0.5)" }}>
         {reached ? "✓" : `${pct.toFixed(0)}%`}
       </span>
@@ -49,7 +49,7 @@ function TierBar({ label, target, current, color, isLoss = false }) {
 function EditableField({ label, value, onChange, step, min, max = undefined, prefix = "" }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[8px] font-mono text-white/40 uppercase tracking-wider">{label}</span>
+      <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">{label}</span>
       <div className="flex items-center gap-1">
         {prefix && <span className="text-[10px] font-mono text-white/50">{prefix}</span>}
         <input type="number" value={value} step={step} min={min} max={max}
@@ -181,7 +181,7 @@ export default function DynamicDailyTargetPanel() {
       <div className="px-4 pt-3 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-1 h-3" style={{ background: tierMeta.color, boxShadow: `0 0 5px ${tierMeta.color}80` }} />
-          <span className="text-[9px] font-mono font-bold uppercase tracking-[0.22em]" style={{ color: `${tierMeta.color}CC` }}>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.22em]" style={{ color: `${tierMeta.color}CC` }}>
             Dynamic Daily Target
           </span>
         </div>
@@ -192,7 +192,7 @@ export default function DynamicDailyTargetPanel() {
             border: `1px solid ${enabled ? "rgba(245,197,66,0.3)" : "rgba(255,255,255,0.1)"}`,
           }}>
           <Power className="w-3 h-3" style={{ color: enabled ? "#F5C542" : "rgba(255,255,255,0.4)" }} />
-          <span className="text-[8px] font-mono font-bold" style={{ color: enabled ? "#F5C542" : "rgba(255,255,255,0.4)" }}>
+          <span className="text-[10px] font-mono font-bold" style={{ color: enabled ? "#F5C542" : "rgba(255,255,255,0.4)" }}>
             {enabled ? "ON" : "OFF"}
           </span>
         </button>
@@ -206,20 +206,20 @@ export default function DynamicDailyTargetPanel() {
           {/* Realized P&L + stats */}
           <div className="grid grid-cols-3 gap-2">
             <div className="text-center">
-              <p className="text-[8px] font-mono text-white/35 uppercase tracking-wider">Realized</p>
+              <p className="text-[10px] font-mono text-white/35 uppercase tracking-wider">Realized</p>
               <p className="font-mono font-bold text-sm"
                 style={{ color: realized >= 0 ? "#3BE477" : "#FF3131", textShadow: `0 0 6px ${realized >= 0 ? "rgba(59,228,119,0.4)" : "rgba(255,49,49,0.4)"}` }}>
                 {fmtMoney(realized)}
               </p>
             </div>
             <div className="text-center border-x border-white/5">
-              <p className="text-[8px] font-mono text-white/35 uppercase tracking-wider">Trades</p>
+              <p className="text-[10px] font-mono text-white/35 uppercase tracking-wider">Trades</p>
               <p className="font-mono font-bold text-sm text-white">
                 {tradesToday}<span className="text-white/30 text-[10px]">/{status?.limits?.max_trades ?? 3}</span>
               </p>
             </div>
             <div className="text-center">
-              <p className="text-[8px] font-mono text-white/35 uppercase tracking-wider">Losses</p>
+              <p className="text-[10px] font-mono text-white/35 uppercase tracking-wider">Losses</p>
               <p className="font-mono font-bold text-sm"
                 style={{ color: consecLosses >= (status?.limits?.stop_after_losses ?? 2) ? "#FF3131" : "rgba(255,255,255,0.8)" }}>
                 {consecLosses}<span className="text-white/30 text-[10px]">/{status?.limits?.stop_after_losses ?? 2}</span>
@@ -246,10 +246,10 @@ export default function DynamicDailyTargetPanel() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[10px] font-mono font-bold tracking-wider" style={{ color: tierMeta.color }}>{tierMeta.label}</p>
-              <p className="text-[8px] font-mono text-white/40 truncate">{status?.tier_note || tierMeta.desc}</p>
+              <p className="text-[10px] font-mono text-white/40 truncate">{status?.tier_note || tierMeta.desc}</p>
             </div>
             {status?.risk_multiplier < 1 && (
-              <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{ background: "rgba(255,204,66,0.15)", color: "#FFCC42" }}>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ background: "rgba(255,204,66,0.15)", color: "#FFCC42" }}>
                 RISK ×{status.risk_multiplier.toFixed(1)}
               </span>
             )}
@@ -269,7 +269,7 @@ export default function DynamicDailyTargetPanel() {
                     border: tier === "loss_stopped" ? "1px solid rgba(255,49,49,0.35)" : "1px solid rgba(245,197,66,0.3)",
                   }}>
                   <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }} />
-                  <p className="text-[9px] font-mono font-bold" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }}>
+                  <p className="text-[10px] font-mono font-bold" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }}>
                     {locked}
                   </p>
                 </div>
@@ -311,7 +311,7 @@ export default function DynamicDailyTargetPanel() {
               </motion.div>
             ) : (
               <button onClick={startEdit}
-                className="w-full h-8 hud-clip-sm flex items-center justify-center gap-1.5 text-[9px] font-mono font-bold tracking-wider transition-all"
+                className="w-full h-8 hud-clip-sm flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold tracking-wider transition-all"
                 style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.5)" }}>
                 <Edit3 className="w-3 h-3" /> EDIT TARGETS
               </button>
@@ -319,12 +319,12 @@ export default function DynamicDailyTargetPanel() {
           </AnimatePresence>
 
           {/* Reset info */}
-          <div className="flex items-center justify-between text-[8px] font-mono text-white/25">
+          <div className="flex items-center justify-between text-[10px] font-mono text-white/25">
             <span>RESET: NY 08:00 ET</span>
             <span>NY DATE: {status?.ny_date || "--"}</span>
           </div>
           <button onClick={handleReset}
-            className="w-full h-8 hud-clip-sm flex items-center justify-center gap-1.5 text-[9px] font-mono font-bold tracking-wider transition-all active:scale-[0.98]"
+            className="w-full h-8 hud-clip-sm flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold tracking-wider transition-all active:scale-[0.98]"
             style={{ background: "rgba(255,49,49,0.06)", border: "1px solid rgba(255,49,49,0.25)", color: "#FF3131" }}>
             <RotateCcw className="w-3 h-3" /> RESET DAILY LIMITS
           </button>
@@ -334,7 +334,7 @@ export default function DynamicDailyTargetPanel() {
           <p className="text-[10px] font-mono text-white/35 leading-relaxed">
             Tiered daily target strategy with progressive risk reduction and capital protection.
           </p>
-          <p className="text-[9px] font-mono text-white/25 mt-1">
+          <p className="text-[10px] font-mono text-white/25 mt-1">
             $75 → $120 → $200 targets · -$60 hard stop · 3 trades max
           </p>
         </div>

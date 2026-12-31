@@ -128,7 +128,7 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
           <Wallet className="w-4 h-4" style={{ color: "#F5C542" }} />
         </div>
         <div className="flex-1 text-left min-w-0">
-          <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">ACTIVE ACCOUNT</p>
+          <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">ACTIVE ACCOUNT</p>
           {loading ? (
             <p className="font-mono text-sm text-white/30">Loading…</p>
           ) : activeAccount ? (
@@ -141,7 +141,7 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {accounts.length > 0 && (
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded"
               style={{ background: "rgba(245,197,66,0.1)", color: "#F5C542" }}>
               {accounts.length}
             </span>

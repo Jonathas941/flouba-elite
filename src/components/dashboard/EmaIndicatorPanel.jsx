@@ -73,12 +73,12 @@ export default function EmaIndicatorPanel() {
               <p className="font-mono font-bold text-sm tracking-[0.15em]" style={{ color: accent, textShadow: `0 0 8px ${accent}50` }}>
                 {connected ? trendLabel : "NO DATA"}
               </p>
-              <p className="text-[9px] font-mono text-white/30">EMA 20 vs EMA 200</p>
+              <p className="text-[10px] font-mono text-white/30">EMA 20 vs EMA 200</p>
             </div>
           </div>
           {spread20_200 != null && (
             <div className="text-right">
-              <p className="text-[8px] font-mono uppercase tracking-[0.15em] text-white/30">SEPARATION</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/30">SEPARATION</p>
               <p className="font-mono font-bold text-xs text-white/70">{fmt(spread20_200)}</p>
             </div>
           )}
@@ -87,19 +87,19 @@ export default function EmaIndicatorPanel() {
         {/* EMA values grid */}
         <div className="grid grid-cols-3 divide-x divide-[#F5C542]/10">
           <div className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">EMA 20</span>
+            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#F5C542]/40">EMA 20</span>
             <span className="font-mono font-bold text-sm text-white" style={connected && ema20 != null ? { textShadow: "0 0 6px rgba(245,197,66,0.3)" } : {}}>
               {connected ? fmt(ema20) : "--"}
             </span>
           </div>
           <div className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-[#FFCC42]/40">EMA 200</span>
+            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#FFCC42]/40">EMA 200</span>
             <span className="font-mono font-bold text-sm text-white" style={connected && ema200 != null ? { textShadow: "0 0 6px rgba(255,204,66,0.3)" } : {}}>
               {connected ? fmt(ema200) : "--"}
             </span>
           </div>
           <div className="py-1 px-2 flex flex-col gap-0.5 items-center text-center">
-            <span className="text-[8px] font-mono uppercase tracking-[0.15em] text-white/30">PRICE</span>
+            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/30">PRICE</span>
             <span className={`font-mono font-bold text-sm ${connected ? "text-white" : "text-white/25"}`}>
               {connected ? fmt(price) : "--"}
             </span>
@@ -108,7 +108,7 @@ export default function EmaIndicatorPanel() {
 
         {/* Position relative to EMAs */}
         {connected && price != null && ema20 != null && ema200 != null && (
-          <div className="flex items-center gap-1.5 text-[9px] font-mono">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono">
             <span className="text-white/30">Price</span>
             <span className={price > ema20 ? "text-[#F5C542]" : "text-[#FF3131]"}>{price > ema20 ? "▲" : "▼"}</span>
             <span className="text-white/25">EMA20</span>

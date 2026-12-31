@@ -20,7 +20,7 @@ function Chip({ label, value, tone = "neutral" }) {
   };
   return (
     <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>
-      <p className="text-[8px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
+      <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
       <p className="font-heading font-bold text-[12px] mt-0.5 truncate">{value}</p>
     </div>
   );
@@ -76,7 +76,7 @@ export default function StrategyTimeframePanel({ settings: propSettings }) {
               <p className="text-[10px] text-white/40">Internal timeframes — independent of chart</p>
             </div>
           </div>
-          <span className={`text-[9px] font-heading tracking-widest px-2 py-1 rounded-full ${running ? "text-[#FFD77A] bg-[#FFD77A]/10" : "text-white/40 bg-white/5"}`}>
+          <span className={`text-[10px] font-heading tracking-widest px-2 py-1 rounded-full ${running ? "text-[#FFD77A] bg-[#FFD77A]/10" : "text-white/40 bg-white/5"}`}>
             {running ? "ACTIVE" : "IDLE"}
           </span>
         </div>
