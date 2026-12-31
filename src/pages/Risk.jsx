@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { Shield, Skull, Play, AlertTriangle, Save } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import GlassCard from "@/components/GlassCard";
 import MobileHeader from "@/components/MobileHeader";
+import NumberField from "@/components/settings/NumberField";
+import RiskLimitsNote from "@/components/settings/RiskLimitsNote";
+import SaveState from "@/components/settings/SaveState";
+import LoadError from "@/components/settings/LoadError";
 import { setVisibleInterval } from "@/lib/visibleInterval";
 
 export default function Risk() {
@@ -19,21 +21,38 @@ export default function Risk() {
   const [killing, setKilling] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [confirmKill, setConfirmKill] = useState(false);
+  const [savedLimits, setSavedLimits] = useState(null); // last values known to be on the server
+  const [limitsError, setLimitsError] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
+  const [killError, setKillError] = useState("");
+  const [retrying, setRetrying] = useState(false);
 
   const loadStatus = useCallback(async () => {
     try {
       const res = await base44.functions.invoke("mt5Bridge", { action: "risk_status" });
-      if (res?.data?.ok) setStatus(res.data.data);
-    } catch {}
+      if (res?.data?.ok) { setStatus(res.data.data); setStatusError(""); }
+      else setStatusError(res?.data?.error || "The trading server did not answer.");
+    } catch (e) {
+      setStatusError(e?.message || "The trading server did not answer.");
+    }
   }, []);
 
   const loadLimits = useCallback(async () => {
     try {
       const res = await base44.functions.invoke("mt5Bridge", { action: "risk_get" });
-      if (res?.data?.ok) setLimits(res.data.data);
-      else setLimits(res?.data?.data || {});
-    } catch {
+      if (res?.data?.ok) {
+        setLimits(res.data.data);
+        setSavedLimits(res.data.data);
+        setLimitsError("");
+      } else {
+        setLimits(res?.data?.data || {});
+        setLimitsError(res?.data?.error || "The trading server did not send the limits.");
+      }
+    } catch (e) {
       setLimits({});
+      setLimitsError(e?.message || "The trading server did not send the limits.");
     } finally {
       setLoading(false);
     }
@@ -46,18 +65,30 @@ export default function Risk() {
     return () => stopStatus();
   }, [loadLimits, loadStatus]);
 
+  const retry = async () => {
+    setRetrying(true);
+    await Promise.all([limitsError ? loadLimits() : null, statusError ? loadStatus() : null]);
+    setRetrying(false);
+  };
+
   const killed = status?.killed === true || status?.status === "killed";
 
   const handleSave = async () => {
     setSaving(true);
+    setSaveError("");
+    setJustSaved(false);
     try {
       const res = await base44.functions.invoke("mt5Bridge", { action: "risk_set", ...limits });
       if (res?.data?.ok) {
+        setSavedLimits(limits);
+        setJustSaved(true);
         toast({ title: "Risk limits saved", description: "Your risk configuration has been updated." });
       } else {
+        setSaveError(res?.data?.error || "The trading server refused the change.");
         toast({ title: "Save failed", description: res?.data?.error || "Unknown error", variant: "destructive" });
       }
     } catch (e) {
+      setSaveError(e.message);
       toast({ title: "Save failed", description: e.message, variant: "destructive" });
     } finally {
       setSaving(false);
@@ -66,15 +97,18 @@ export default function Risk() {
 
   const handleKill = async () => {
     setKilling(true);
+    setKillError("");
     try {
       const res = await base44.functions.invoke("mt5Bridge", { action: "risk_kill" });
       if (res?.data?.ok) {
-        toast({ title: "KILL SWITCH ACTIVATED", description: "All positions closed. Trading halted.", variant: "destructive", duration: 5000 });
+        toast({ title: "Kill switch accepted", description: "Open MT5 and check that every trade is really closed.", variant: "destructive", duration: 5000 });
         await loadStatus();
       } else {
+        setKillError(res?.data?.error || "The trading server did not accept the command.");
         toast({ title: "Kill failed", description: res?.data?.error || "Unknown error", variant: "destructive" });
       }
     } catch (e) {
+      setKillError(e.message || "The trading server did not answer.");
       toast({ title: "Kill failed", description: e.message, variant: "destructive" });
     } finally {
       setKilling(false);
@@ -101,93 +135,143 @@ export default function Risk() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div role="status" aria-label="Loading risk limits" className="min-h-screen flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin" />
       </div>
     );
   }
 
-  const num = (key, label) => (
-    <div>
-      <Label className="text-xs uppercase tracking-widest text-muted-foreground">{label}</Label>
-      <Input
-        type="number"
-        value={limits?.[key] ?? ""}
-        onChange={(e) => setLimits((prev) => ({ ...prev, [key]: parseFloat(e.target.value) || 0 }))}
-        className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1"
-      />
-    </div>
+  const num = (key, label, unit, hint) => (
+    <NumberField
+      label={label}
+      unit={unit}
+      hint={hint}
+      placeholder="Not reported"
+      value={limits?.[key]}
+      onChange={(e) => { setJustSaved(false); setLimits((prev) => ({ ...prev, [key]: parseFloat(e.target.value) || 0 })); }}
+    />
   );
 
+  const dirty = savedLimits
+    ? JSON.stringify(limits) !== JSON.stringify(savedLimits)
+    : Object.keys(limits || {}).length > 0;
+  const saveState = saving ? "saving" : saveError ? "failed" : dirty ? "dirty" : justSaved ? "saved" : "clean";
+
+  // The server has no kill-switch report of its own; in that case the figures are computed from the account.
+  const killReported = status && status.source !== "computed";
+  const pnl = status?.daily_pnl != null ? Number(status.daily_pnl) : null;
+  const pnlText = pnl == null ? "--" : `${pnl < 0 ? "-" : pnl > 0 ? "+" : ""}$${Math.abs(pnl).toFixed(2)}`;
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className="space-y-4 pb-4">
-      <MobileHeader title="Risk & Kill Switch" subtitle="Emergency controls and risk limits." />
+      <MobileHeader title="Risk & Kill Switch" subtitle="Daily limits and emergency stop." />
 
       {killed && (
         <motion.div
+          role="alert"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="mx-4 mt-2 rounded-xl p-4 flex items-center gap-3"
           style={{ background: "rgba(255,49,49,0.15)", border: "1px solid rgba(255,49,49,0.5)" }}
         >
-          <Skull className="w-5 h-5 text-[#FF3131] flex-shrink-0" />
+          <Skull className="w-5 h-5 text-[#FF3131] flex-shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-heading font-bold text-sm text-[#FF3131]">ACCOUNT KILLED</p>
-            <p className="text-[11px] text-white/60">All trading is halted. Press Resume to reactivate.</p>
+            <p className="font-heading font-bold text-sm text-[#FF6B6B]">TRADING HALTED</p>
+            <p className="text-xs text-white/80">The kill switch is on. Press Resume Trading below to allow trades again.</p>
           </div>
         </motion.div>
       )}
 
       <div className="px-4 sm:px-6 lg:px-8 space-y-4">
+        {(limitsError || statusError) && (
+          <LoadError
+            title={limitsError && statusError ? "Risk data did not load" : limitsError ? "Risk limits did not load" : "Today's status did not load"}
+            onRetry={retry}
+            busy={retrying}
+          >
+            <p>{limitsError || statusError}</p>
+            {limitsError && <p className="mt-1">Empty boxes below are unknown, not zero.</p>}
+          </LoadError>
+        )}
+
         {/* Today's Status */}
         <GlassCard>
           <div className="flex items-center gap-2 mb-3">
-            <Shield className="w-4 h-4 text-[#F5C542]" />
-            <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Today's Risk Status</p>
+            <Shield className="w-4 h-4 text-[#F5C542]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-white">Today</h2>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[11px] uppercase tracking-widest text-white/70">Status</p>
-              <p className={`text-sm font-bold ${killed ? "text-[#FF3131]" : "text-[#F5C542]"}`}>
-                {killed ? "KILLED" : "ACTIVE"}
-              </p>
+          <dl className="grid grid-cols-2 gap-3">
+            <div className="p-3 rounded-lg bg-white/5">
+              <dt className="text-[11px] text-white/70">Kill switch</dt>
+              <dd className={`text-sm font-bold ${killed ? "text-[#FF6B6B]" : killReported ? "text-[#F5C542]" : "text-white/80"}`}>
+                {killed ? "On, halted" : killReported ? "Off" : "Not reported"}
+              </dd>
             </div>
-            <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[11px] uppercase tracking-widest text-white/70">Daily P&L</p>
-              <p className="text-sm font-bold text-white">
-                {status?.daily_pnl != null ? `$${Number(status.daily_pnl).toFixed(2)}` : "--"}
-              </p>
+            <div className="p-3 rounded-lg bg-white/5">
+              <dt className="text-[11px] text-white/70">Profit / loss today</dt>
+              <dd className={`text-sm font-bold tabular-nums ${pnl > 0 ? "text-green-400" : pnl < 0 ? "text-[#FF6B6B]" : "text-white"}`}>{pnlText}</dd>
             </div>
-            <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[11px] uppercase tracking-widest text-white/70">Open Trades</p>
-              <p className="text-sm font-bold text-white">{status?.open_trades ?? "--"}</p>
+            <div className="p-3 rounded-lg bg-white/5">
+              <dt className="text-[11px] text-white/70">Open trades</dt>
+              <dd className="text-sm font-bold text-white tabular-nums">{status?.open_trades ?? "--"}</dd>
             </div>
-            <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[11px] uppercase tracking-widest text-white/70">Trades Today</p>
-              <p className="text-sm font-bold text-white">{status?.trades_today ?? "--"}</p>
+            <div className="p-3 rounded-lg bg-white/5">
+              <dt className="text-[11px] text-white/70">Trades closed today</dt>
+              <dd className="text-sm font-bold text-white tabular-nums">{status?.trades_today ?? "--"}</dd>
             </div>
-          </div>
+          </dl>
+          {status?.source === "computed" && (
+            <p className="mt-3 text-[11px] text-white/70 leading-relaxed">
+              Worked out from your account and today's trades (New York day), including open trades. The server does not report the kill switch.
+            </p>
+          )}
         </GlassCard>
+
+        <RiskLimitsNote />
 
         {/* Risk Limits */}
-        <GlassCard className="grid grid-cols-2 gap-3">
-          <p className="col-span-2 text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-1">Risk Limits</p>
-          {num("daily_loss_limit", "Daily Loss Limit ($)")}
-          {num("daily_profit_target", "Daily Profit Target ($)")}
-          {num("max_daily_drawdown", "Max Daily Drawdown (%)")}
-          {num("max_daily_trades", "Max Daily Trades")}
-          {num("stop_after_losses", "Stop After N Losses")}
-          {num("max_concurrent_trades", "Max Concurrent Trades")}
+        <GlassCard className="space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Limits on the trading server</h2>
+            <p className="mt-1 text-xs text-white/75 leading-relaxed">
+              These are separate from the limits in Bot Settings. The server may only show these values and refuse changes. If a
+              save fails, the old values stay in force.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-x-3 gap-y-4">
+            {num("daily_loss_limit", "Daily loss limit", "$", "Loss in one day that should stop new trades.")}
+            {num("daily_profit_target", "Daily profit target", "$", "Profit in one day that should stop new trades.")}
+            {num("max_daily_drawdown", "Max daily drawdown", "%", "Biggest drop in one day, as a share of the account.")}
+            {num("max_daily_trades", "Max trades per day", "", "How many trades in one day.")}
+            {num("stop_after_losses", "Losses in a row", "", "Pause after this many losing trades.")}
+            {num("max_concurrent_trades", "Open trades at once", "", "How many trades may be open together.")}
+          </div>
+          <SaveState state={saveState} detail={saveError} />
+          <Button onClick={handleSave} disabled={saving} className="w-full h-12 rounded-2xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-heading tracking-widest">
+            <Save className="w-4 h-4 mr-2" /> {saving ? "SAVING…" : "SAVE LIMITS"}
+          </Button>
         </GlassCard>
-
-        <Button onClick={handleSave} disabled={saving} className="w-full h-12 rounded-2xl bg-[#F5C542] hover:bg-[#D4A017] text-black font-heading tracking-widest">
-          <Save className="w-4 h-4 mr-2" /> {saving ? "SAVING…" : "SAVE LIMITS"}
-        </Button>
 
         {/* Kill Switch */}
         <GlassCard>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Emergency Controls</p>
-          
+          <h2 className="text-sm font-semibold text-white">Emergency stop</h2>
+          <p className="mt-1 mb-3 text-xs text-white/75 leading-relaxed">
+            Asks the server to close every open trade and stop trading. Do not rely on this button alone: the trading server may not
+            support it. If it fails, stop the robot from the dashboard and close your trades in the MT5 app.
+          </p>
+
+          {killError && (
+            <div role="alert" className="mb-3 flex items-start gap-2 p-3 rounded-xl bg-[#FF3131]/15 border border-[#FF3131]/60">
+              <AlertTriangle className="w-4 h-4 text-[#FF6B6B] flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0 text-xs text-white/90 leading-relaxed">
+                <p className="font-bold text-white">The kill switch did not go through. Your trades may still be open.</p>
+                <p className="mt-1">Stop the robot from the dashboard, then close your trades in the MT5 app.</p>
+                <p className="mt-1 text-white/70 break-words">Reason: {killError}</p>
+              </div>
+            </div>
+          )}
+
           {!confirmKill ? (
             <Button
               onClick={() => setConfirmKill(true)}
@@ -202,7 +286,7 @@ export default function Risk() {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FF3131]/10 border border-[#FF3131]/30">
                 <AlertTriangle className="w-4 h-4 text-[#FF3131] flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-white/80">
-                  This will immediately close ALL open positions and halt all trading. Are you sure?
+                  This asks the server to close ALL open trades at the current price, including losing ones, and to stop trading. Are you sure?
                 </p>
               </div>
               <div className="flex gap-2">
@@ -228,5 +312,6 @@ export default function Risk() {
         </GlassCard>
       </div>
     </div>
+    </MotionConfig>
   );
 }

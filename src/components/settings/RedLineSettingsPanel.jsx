@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import GlassCard from "@/components/GlassCard";
 import { ToggleRow, SegmentRow } from "@/components/settings/SettingRow";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import NumberField from "@/components/settings/NumberField";
+import LoadError from "@/components/settings/LoadError";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { Save, AlertTriangle } from "lucide-react";
@@ -19,15 +19,22 @@ const DEFAULTS = {
 export default function RedLineSettingsPanel() {
   const [rec, setRec] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const { toast } = useToast();
 
   useEffect(() => {
     (async () => {
+      setLoadError("");
+      try {
       const rows = await base44.entities.RedLineSettings.list("-created_date", 1);
       if (rows?.[0]) setRec(rows[0]);
       else setRec(await base44.entities.RedLineSettings.create({ ...DEFAULTS }));
+      } catch (e) {
+        setLoadError(e?.message || "Unknown error");
+      }
     })();
-  }, []);
+  }, [attempt]);
 
   const set = (k, v) => setRec((prev) => ({ ...prev, [k]: v }));
 
@@ -49,10 +56,14 @@ export default function RedLineSettingsPanel() {
     setSaving(false);
   };
 
+  if (loadError) {
+    return <LoadError title="Red Line settings did not load" onRetry={() => setAttempt((n) => n + 1)}>{loadError}</LoadError>;
+  }
+
   if (!rec) {
     return (
       <GlassCard>
-        <div className="flex items-center justify-center py-6">
+        <div role="status" aria-label="Loading Red Line settings" className="flex items-center justify-center py-6">
           <div className="w-6 h-6 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
         </div>
       </GlassCard>
@@ -65,8 +76,8 @@ export default function RedLineSettingsPanel() {
     <GlassCard>
       <div className="flex items-center justify-between mb-2">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Red Line SMA50 M1</p>
-          <p className="text-[11px] text-white/70">Primary direction filter for XAU</p>
+          <h3 className="text-sm font-semibold text-white">Red Line (SMA50 on M1)</h3>
+          <p className="text-[11px] text-white/70">Decides whether gold may be bought or sold</p>
         </div>
         <span className="text-[11px] font-heading tracking-widest px-2 py-1 rounded-full"
           style={rec.enabled !== false
@@ -78,7 +89,7 @@ export default function RedLineSettingsPanel() {
 
       <ToggleRow
         label="Enable Red Line rule"
-        desc="XAU trades only with the last closed M1 candle against the SMA50."
+        desc="Buy only when the last closed 1-minute candle is above the average line, sell only when it is below."
         checked={rec.enabled !== false}
         onChange={(v) => set("enabled", v)}
       />
@@ -86,23 +97,16 @@ export default function RedLineSettingsPanel() {
       <SegmentRow
         label="Allowed direction"
         options={["BOTH", "BUY ONLY", "SELL ONLY"]}
+        labels={{ BOTH: "Both", "BUY ONLY": "Buy only", "SELL ONLY": "Sell only" }}
         value={rec.allowed_direction || "BOTH"}
         onChange={(v) => set("allowed_direction", v)}
       />
 
       <div className="grid grid-cols-2 gap-3 py-3">
+        <NumberField label="SMA period" unit="candles" value={rec.sma_period ?? 50} onChange={(e) => set("sma_period", parseFloat(e.target.value) || 50)} />
         <div>
-          <Label className="text-xs uppercase tracking-widest text-muted-foreground">SMA period</Label>
-          <Input
-            type="number"
-            value={rec.sma_period ?? 50}
-            onChange={(e) => set("sma_period", parseFloat(e.target.value) || 50)}
-            className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1"
-          />
-        </div>
-        <div>
-          <Label className="text-xs uppercase tracking-widest text-muted-foreground">Timeframe / Method</Label>
-          <div className="h-11 mt-1 rounded-xl bg-white/5 border border-red-500/20 flex items-center px-3">
+          <p className="text-xs font-semibold text-white/85 leading-snug">Timeframe (fixed)</p>
+          <div className="h-11 mt-1.5 rounded-xl bg-white/5 border border-red-500/20 flex items-center px-3">
             <span className="text-sm text-white/70">M1 · Simple</span>
           </div>
         </div>
@@ -126,7 +130,7 @@ export default function RedLineSettingsPanel() {
         <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,204,66,0.07)", border: "1px solid rgba(255,204,66,0.28)" }}>
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
           <p className="text-[11px] text-amber-200/80 leading-relaxed">
-            Waiting for SMA50 M1 data from EA. Until it sends them the red line filter stays inactive and the trend logic decides.
+            Waiting for SMA50 M1 data from EA. Until they arrive, this rule is not applied and the normal trend check decides.
           </p>
         </div>
       )}
