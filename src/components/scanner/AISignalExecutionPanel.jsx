@@ -85,9 +85,9 @@ export default function AISignalExecutionPanel() {
 
   const handleCancel = async (signalId, ticket = null) => {
     if (ticket && !(await confirmTrade({
-      title: "Cancel this order?",
-      description: `Ticket ${ticket} was already sent to MT5. If it has become an open trade, cancelling can close it at the market price.`,
-      confirmLabel: "Cancel order",
+      title: "Cancel this signal in the app only?",
+      description: `Ticket ${ticket} was already sent to MT5. This marks the signal as cancelled here, but the order or trade stays in MT5. Remove or close it in MT5 yourself.`,
+      confirmLabel: "Mark as cancelled",
     }))) return;
     setActing(true);
     try {

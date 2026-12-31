@@ -94,9 +94,9 @@ export default function SignalAssistantPanel({ connected }) {
     if (action !== "cancel" || signal.ticket_id) {
       const order = `${signal.direction} ${signal.symbol}, ${signal.lot_size ?? "--"} lot, stop loss ${fmtPrice(signal.stop_loss)}, take profit ${fmtPrice(signal.take_profit)}.`;
       const sure = await confirmTrade(action === "cancel" ? {
-        title: "Cancel this order?",
-        description: "It was already sent to MT5. If it has become an open trade, cancelling can close it at the market price.",
-        confirmLabel: "Cancel order",
+        title: "Cancel this signal in the app only?",
+        description: "It was already sent to MT5. This marks the signal as cancelled here, but the order or trade stays in MT5. Remove or close it in MT5 yourself.",
+        confirmLabel: "Mark as cancelled",
       } : {
         title: action === "place_pending" ? "Place a real pending order?" : "Send this real order?",
         description: `${order} This uses real money.`,
