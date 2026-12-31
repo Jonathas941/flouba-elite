@@ -59,7 +59,7 @@ export default function StatusCard({ account, connected, positions, openPnl, act
           <button type="button" onClick={onStop}
             className="w-full min-h-[52px] rounded-xl flex items-center justify-center gap-2.5 font-bold text-base text-white transition-transform active:scale-[0.98]"
             style={{ border: "2px solid #FF4D5E", background: "linear-gradient(180deg,rgba(179,18,31,0.85),rgba(110,8,18,0.9))" }}>
-            <Square className="w-4 h-4 fill-current" /> Stop bot
+            <Square className="w-4 h-4 fill-current" /> Stop app bot
           </button>
         )}
         {!active && (
@@ -70,6 +70,9 @@ export default function StatusCard({ account, connected, positions, openPnl, act
           </button>
         )}
       </div>
+      <p className="mt-2.5 text-xs leading-snug text-white/75">
+        These buttons control the app&apos;s own trades. Strategies running inside the MT5 EA trade separately; turn off Algo Trading in MT5 to stop them.
+      </p>
     </section>
   );
 }
