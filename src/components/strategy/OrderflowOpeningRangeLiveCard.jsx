@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import GlassCard from "@/components/GlassCard";
 import { pollInterval } from "@/lib/visibleInterval";
+import { money } from "@/components/trade/format";
+import MonitorNotice, { failedParts, MODE_LABEL } from "./MonitorNotice";
 import {
   Activity, TrendingUp, TrendingDown, Minus, ShieldAlert, Target,
   Layers, Gauge, Lock, CheckCircle2, XCircle, Loader2, Clock, Crosshair, Box, Waves,
@@ -48,9 +50,9 @@ function Chip({ label, value, tone = "neutral" }) {
     cool: "text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-500/25",
   };
   return (
-    <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>
-      <p className="text-[8px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
-      <p className="font-heading font-bold text-[12px] mt-0.5 truncate">{value}</p>
+    <div className={`min-w-0 rounded-xl border px-2.5 py-2 ${tones[tone]}`}>
+      <p className="text-[11px] opacity-90">{label}</p>
+      <p className="font-heading font-bold text-[13px] mt-0.5 break-words">{value}</p>
     </div>
   );
 }
@@ -58,12 +60,12 @@ function Chip({ label, value, tone = "neutral" }) {
 function StatusRow({ icon: Icon, label, value, tone }) {
   const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-fuchsia-300" : "text-white/70";
   return (
-    <div className="flex items-center justify-between py-1.5 border-b border-white/5">
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
         <Icon className={`w-3.5 h-3.5 ${toneClass}`} />
-        <span className="text-[11px] text-white/55">{label}</span>
+        <span className="text-xs text-white/70">{label}</span>
       </div>
-      <span className={`text-[11px] font-heading font-bold ${toneClass}`}>{value}</span>
+      <span className={`text-xs text-right font-heading font-bold ${toneClass}`}>{value}</span>
     </div>
   );
 }
@@ -77,6 +79,7 @@ export default function OrderflowOpeningRangeLiveCard() {
   const [trades, setTrades] = useState([]);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState([]);
   const [now, setNow] = useState(() => nowET());
 
   const load = async () => {
@@ -86,8 +89,8 @@ export default function OrderflowOpeningRangeLiveCard() {
         mt5Api.scannerStatus().catch(() => null),
         mt5Api.quotes().catch(() => null),
         mt5Api.positions().catch(() => null),
-        base44.entities.Trade.list("-closed_at", 30).catch(() => []),
-        base44.entities.BotSettings.list("-created_date", 1).catch(() => []),
+        base44.entities.Trade.list("-closed_at", 30).catch(() => null),
+        base44.entities.BotSettings.list("-created_date", 1).catch(() => null),
       ]);
       const a = acct?.ok && acct.data?.account;
       setConnected(a?.connected === true);
@@ -102,6 +105,7 @@ export default function OrderflowOpeningRangeLiveCard() {
       setPositions(pos?.ok ? pos.data?.positions || [] : []);
       setTrades(Array.isArray(tr) ? tr : []);
       setSettings(stg?.[0] || null);
+      setFailed(failedParts({ acct, scan, quotes, pos, trades: tr, settings: stg }));
     } catch { /* ignore */ } finally { setLoading(false); }
   };
 
@@ -116,7 +120,7 @@ export default function OrderflowOpeningRangeLiveCard() {
   const pair = (s.active_pair || "NAS100").toUpperCase();
   const price = quote?.bid ?? null;
   const spread = quote?.spread ?? null;
-  const atr = ind?.atr_14 ?? ind?.atr14 ?? null;
+  const atr = ind?.atr_14 ?? ind?.atr14 ?? ind?.atr ?? null;
 
   // Opening range high/low — prefer backend-computed fields, else fall back
   const orHigh = ind?.openingrange_high ?? ind?.ofor_high ?? null;
@@ -200,14 +204,14 @@ export default function OrderflowOpeningRangeLiveCard() {
   else if (phase === "pre") { modeStatus = "Waiting"; blocked = "Before 09:30 ET — range not started"; }
   else if (phase === "building") { modeStatus = "Waiting"; blocked = null; }
   else if (phase === "cutoff") { modeStatus = "Blocked"; blocked = "11:00 AM hard cutoff reached"; }
-  else if (equityStopHit) { modeStatus = "Blocked"; blocked = "Equity protection activated"; }
+  else if (equityStopHit) { modeStatus = "Blocked"; blocked = "Equity is below this strategy's stop level"; }
   else if (dailyLossHit) { modeStatus = "Blocked"; blocked = "Daily loss limit reached"; }
   else if (targetReached) { modeStatus = "Blocked"; blocked = "Daily profit target reached"; }
   else if (cooldownActive) { modeStatus = "Blocked"; blocked = "Cooldown active after consecutive losses"; }
   else if (!spreadOk) { modeStatus = "Blocked"; blocked = "Spread too high"; }
-  else if (!rangeOk) { modeStatus = "Waiting"; blocked = "Range not yet built"; }
+  else if (!rangeOk) { modeStatus = "Waiting"; blocked = "No range data from MT5"; }
   else if (!rangeSizeOk) { modeStatus = "Waiting"; blocked = `Range size invalid (${rangeSize != null ? rangeSize.toFixed(1) : "--"} pts)`; }
-  else if (!atrOk) { modeStatus = "Waiting"; blocked = "ATR volatility filter not met"; }
+  else if (!atrOk) { modeStatus = "Waiting"; blocked = atr == null ? "No ATR data from MT5" : "ATR volatility filter not met"; }
   else if (capHit) { modeStatus = "Blocked"; blocked = "Daily trade cap reached"; }
   else { modeStatus = "Active"; }
 
@@ -239,6 +243,8 @@ export default function OrderflowOpeningRangeLiveCard() {
     planned = { dir: isBuy ? "BUY" : "SELL", entry: price, sl, tp, risk, rr };
   }
 
+  if (loading) { modeStatus = "Waiting"; blocked = null; msg = "Loading live data…"; }
+  const closedToday = loading || failed.includes("closed trades") ? "--" : money(realizedToday);
   const fmt = (v, d = 2) => (v == null ? "--" : Number(v).toFixed(d));
   const modeTone = modeStatus === "Active" ? "up" : modeStatus === "Blocked" ? "down" : "warn";
 
@@ -255,22 +261,24 @@ export default function OrderflowOpeningRangeLiveCard() {
             </div>
             <div>
               <h3 className="font-heading text-sm font-black text-white tracking-wide leading-tight">{STRATEGY_NAME}</h3>
-              <p className="text-[10px] text-white/40">{pair} · M5 · Opening Range 09:30–10:00 ET</p>
+              <p className="text-xs text-white/60">{pair} · M5 · Opening Range 09:30–10:00 ET</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
-            <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
+
+        <MonitorNotice failed={failed} onRetry={load} />
 
         {/* Mode status banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : modeStatus === "Active" ? "rgba(0,255,157,0.08)" : "rgba(217,70,239,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : modeStatus === "Active" ? "rgba(0,255,157,0.25)" : "rgba(217,70,239,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-fuchsia-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-fuchsia-300" />}
+          {loading ? <Loader2 className="w-4 h-4 text-fuchsia-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-fuchsia-300" />}
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-heading tracking-widest" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#e8b4f8" }}>OPENING RANGE: {modeStatus.toUpperCase()}</p>
-            <p className="text-[10px] text-white/60 truncate">{msg}</p>
+            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#e8b4f8" }}>OPENING RANGE: {MODE_LABEL[modeStatus]}</p>
+            <p className="text-xs text-white/85">{msg}</p>
           </div>
         </div>
 
@@ -300,20 +308,20 @@ export default function OrderflowOpeningRangeLiveCard() {
 
         {/* Status rows */}
         <div className="px-4 pt-3 space-y-1.5">
-          <StatusRow icon={Box} label="Range Building" value={phase === "building" ? "In progress" : phase === "entry" || phase === "cutoff" ? "Complete" : "Pending"} tone={phase === "building" ? "warn" : phase === "entry" ? "up" : "neutral"} />
+          <StatusRow icon={Box} label="Range Building" value={phase === "building" ? "In progress" : phase === "entry" || phase === "cutoff" ? (rangeOk ? "Complete" : "No data") : "Pending"} tone={phase === "building" ? "warn" : phase === "entry" && rangeOk ? "up" : "neutral"} />
           <StatusRow icon={Clock} label="Entry Window" value={phase === "entry" ? "Open" : "Closed"} tone={phase === "entry" ? "up" : "down"} />
           <StatusRow icon={breakout.startsWith("Buy") ? TrendingUp : breakout.startsWith("Sell") ? TrendingDown : Minus} label="Breakout Status" value={breakout} tone={breakout.startsWith("Buy") ? "up" : breakout.startsWith("Sell") ? "down" : "neutral"} />
           <StatusRow icon={Waves} label="Order-Flow" value={volUnknown ? "No data" : volExpansionOk ? "Confirmed" : "Weak"} tone={volExpansionOk ? "up" : "warn"} />
           <StatusRow icon={Layers} label="Trades Today" value={`${tradesTakenToday} / ${maxTrades}`} tone={capHit ? "down" : "neutral"} />
-          <StatusRow icon={Gauge} label="ATR 14" value={fmt(atr, 2)} tone={atrOk ? "up" : "warn"} />
+          <StatusRow icon={Gauge} label="ATR 14" value={fmt(atr, 2)} tone={atr == null ? "neutral" : atrOk ? "up" : "warn"} />
         </div>
 
         {/* Planned trade */}
         {planned && (
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(217,70,239,0.06)", border: "1px solid rgba(217,70,239,0.2)" }}>
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-heading tracking-wider text-fuchsia-300">PLANNED TRADE</p>
-              <span className={`text-[10px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
+              <p className="text-[11px] font-heading tracking-wider text-fuchsia-300">EXAMPLE LEVELS, NOT AN ORDER</p>
+              <span className={`text-[11px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
             </div>
             <StatusRow icon={Crosshair} label="Entry" value={fmt(planned.entry, 1)} tone="cool" />
             <StatusRow icon={Lock} label="Stop Loss" value={fmt(planned.sl, 1)} tone="down" />
@@ -325,32 +333,32 @@ export default function OrderflowOpeningRangeLiveCard() {
 
         {/* Protection grid */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
-          <Chip label="Daily Realized" value={`${realizedToday >= 0 ? "+" : ""}$${fmt(Math.abs(realizedToday), 2)}`} tone={realizedToday >= 0 ? "up" : "down"} />
+          <Chip label="Closed P&L today" value={closedToday} tone={realizedToday > 0 ? "up" : realizedToday < 0 ? "down" : "neutral"} />
           <Chip label="Consecutive Losses" value={`${consecLosses} / ${maxConsec}`} tone={consecLosses >= maxConsec ? "down" : "neutral"} />
           <Chip label="Equity Stop" value={equityStopLevel != null ? `$${fmt(equityStopLevel, 2)}` : "--"} tone={equityStopHit ? "down" : "neutral"} />
-          <Chip label="Daily Target" value={`$${fmt(realizedToday, 2)} / $${fmt(dailyTarget, 0)}`} tone={targetReached ? "up" : "neutral"} />
+          <Chip label="Daily Target" value={`${closedToday} / $${fmt(dailyTarget, 0)}`} tone={targetReached ? "up" : "neutral"} />
         </div>
 
         {/* Footer */}
         {blocked && modeStatus === "Blocked" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
             <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
-            <p className="text-[10px] text-[#ff9d9d]">{blocked}</p>
+            <p className="text-xs text-[#ff9d9d]">{blocked}</p>
           </div>
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-[10px] text-[#9dffd4]">Entry window open — waiting for acceptance, not just breakout.</p>
+            <p className="text-xs text-[#9dffd4]">Entry window open — waiting for acceptance, not just breakout.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(217,70,239,0.05)", border: "1px solid rgba(217,70,239,0.18)" }}>
             <Activity className="w-3.5 h-3.5 text-fuchsia-300 shrink-0" />
-            <p className="text-[10px] text-white/60">{blocked ? `${blocked}.` : "Building range / waiting for order-flow confirmation."}</p>
+            <p className="text-xs text-white/80">{blocked ? `${blocked}.` : "Building range / waiting for order-flow confirmation."}</p>
           </div>
         )}
 
         {/* Config summary */}
-        <div className="px-4 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+        <div className="px-4 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
           {[
             ["Symbol", pair],
             ["Timeframe", "M5"],
@@ -360,7 +368,7 @@ export default function OrderflowOpeningRangeLiveCard() {
             ["SL Buffer (pts)", s.ofor_sl_buffer_points ?? 5],
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between border-b border-white/5 py-1">
-              <span className="text-white/40 uppercase tracking-wider">{k}</span>
+              <span className="text-white/60">{k}</span>
               <span className="text-white/80 font-heading font-bold">{v}</span>
             </div>
           ))}

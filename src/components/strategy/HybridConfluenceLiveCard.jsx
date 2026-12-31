@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import GlassCard from "@/components/GlassCard";
 import { pollInterval } from "@/lib/visibleInterval";
+import { money } from "@/components/trade/format";
+import MonitorNotice, { failedParts, MODE_LABEL } from "./MonitorNotice";
 import {
   Activity, TrendingUp, TrendingDown, Minus, ShieldAlert, Target,
   Layers, Gauge, Lock, Waves, CheckCircle2, XCircle, Loader2, ScanLine,
@@ -45,9 +47,9 @@ function Chip({ label, value, tone = "neutral" }) {
     cool: "text-cyan-300 bg-cyan-500/10 border-cyan-500/25",
   };
   return (
-    <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>
-      <p className="text-[8px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
-      <p className="font-heading font-bold text-[12px] mt-0.5 truncate">{value}</p>
+    <div className={`min-w-0 rounded-xl border px-2.5 py-2 ${tones[tone]}`}>
+      <p className="text-[11px] opacity-90">{label}</p>
+      <p className="font-heading font-bold text-[13px] mt-0.5 break-words">{value}</p>
     </div>
   );
 }
@@ -55,12 +57,12 @@ function Chip({ label, value, tone = "neutral" }) {
 function StatusRow({ icon: Icon, label, value, tone }) {
   const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-cyan-300" : "text-white/70";
   return (
-    <div className="flex items-center justify-between py-1.5 border-b border-white/5">
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
         <Icon className={`w-3.5 h-3.5 ${toneClass}`} />
-        <span className="text-[11px] text-white/55">{label}</span>
+        <span className="text-xs text-white/70">{label}</span>
       </div>
-      <span className={`text-[11px] font-heading font-bold ${toneClass}`}>{value}</span>
+      <span className={`text-xs text-right font-heading font-bold ${toneClass}`}>{value}</span>
     </div>
   );
 }
@@ -71,8 +73,8 @@ function ScoreBar({ label, value, max }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[10px] text-white/55 uppercase tracking-wider">{label}</span>
-        <span className="text-[10px] font-heading font-bold" style={{ color: tone }}>{value}/{max}</span>
+        <span className="text-[11px] text-white/55 uppercase tracking-wider">{label}</span>
+        <span className="text-[11px] font-heading font-bold" style={{ color: tone }}>{value}/{max}</span>
       </div>
       <div className="h-1.5 rounded-full bg-white/8 overflow-hidden">
         <motion.div className="h-full rounded-full" style={{ background: tone }} animate={{ width: `${pct}%` }} transition={{ duration: 0.4 }} />
@@ -90,6 +92,7 @@ export default function HybridConfluenceLiveCard() {
   const [trades, setTrades] = useState([]);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState([]);
 
   const load = async () => {
     try {
@@ -98,8 +101,8 @@ export default function HybridConfluenceLiveCard() {
         mt5Api.scannerStatus().catch(() => null),
         mt5Api.quotes().catch(() => null),
         mt5Api.positions().catch(() => null),
-        base44.entities.Trade.list("-closed_at", 30).catch(() => []),
-        base44.entities.BotSettings.list("-created_date", 1).catch(() => []),
+        base44.entities.Trade.list("-closed_at", 30).catch(() => null),
+        base44.entities.BotSettings.list("-created_date", 1).catch(() => null),
       ]);
       const a = acct?.ok && acct.data?.account;
       setConnected(a?.connected === true);
@@ -112,6 +115,7 @@ export default function HybridConfluenceLiveCard() {
       setPositions(pos?.ok ? pos.data?.positions || [] : []);
       setTrades(Array.isArray(tr) ? tr : []);
       setSettings(stg?.[0] || null);
+      setFailed(failedParts({ acct, scan, quotes, pos, trades: tr, settings: stg }));
     } catch { /* ignore */ } finally { setLoading(false); }
   };
 
@@ -127,7 +131,7 @@ export default function HybridConfluenceLiveCard() {
   const ema20 = ind?.ema_20 ?? ind?.ema20 ?? null;
   const ema25 = ind?.ema_25 ?? ind?.ema25 ?? null;
   const ema50 = ind?.ema_50 ?? ind?.ema50 ?? null;
-  const atr = ind?.atr_14 ?? ind?.atr14 ?? null;
+  const atr = ind?.atr_14 ?? ind?.atr14 ?? ind?.atr ?? null;
   const slope = ind?.ema_slope ?? ind?.slope ?? null;
   const price = quote?.bid ?? null;
   const spread = quote?.spread ?? null;
@@ -256,7 +260,7 @@ export default function HybridConfluenceLiveCard() {
   let modeStatus = "Waiting";
   let blocked = null;
   if (!connected) { modeStatus = "Blocked"; blocked = "MT5 not connected"; }
-  else if (equityStopHit) { modeStatus = "Blocked"; blocked = "Equity protection activated"; }
+  else if (equityStopHit) { modeStatus = "Blocked"; blocked = "Equity is below this strategy's stop level"; }
   else if (dailyLossHit) { modeStatus = "Blocked"; blocked = "Daily loss limit reached"; }
   else if (targetReached) { modeStatus = "Blocked"; blocked = "Daily profit target reached"; }
   else if (cooldownActive) { modeStatus = "Blocked"; blocked = "Cooldown active after consecutive losses"; }
@@ -274,7 +278,7 @@ export default function HybridConfluenceLiveCard() {
     recoveryAllowed = true;
     recoveryReason = "Allowed";
     if (!connected) { recoveryAllowed = false; recoveryReason = "MT5 not connected"; }
-    else if (equityStopHit) { recoveryAllowed = false; recoveryReason = "Equity protection activated"; }
+    else if (equityStopHit) { recoveryAllowed = false; recoveryReason = "Equity is below this strategy's stop level"; }
     else if (dailyLossHit || targetReached) { recoveryAllowed = false; recoveryReason = "Daily limit reached"; }
     else if (!sess.open) { recoveryAllowed = false; recoveryReason = "Session closed"; }
     else if (!spreadOk) { recoveryAllowed = false; recoveryReason = "Spread too high"; }
@@ -303,6 +307,8 @@ export default function HybridConfluenceLiveCard() {
     { name: "Filters (spread/session/risk)", ok: filtersOk },
   ];
 
+  if (loading) { modeStatus = "Waiting"; blocked = null; msg = "Loading live data…"; }
+  const closedToday = loading || failed.includes("closed trades") ? "--" : money(realizedToday);
   const fmt = (v, d = 2) => (v == null ? "--" : Number(v).toFixed(d));
   const modeTone = modeStatus === "Active" ? "up" : modeStatus === "Blocked" ? "down" : "warn";
 
@@ -317,22 +323,24 @@ export default function HybridConfluenceLiveCard() {
             </div>
             <div>
               <h3 className="font-heading text-sm font-black text-white tracking-wide leading-tight">{STRATEGY_NAME}</h3>
-              <p className="text-[10px] text-white/40">{pair} · Trend · Pullback · Liquidity Sweep</p>
+              <p className="text-xs text-white/60">{pair} · Trend · Pullback · Liquidity Sweep</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
-            <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
+
+        <MonitorNotice failed={failed} onRetry={load} />
 
         {/* Mode status banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : modeStatus === "Active" ? "rgba(0,255,157,0.08)" : "rgba(0,229,255,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : modeStatus === "Active" ? "rgba(0,255,157,0.25)" : "rgba(0,229,255,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-cyan-300" />}
+          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-cyan-300" />}
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-heading tracking-widest" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#7dd8ff" }}>HYBRID MODE: {modeStatus.toUpperCase()}</p>
-            <p className="text-[10px] text-white/60 truncate">{msg}</p>
+            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#7dd8ff" }}>HYBRID MODE: {MODE_LABEL[modeStatus]}</p>
+            <p className="text-xs text-white/85">{msg}</p>
           </div>
         </div>
 
@@ -359,7 +367,7 @@ export default function HybridConfluenceLiveCard() {
         {/* Confluence scoring */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-2" style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.18)" }}>
           <div className="flex items-center justify-between mb-1">
-            <p className="text-[10px] font-heading tracking-wider text-cyan-300">CONFLUENCE SCORE</p>
+            <p className="text-[11px] font-heading tracking-wider text-cyan-300">CONFLUENCE SCORE</p>
             <p className="text-[12px] font-heading font-black" style={{ color: totalScore >= minScore ? "#FFD77A" : totalScore >= 50 ? "#ffce4d" : "#ff6b6b" }}>
               {totalScore}/{minScore} min
             </p>
@@ -389,22 +397,22 @@ export default function HybridConfluenceLiveCard() {
           <StatusRow icon={Layers} label="Open Positions" value={`${openCount} / ${maxPos}`} tone={openCount >= maxPos ? "warn" : "neutral"} />
           <StatusRow icon={Gauge} label="Recovery Status" value={recoveryCount > 0 ? `${recoveryCount} active` : "None"} tone={recoveryCount > 0 ? "warn" : "neutral"} />
           <StatusRow icon={Lock} label="Recovery Allowed" value={openCount === 0 ? "—" : recoveryAllowed ? "Yes" : "No"} tone={openCount === 0 ? "neutral" : recoveryAllowed ? "up" : "down"} />
-          <StatusRow icon={Target} label="Basket Floating P&L" value={`${basketPnL >= 0 ? "+" : ""}$${fmt(Math.abs(basketPnL), 2)}`} tone={basketPnL >= 0 ? "up" : "down"} />
+          <StatusRow icon={Target} label="Basket Floating P&L" value={failed.includes("open positions") ? "--" : money(basketPnL)} tone={basketPnL > 0 ? "up" : basketPnL < 0 ? "down" : "neutral"} />
         </div>
 
         {/* Protection grid */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
-          <Chip label="Session" value={sess.open ? sess.name : "Closed"} tone={sess.open ? "up" : "down"} />
+          <Chip label="Session" value={sess.open ? sess.name : "Outside hours"} tone={sess.open ? "up" : "down"} />
           <Chip label="Consecutive Losses" value={`${consecLosses} / ${maxConsec}`} tone={consecLosses >= maxConsec ? "down" : "neutral"} />
           <Chip label="Equity Stop" value={equityStopLevel != null ? `$${fmt(equityStopLevel, 2)}` : "--"} tone={equityStopHit ? "down" : "neutral"} />
-          <Chip label="Daily Realized" value={`${realizedToday >= 0 ? "+" : ""}$${fmt(Math.abs(realizedToday), 2)}`} tone={realizedToday >= 0 ? "up" : "down"} />
+          <Chip label="Closed P&L today" value={closedToday} tone={realizedToday > 0 ? "up" : realizedToday < 0 ? "down" : "neutral"} />
         </div>
 
         {/* Daily profit target progress */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(255,206,77,0.06)", border: "1px solid rgba(255,206,77,0.2)" }}>
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-heading tracking-wider text-white/70">DAILY PROFIT TARGET</p>
-            <p className="text-[10px] font-heading font-bold text-white/80">${fmt(realizedToday, 2)} / ${fmt(dailyTarget, 0)}</p>
+            <p className="text-[11px] font-heading tracking-wider text-white/70">DAILY PROFIT TARGET</p>
+            <p className="text-[11px] font-heading font-bold text-white/80">{closedToday} / ${fmt(dailyTarget, 0)}</p>
           </div>
           <div className="mt-2 h-2 rounded-full bg-white/8 overflow-hidden">
             <motion.div className="h-full rounded-full" style={{ background: targetReached ? "#ffce4d" : "linear-gradient(90deg,#ffce4d,#ff9d4d)" }} animate={{ width: `${targetPct}%` }} transition={{ duration: 0.5 }} />
@@ -415,22 +423,22 @@ export default function HybridConfluenceLiveCard() {
         {blocked && modeStatus === "Blocked" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
             <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
-            <p className="text-[10px] text-[#ff9d9d]">{blocked}</p>
+            <p className="text-xs text-[#ff9d9d]">{blocked}</p>
           </div>
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-[10px] text-[#9dffd4]">All confirmation layers agree — high-quality {trendDir.toLowerCase()} entry valid.</p>
+            <p className="text-xs text-[#9dffd4]">All confirmation layers agree — high-quality {trendDir.toLowerCase()} entry valid.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.18)" }}>
             <Activity className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-            <p className="text-[10px] text-white/60">{blocked ? `${blocked} — awaiting confluence.` : "Scanning for multi-strategy confluence."}</p>
+            <p className="text-xs text-white/80">{blocked ? `${blocked} — awaiting confluence.` : "Scanning for multi-strategy confluence."}</p>
           </div>
         )}
 
         {/* Config summary */}
-        <div className="px-4 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+        <div className="px-4 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
           {[
             ["Timeframe", s.hybrid_timeframe || "M15"],
             ["Lot Size", s.hybrid_lot_size ?? "0.01"],
@@ -440,7 +448,7 @@ export default function HybridConfluenceLiveCard() {
             ["Min Score", `${minScore}/100`],
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between border-b border-white/5 py-1">
-              <span className="text-white/40 uppercase tracking-wider">{k}</span>
+              <span className="text-white/60">{k}</span>
               <span className="text-white/80 font-heading font-bold">{v}</span>
             </div>
           ))}

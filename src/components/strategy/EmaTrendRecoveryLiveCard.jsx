@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import GlassCard from "@/components/GlassCard";
 import { pollInterval } from "@/lib/visibleInterval";
+import { money } from "@/components/trade/format";
+import MonitorNotice, { failedParts } from "./MonitorNotice";
 import {
   Activity, TrendingUp, TrendingDown, Minus, ShieldAlert, Target,
   Layers, Gauge, Lock, Loader2, CheckCircle2, XCircle,
@@ -45,9 +47,9 @@ function Chip({ label, value, tone = "neutral" }) {
     cool: "text-cyan-300 bg-cyan-500/10 border-cyan-500/25",
   };
   return (
-    <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>
-      <p className="text-[8px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
-      <p className="font-heading font-bold text-[12px] mt-0.5 truncate">{value}</p>
+    <div className={`min-w-0 rounded-xl border px-2.5 py-2 ${tones[tone]}`}>
+      <p className="text-[11px] opacity-90">{label}</p>
+      <p className="font-heading font-bold text-[13px] mt-0.5 break-words">{value}</p>
     </div>
   );
 }
@@ -55,12 +57,12 @@ function Chip({ label, value, tone = "neutral" }) {
 function StatusRow({ icon: Icon, label, value, tone }) {
   const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : "text-white/70";
   return (
-    <div className="flex items-center justify-between py-1.5 border-b border-white/5">
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
         <Icon className={`w-3.5 h-3.5 ${toneClass}`} />
-        <span className="text-[11px] text-white/55">{label}</span>
+        <span className="text-xs text-white/70">{label}</span>
       </div>
-      <span className={`text-[11px] font-heading font-bold ${toneClass}`}>{value}</span>
+      <span className={`text-xs text-right font-heading font-bold ${toneClass}`}>{value}</span>
     </div>
   );
 }
@@ -73,6 +75,7 @@ export default function EmaTrendRecoveryLiveCard() {
   const [account, setAccount] = useState(null);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState([]);
 
   const load = async () => {
     try {
@@ -81,7 +84,7 @@ export default function EmaTrendRecoveryLiveCard() {
         mt5Api.scannerStatus().catch(() => null),
         mt5Api.quotes().catch(() => null),
         mt5Api.positions().catch(() => null),
-        base44.entities.BotSettings.list("-created_date", 1).catch(() => []),
+        base44.entities.BotSettings.list("-created_date", 1).catch(() => null),
       ]);
       const a = acct?.ok && acct.data?.account;
       setConnected(a?.connected === true);
@@ -92,6 +95,7 @@ export default function EmaTrendRecoveryLiveCard() {
       setQuote(sym && sym.bid != null ? { bid: Number(sym.bid), ask: Number(sym.ask), spread: sym.spread != null ? Number(sym.spread) : Number(sym.ask) - Number(sym.bid) } : null);
       setPositions(pos?.ok ? pos.data?.positions || [] : []);
       setSettings(stg?.[0] || null);
+      setFailed(failedParts({ acct, scan, quotes, pos, settings: stg }));
     } catch { /* ignore */ } finally { setLoading(false); }
   };
 
@@ -104,7 +108,7 @@ export default function EmaTrendRecoveryLiveCard() {
   const s = settings || {};
   const emaFast = ind?.ema_6 ?? ind?.ema6 ?? ind?.ema_20 ?? ind?.ema20 ?? null;
   const emaSlow = ind?.ema_25 ?? ind?.ema25 ?? ind?.ema_50 ?? ind?.ema50 ?? null;
-  const atr = ind?.atr_14 ?? ind?.atr14 ?? null;
+  const atr = ind?.atr_14 ?? ind?.atr14 ?? ind?.atr ?? null;
   const slope = ind?.ema_slope ?? ind?.slope ?? null;
   const price = quote?.bid ?? null;
   const spread = quote?.spread ?? null;
@@ -170,7 +174,7 @@ export default function EmaTrendRecoveryLiveCard() {
   let recoveryAllowed = true;
   let recoveryReason = "Allowed";
   if (!connected) { recoveryAllowed = false; recoveryReason = "MT5 not connected"; }
-  else if (equityStopHit) { recoveryAllowed = false; recoveryReason = "Equity protection activated"; }
+  else if (equityStopHit) { recoveryAllowed = false; recoveryReason = "Equity is below this strategy's stop level"; }
   else if (dailyLossHit) { recoveryAllowed = false; recoveryReason = "Daily loss limit reached"; }
   else if (targetReached) { recoveryAllowed = false; recoveryReason = "Daily target reached"; }
   else if (!sess.open) { recoveryAllowed = false; recoveryReason = `Session closed — ${sess.reason || ""}`; }
@@ -192,6 +196,7 @@ export default function EmaTrendRecoveryLiveCard() {
     else msg = "Trend neutral — standing by for EMA alignment.";
   }
 
+  const closedToday = loading || failed.includes("closed trades") ? "--" : money(realizedToday);
   const fmt = (v, d = 2) => (v == null ? "--" : Number(v).toFixed(d));
   const blocked = !connected || equityStopHit || dailyLossHit || targetReached || !sess.open || trend === "Neutral" || trend.startsWith("Weak");
 
@@ -206,19 +211,21 @@ export default function EmaTrendRecoveryLiveCard() {
             </div>
             <div>
               <h3 className="font-heading text-sm font-black text-white tracking-wide leading-tight">{STRATEGY_NAME}</h3>
-              <p className="text-[10px] text-white/40">EMA 6/25 · ATR · Capped Recovery · Basket</p>
+              <p className="text-xs text-white/60">EMA 6/25 · ATR · Capped Recovery · Basket</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
-            <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
+
+        <MonitorNotice failed={failed} onRetry={load} />
 
         {/* Live message banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: blocked ? "rgba(255,77,77,0.08)" : "rgba(255,206,77,0.07)", border: `1px solid ${blocked ? "rgba(255,77,77,0.25)" : "rgba(255,206,77,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-amber-400" />}
+          {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin motion-reduce:animate-none" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-amber-400" />}
           <p className="text-[11px] font-heading tracking-wide text-white/85">{msg}</p>
         </div>
 
@@ -238,41 +245,41 @@ export default function EmaTrendRecoveryLiveCard() {
           <StatusRow icon={Layers} label="Recovery Position" value={recoveryStatus} tone={recoveryStatus !== "None" ? "warn" : "neutral"} />
           <StatusRow icon={Activity} label="Open Positions" value={`${openCount} / ${s.tpr_max_open_positions ?? 2}`} tone={openCount >= (s.tpr_max_open_positions ?? 2) ? "warn" : "neutral"} />
           <StatusRow icon={Target} label="Basket Avg Entry" value={fmt(basketAvg, 2)} tone="neutral" />
-          <StatusRow icon={Target} label="Basket Floating P&L" value={`${basketPnL >= 0 ? "+" : ""}$${fmt(Math.abs(basketPnL), 2)}`} tone={basketPnL >= 0 ? "up" : "down"} />
+          <StatusRow icon={Target} label="Basket Floating P&L" value={failed.includes("open positions") ? "--" : money(basketPnL)} tone={basketPnL > 0 ? "up" : basketPnL < 0 ? "down" : "neutral"} />
           <StatusRow icon={ShieldAlert} label="Equity Stop Level" value={equityStopLevel != null ? `$${fmt(equityStopLevel, 2)}` : "--"} tone={equityStopHit ? "down" : "warn"} />
           <StatusRow icon={Lock} label="Recovery Allowed" value={recoveryAllowed ? "Yes" : "No"} tone={recoveryAllowed ? "up" : "down"} />
         </div>
 
         {/* Protection grid */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
-          <Chip label="Session" value={sess.open ? sess.name : "Closed"} tone={sess.open ? "up" : "down"} />
+          <Chip label="Session" value={sess.open ? sess.name : "Outside hours"} tone={sess.open ? "up" : "down"} />
           <Chip label="Spread (pts)" value={spread == null ? "--" : spread} tone={spread != null && spread > (s.tpr_max_spread_points ?? 30) ? "down" : "neutral"} />
           <Chip label="Equity DD" value={`${equityDD >= 0 ? "+" : ""}${fmt(equityDD, 2)}%`} tone={equityDD < -(s.tpr_equity_stop_pct ?? 3) ? "down" : "neutral"} />
-          <Chip label="Daily Realized" value={`${realizedToday >= 0 ? "+" : ""}$${fmt(Math.abs(realizedToday), 2)}`} tone={realizedToday >= 0 ? "up" : "down"} />
+          <Chip label="Closed P&L today" value={closedToday} tone={realizedToday > 0 ? "up" : realizedToday < 0 ? "down" : "neutral"} />
         </div>
 
         {/* Daily profit target progress */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(255,206,77,0.06)", border: "1px solid rgba(255,206,77,0.2)" }}>
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-heading tracking-wider text-white/70">DAILY PROFIT TARGET</p>
-            <p className="text-[10px] font-heading font-bold text-white/80">${fmt(realizedToday, 2)} / ${fmt(dailyTarget, 0)}</p>
+            <p className="text-[11px] font-heading tracking-wider text-white/70">DAILY PROFIT TARGET</p>
+            <p className="text-[11px] font-heading font-bold text-white/80">{closedToday} / ${fmt(dailyTarget, 0)}</p>
           </div>
           <div className="mt-2 h-2 rounded-full bg-white/8 overflow-hidden">
             <motion.div className="h-full rounded-full" style={{ background: targetReached ? "#ffce4d" : "linear-gradient(90deg,#ffce4d,#ff9d4d)" }} animate={{ width: `${targetPct}%` }} transition={{ duration: 0.5 }} />
           </div>
-          {targetReached && <p className="text-[10px] text-amber-300 mt-1.5 font-heading">Daily target reached. New trading disabled.</p>}
+          {targetReached && <p className="text-[11px] text-amber-300 mt-1.5 font-heading">Daily target reached. New trading disabled.</p>}
         </div>
 
         {/* Recovery block reason */}
         {recoveryAllowed ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-[10px] text-[#9dffd4]">{openCount === 0 ? "Trend valid — awaiting initial entry confirmation." : "Trend valid — one controlled recovery position permitted."}</p>
+            <p className="text-xs text-[#9dffd4]">{openCount === 0 ? "Trend valid — awaiting initial entry confirmation." : "Trend valid — one controlled recovery position permitted."}</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
             <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
-            <p className="text-[10px] text-[#ff9d9d]">{recoveryReason}</p>
+            <p className="text-xs text-[#ff9d9d]">{recoveryReason}</p>
           </div>
         )}
       </GlassCard>

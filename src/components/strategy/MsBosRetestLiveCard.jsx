@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import GlassCard from "@/components/GlassCard";
 import { pollInterval } from "@/lib/visibleInterval";
+import { money } from "@/components/trade/format";
+import MonitorNotice, { failedParts, MODE_LABEL } from "./MonitorNotice";
 import {
   Activity, ShieldAlert, Target,
   Layers, Gauge, Lock, CheckCircle2, XCircle, Loader2, GitBranch, Crosshair,
@@ -46,9 +48,9 @@ function Chip({ label, value, tone = "neutral" }) {
     cool: "text-violet-300 bg-violet-500/10 border-violet-500/25",
   };
   return (
-    <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>
-      <p className="text-[8px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
-      <p className="font-heading font-bold text-[12px] mt-0.5 truncate">{value}</p>
+    <div className={`min-w-0 rounded-xl border px-2.5 py-2 ${tones[tone]}`}>
+      <p className="text-[11px] opacity-90">{label}</p>
+      <p className="font-heading font-bold text-[13px] mt-0.5 break-words">{value}</p>
     </div>
   );
 }
@@ -56,12 +58,12 @@ function Chip({ label, value, tone = "neutral" }) {
 function StatusRow({ icon: Icon, label, value, tone }) {
   const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-violet-300" : "text-white/70";
   return (
-    <div className="flex items-center justify-between py-1.5 border-b border-white/5">
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
         <Icon className={`w-3.5 h-3.5 ${toneClass}`} />
-        <span className="text-[11px] text-white/55">{label}</span>
+        <span className="text-xs text-white/70">{label}</span>
       </div>
-      <span className={`text-[11px] font-heading font-bold ${toneClass}`}>{value}</span>
+      <span className={`text-xs text-right font-heading font-bold ${toneClass}`}>{value}</span>
     </div>
   );
 }
@@ -75,6 +77,7 @@ export default function MsBosRetestLiveCard() {
   const [trades, setTrades] = useState([]);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState([]);
 
   const load = async () => {
     try {
@@ -83,8 +86,8 @@ export default function MsBosRetestLiveCard() {
         mt5Api.scannerStatus().catch(() => null),
         mt5Api.quotes().catch(() => null),
         mt5Api.positions().catch(() => null),
-        base44.entities.Trade.list("-closed_at", 30).catch(() => []),
-        base44.entities.BotSettings.list("-created_date", 1).catch(() => []),
+        base44.entities.Trade.list("-closed_at", 30).catch(() => null),
+        base44.entities.BotSettings.list("-created_date", 1).catch(() => null),
       ]);
       const a = acct?.ok && acct.data?.account;
       setConnected(a?.connected === true);
@@ -97,6 +100,7 @@ export default function MsBosRetestLiveCard() {
       setPositions(pos?.ok ? pos.data?.positions || [] : []);
       setTrades(Array.isArray(tr) ? tr : []);
       setSettings(stg?.[0] || null);
+      setFailed(failedParts({ acct, scan, quotes, pos, trades: tr, settings: stg }));
     } catch { /* ignore */ } finally { setLoading(false); }
   };
 
@@ -202,6 +206,8 @@ export default function MsBosRetestLiveCard() {
     planned = { dir: "SELL", entry: price, sl, tp: price - risk * rr, risk, rr };
   }
 
+  if (loading) { modeStatus = "Waiting"; blocked = null; msg = "Loading live data…"; }
+  const closedToday = loading || failed.includes("closed trades") ? "--" : money(realizedToday);
   const fmt = (v, d = 2) => (v == null ? "--" : Number(v).toFixed(d));
   const now = nowET();
   const etTimeStr = `${String(now.hh).padStart(2, "0")}:${String(now.mm).padStart(2, "0")}:${String(now.seconds).padStart(2, "0")}`;
@@ -217,29 +223,31 @@ export default function MsBosRetestLiveCard() {
             </div>
             <div>
               <h3 className="font-heading text-sm font-black text-white tracking-wide leading-tight">{STRATEGY_NAME}</h3>
-              <p className="text-[10px] text-white/40">{pair} · H1 structure → M5 BOS → Retest → Confirm</p>
+              <p className="text-xs text-white/60">{pair} · H1 structure → M5 BOS → Retest → Confirm</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
-            <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
+
+        <MonitorNotice failed={failed} onRetry={load} />
 
         {/* Mode status banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : modeStatus === "Active" ? "rgba(0,255,157,0.08)" : "rgba(139,92,246,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : modeStatus === "Active" ? "rgba(0,255,157,0.25)" : "rgba(139,92,246,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-violet-300 animate-spin" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-violet-300" />}
+          {loading ? <Loader2 className="w-4 h-4 text-violet-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-violet-300" />}
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-heading tracking-widest" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#c4b5fd" }}>BOS RETEST: {modeStatus.toUpperCase()}</p>
-            <p className="text-[10px] text-white/60 truncate">{msg}</p>
+            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#c4b5fd" }}>BOS RETEST: {MODE_LABEL[modeStatus]}</p>
+            <p className="text-xs text-white/85">{msg}</p>
           </div>
         </div>
 
         {/* Time + session */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
           <Chip label="Current ET Time" value={etTimeStr} tone="cool" />
-          <Chip label="Session" value={sess.open ? sess.name : "Closed"} tone={sess.open ? "up" : "down"} />
+          <Chip label="Session" value={sess.open ? sess.name : "Outside hours"} tone={sess.open ? "up" : "down"} />
         </div>
 
         {/* Structure grid */}
@@ -271,8 +279,8 @@ export default function MsBosRetestLiveCard() {
         {planned && (
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.2)" }}>
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-heading tracking-wider text-violet-300">PLANNED TRADE</p>
-              <span className={`text-[10px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
+              <p className="text-[11px] font-heading tracking-wider text-violet-300">EXAMPLE LEVELS, NOT AN ORDER</p>
+              <span className={`text-[11px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
             </div>
             <StatusRow icon={Crosshair} label="Entry" value={fmt(planned.entry, 1)} tone="cool" />
             <StatusRow icon={Lock} label="Stop Loss" value={fmt(planned.sl, 1)} tone="down" />
@@ -284,7 +292,7 @@ export default function MsBosRetestLiveCard() {
 
         {/* Protection grid */}
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
-          <Chip label="Daily Realized" value={`${realizedToday >= 0 ? "+" : ""}$${fmt(Math.abs(realizedToday), 2)}`} tone={realizedToday >= 0 ? "up" : "down"} />
+          <Chip label="Closed P&L today" value={closedToday} tone={realizedToday > 0 ? "up" : realizedToday < 0 ? "down" : "neutral"} />
           <Chip label="Consecutive Losses" value={`${consecLosses} / ${maxConsec}`} tone={consecLosses >= maxConsec ? "down" : "neutral"} />
         </div>
 
@@ -292,22 +300,22 @@ export default function MsBosRetestLiveCard() {
         {blocked && modeStatus === "Blocked" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
             <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
-            <p className="text-[10px] text-[#ff9d9d]">{blocked}</p>
+            <p className="text-xs text-[#ff9d9d]">{blocked}</p>
           </div>
         ) : modeStatus === "Active" ? (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-[10px] text-[#9dffd4]">Structure + BOS + retest + confirmation aligned — awaiting entry.</p>
+            <p className="text-xs text-[#9dffd4]">Structure + BOS + retest + confirmation aligned — awaiting entry.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(139,92,246,0.05)", border: "1px solid rgba(139,92,246,0.18)" }}>
             <Activity className="w-3.5 h-3.5 text-violet-300 shrink-0" />
-            <p className="text-[10px] text-white/60">{blocked ? `${blocked}.` : "Scanning H1 structure and M5 break of structure."}</p>
+            <p className="text-xs text-white/80">{blocked ? `${blocked}.` : "Scanning H1 structure and M5 break of structure."}</p>
           </div>
         )}
 
         {/* Config summary */}
-        <div className="px-4 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+        <div className="px-4 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
           {[
             ["Symbol", pair],
             ["HTF / ETF", `${s.ms_htf_timeframe || "H1"} / ${s.ms_entry_timeframe || "M5"}`],
@@ -317,7 +325,7 @@ export default function MsBosRetestLiveCard() {
             ["SL Buffer (pts)", s.ms_sl_buffer_points ?? 5],
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between border-b border-white/5 py-1">
-              <span className="text-white/40 uppercase tracking-wider">{k}</span>
+              <span className="text-white/60">{k}</span>
               <span className="text-white/80 font-heading font-bold">{v}</span>
             </div>
           ))}

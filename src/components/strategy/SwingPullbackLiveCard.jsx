@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { mt5Api } from "@/lib/mt5Api";
 import GlassCard from "@/components/GlassCard";
 import { pollInterval } from "@/lib/visibleInterval";
+import MonitorNotice, { failedParts } from "./MonitorNotice";
 import {
   Activity, TrendingUp, TrendingDown, Minus, ShieldAlert,
   Clock, Target, Layers, Waves, CheckCircle2, XCircle, Loader2,
@@ -58,9 +59,9 @@ function Chip({ label, value, tone = "neutral" }) {
     cool: "text-cyan-300 bg-cyan-500/10 border-cyan-500/25",
   };
   return (
-    <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>
-      <p className="text-[8px] uppercase tracking-[0.2em] opacity-70 font-heading">{label}</p>
-      <p className="font-heading font-bold text-[12px] mt-0.5 truncate">{value}</p>
+    <div className={`min-w-0 rounded-xl border px-2.5 py-2 ${tones[tone]}`}>
+      <p className="text-[11px] opacity-90">{label}</p>
+      <p className="font-heading font-bold text-[13px] mt-0.5 break-words">{value}</p>
     </div>
   );
 }
@@ -73,6 +74,7 @@ export default function SwingPullbackLiveCard() {
   const [trades, setTrades] = useState([]);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState([]);
   const tick = useRef(0);
 
   const load = async () => {
@@ -82,8 +84,8 @@ export default function SwingPullbackLiveCard() {
         mt5Api.scannerStatus().catch(() => null),
         mt5Api.quotes().catch(() => null),
         mt5Api.positions().catch(() => null),
-        base44.entities.Trade.list("-closed_at", 12).catch(() => []),
-        base44.entities.BotSettings.list("-created_date", 1).catch(() => []),
+        base44.entities.Trade.list("-closed_at", 12).catch(() => null),
+        base44.entities.BotSettings.list("-created_date", 1).catch(() => null),
       ]);
       const a = acct?.ok && acct.data?.account;
       setConnected(a?.connected === true);
@@ -95,6 +97,7 @@ export default function SwingPullbackLiveCard() {
       setPositions(pos?.ok ? pos.data?.positions || [] : []);
       setTrades(Array.isArray(tr) ? tr : []);
       setSettings(stg?.[0] || null);
+      setFailed(failedParts({ acct, scan, quotes, pos, trades: tr, settings: stg }));
     } catch { /* ignore */ } finally { setLoading(false); }
   };
 
@@ -107,7 +110,7 @@ export default function SwingPullbackLiveCard() {
   const s = settings || {};
   const emaFast = ind?.ema_20 ?? ind?.ema20 ?? null;
   const emaSlow = ind?.ema_50 ?? ind?.ema50 ?? null;
-  const atr = ind?.atr_14 ?? ind?.atr14 ?? null;
+  const atr = ind?.atr_14 ?? ind?.atr14 ?? ind?.atr ?? null;
   const price = quote?.bid ?? null;
   const spread = quote?.spread ?? null;
 
@@ -187,6 +190,7 @@ export default function SwingPullbackLiveCard() {
     else msg = "Trend neutral — standing by";
   }
 
+  if (loading) { tradeStatus = "Waiting"; blocked = null; msg = "Loading live data…"; }
   const fmt = (v, d = 2) => (v == null ? "--" : Number(v).toFixed(d));
 
   return (
@@ -200,19 +204,21 @@ export default function SwingPullbackLiveCard() {
             </div>
             <div>
               <h3 className="font-heading text-sm font-black text-white tracking-wide leading-tight">{STRATEGY_NAME}</h3>
-              <p className="text-[10px] text-white/40">Trend · Pullback · Engulfing · ATR</p>
+              <p className="text-xs text-white/60">Trend · Pullback · Engulfing · ATR</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#FFD77A] animate-pulse" : "bg-[#ff4d4d]"}`} />
-            <span className="text-[9px] font-heading tracking-widest text-white/50">{connected ? "LIVE" : "OFFLINE"}</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
+
+        <MonitorNotice failed={failed} onRetry={load} />
 
         {/* Live message banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
           style={{ background: blocked ? "rgba(255,77,77,0.08)" : "rgba(0,255,157,0.07)", border: `1px solid ${blocked ? "rgba(255,77,77,0.25)" : "rgba(0,255,157,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-[#FFD77A]" />}
+          {loading ? <Loader2 className="w-4 h-4 text-cyan-300 animate-spin motion-reduce:animate-none" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-[#FFD77A]" />}
           <p className="text-[11px] font-heading tracking-wide text-white/85">{msg}</p>
         </div>
 
@@ -236,7 +242,7 @@ export default function SwingPullbackLiveCard() {
         <div className="grid grid-cols-2 gap-2 px-4 pt-3">
           <Chip label="Consecutive Losses" value={`${consecLosses} / ${maxConsec}`} tone={consecLosses >= maxConsec ? "down" : "neutral"} />
           <Chip label="Open Trades" value={`${openCount} / ${s.swing_max_open_trades ?? 2}`} tone={openCount >= (s.swing_max_open_trades ?? 2) ? "warn" : "neutral"} />
-          <Chip label="Session" value={sess.open ? sess.name : "Closed"} tone={sess.open ? "up" : "down"} />
+          <Chip label="Session" value={sess.open ? sess.name : "Outside hours"} tone={sess.open ? "up" : "down"} />
           <Chip label="Spread (pts)" value={spread == null ? "--" : spread} tone={spread != null && spread > (s.swing_max_spread_points ?? 30) ? "down" : "neutral"} />
         </div>
 
@@ -245,14 +251,14 @@ export default function SwingPullbackLiveCard() {
           <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2" style={{ background: "rgba(255,206,77,0.08)", border: "1px solid rgba(255,206,77,0.25)" }}>
             <Clock className="w-4 h-4 text-amber-400" />
             <div>
-              <p className="text-[10px] font-heading tracking-wider text-amber-300">COOLDOWN ACTIVE</p>
-              <p className="text-[10px] text-white/55">New entries paused until {fmtET(cooldownEnd)} (ET)</p>
+              <p className="text-[11px] font-heading tracking-wider text-amber-300">COOLDOWN ACTIVE</p>
+              <p className="text-[11px] text-white/55">New entries paused until {fmtET(cooldownEnd)} (ET)</p>
             </div>
           </div>
         )}
 
         {/* Config summary */}
-        <div className="px-4 pt-3 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+        <div className="px-4 pt-3 pb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
           {[
             ["Timeframe", s.swing_timeframe || "M15"],
             ["Lot Size", s.swing_lot_size ?? "0.01"],
@@ -262,7 +268,7 @@ export default function SwingPullbackLiveCard() {
             ["Partial 50%", s.swing_partial_close_50 ? "1R" : "Off"],
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between border-b border-white/5 py-1">
-              <span className="text-white/40 uppercase tracking-wider">{k}</span>
+              <span className="text-white/60">{k}</span>
               <span className="text-white/80 font-heading font-bold">{v}</span>
             </div>
           ))}
@@ -271,13 +277,13 @@ export default function SwingPullbackLiveCard() {
         {blocked && (
           <div className="mx-4 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
             <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
-            <p className="text-[10px] text-[#ff9d9d]">{blocked}</p>
+            <p className="text-xs text-[#ff9d9d]">{blocked}</p>
           </div>
         )}
         {!blocked && connected && (
           <div className="mx-4 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-[10px] text-[#9dffd4]">Engine ready — scanning closed candles for valid setups.</p>
+            <p className="text-xs text-[#9dffd4]">Engine ready — scanning closed candles for valid setups.</p>
           </div>
         )}
       </GlassCard>
@@ -288,12 +294,12 @@ export default function SwingPullbackLiveCard() {
 function StatusRow({ icon: Icon, label, value, tone }) {
   const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : "text-white/70";
   return (
-    <div className="flex items-center justify-between py-1.5 border-b border-white/5">
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
         <Icon className={`w-3.5 h-3.5 ${toneClass}`} />
-        <span className="text-[11px] text-white/55">{label}</span>
+        <span className="text-xs text-white/70">{label}</span>
       </div>
-      <span className={`text-[11px] font-heading font-bold ${toneClass}`}>{value}</span>
+      <span className={`text-xs text-right font-heading font-bold ${toneClass}`}>{value}</span>
     </div>
   );
 }
