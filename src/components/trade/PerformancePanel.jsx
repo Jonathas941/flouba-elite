@@ -19,7 +19,7 @@ const METRICS = [
 export default function PerformancePanel({ stats }) {
   return (
     <div>
-    <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-2">Results from your last {stats?.closed_trades >= 500 ? "500" : ""} closed trades</h2>
+    <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-2">Results from your last {stats?.closed_trades ?? 0} closed trades</h2>
     <div className="grid grid-cols-2 gap-2">
       {METRICS.map(({ label, key, fmt, color }) => {
         const val = stats?.[key];

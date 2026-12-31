@@ -1,14 +1,17 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { RefreshCw, TrendingUp, TrendingDown, Calendar, Clock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import MobileHeader from "@/components/MobileHeader";
+import LoadError from "@/components/trade/LoadError";
+import { dateTime, money, pnlClass } from "@/components/trade/format";
 
 export default function TradeJournal() {
   const { toast } = useToast();
   const [trades, setTrades] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [filter, setFilter] = useState("All");
 
@@ -16,7 +19,10 @@ export default function TradeJournal() {
     try {
       const records = await base44.entities.Trade.filter({ status: "Closed" }, "-closed_at", 200);
       setTrades(records || []);
-    } catch {}
+      setLoadError("");
+    } catch (e) {
+      setLoadError(e?.message || "No reply from the server.");
+    }
     setLoading(false);
   }, []);
 
@@ -27,6 +33,8 @@ export default function TradeJournal() {
       if (res?.data?.success !== false) {
         toast({ title: "Trades Synced", description: `${res?.data?.synced ?? 0} trades from MT5`, duration: 2500 });
         await load();
+      } else {
+        toast({ title: "Sync Failed", description: res?.data?.error || res?.data?.message || "MT5 history could not be synced.", variant: "destructive" });
       }
     } catch (e) {
       toast({ title: "Sync Failed", description: e.message, variant: "destructive" });
@@ -48,45 +56,56 @@ export default function TradeJournal() {
   const losses = trades.filter((t) => (t.profit ?? 0) < 0).length;
   const netPnl = trades.reduce((s, t) => s + (t.profit ?? 0), 0);
   const winRate = trades.length > 0 ? (wins / trades.length) * 100 : 0;
+  // Nothing loaded yet: show dashes, never zeros.
+  const known = !loading && !(loadError && trades.length === 0);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="pb-4">
-      <MobileHeader title="Trade Journal" subtitle="Closed positions & P&L">
-        <button onClick={sync} disabled={syncing}
-          className="p-2 rounded-lg" style={{ background: "rgba(255,49,49,0.08)", border: "1px solid rgba(255,49,49,0.20)" }}>
-          <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} style={{ color: "#FF3131" }} />
+      <MobileHeader title="Trade Journal" subtitle="Your last 200 closed trades">
+        <button type="button" onClick={sync} disabled={syncing} aria-label={syncing ? "Syncing trades from MT5" : "Sync trades from MT5"}
+          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg" style={{ background: "rgba(255,49,49,0.08)", border: "1px solid rgba(255,49,49,0.20)" }}>
+          <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin motion-reduce:animate-none" : ""}`} style={{ color: "#FF3131" }} aria-hidden="true" />
         </button>
       </MobileHeader>
       <div className="space-y-4 px-4">
 
+      {loadError && (
+        <LoadError
+          title={trades.length ? "Could not refresh your trades" : "Your trades could not be loaded"}
+          message={trades.length ? `Showing the last list that loaded. ${loadError}` : loadError}
+          onRetry={load}
+        />
+      )}
+
       {/* Summary stats */}
-      <div className="grid grid-cols-4 gap-2">
-        <SummaryCard label="Total" value={trades.length} />
-        <SummaryCard label="Wins" value={wins} accent="#F5C542" />
-        <SummaryCard label="Losses" value={losses} accent="#FF3131" />
-        <SummaryCard label="Net P&L" value={`${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)}`} accent={netPnl >= 0 ? "#3BE477" : "#FF3131"} />
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <SummaryCard label="Net P&L" value={known ? money(netPnl) : "--"} className={known ? pnlClass(netPnl) : "text-white/60"} />
+        <SummaryCard label="Closed trades" value={known ? trades.length : "--"} />
+        <SummaryCard label="Wins" value={known ? wins : "--"} className="text-green-400" />
+        <SummaryCard label="Losses" value={known ? losses : "--"} className="text-red-400" />
       </div>
 
       {/* Win rate bar */}
       <div className="rounded-2xl p-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] font-heading font-bold tracking-wider uppercase text-white/40">Win Rate</span>
-          <span className="text-sm font-mono font-bold" style={{ color: winRate >= 50 ? "#F5C542" : "#FF3131" }}>{winRate.toFixed(1)}%</span>
+          <span className="text-xs font-heading font-bold tracking-wider uppercase text-white/60">Win Rate</span>
+          <span className="text-sm font-mono font-bold text-[#F5C542]">{known && trades.length > 0 ? `${winRate.toFixed(1)}%` : "--"}</span>
         </div>
         <div className="h-2 rounded-full overflow-hidden flex" style={{ background: "rgba(255,255,255,0.06)" }}>
-          <div style={{ width: `${winRate}%`, background: "#F5C542" }} />
-          <div style={{ width: `${100 - winRate}%`, background: "#FF3131" }} />
+          {known && trades.length > 0 && <div style={{ width: `${winRate}%`, background: "#F5C542" }} />}
         </div>
+        <p className="text-xs text-white/50 mt-2">A high win rate can still lose money. Compare it with the net P&amp;L above.</p>
       </div>
 
       {/* Filter chips */}
       <div className="flex items-center gap-1.5">
         {["All", "Wins", "Losses"].map((f) => (
-          <button key={f} onClick={() => setFilter(f)}
-            className="px-3 py-1.5 rounded-lg text-[10px] font-heading font-bold tracking-wider transition-all"
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
+            className="flex-1 min-h-11 px-3 rounded-lg text-xs font-heading font-bold tracking-wider transition-all"
             style={{
               background: filter === f ? "rgba(255,49,49,0.10)" : "#0d0d0d",
-              color: filter === f ? "#FF3131" : "rgba(255,255,255,0.35)",
+              color: filter === f ? "#FF3131" : "rgba(255,255,255,0.65)",
               border: filter === f ? "1px solid rgba(255,49,49,0.25)" : "1px solid rgba(255,255,255,0.06)",
             }}>
             {f.toUpperCase()}
@@ -96,14 +115,14 @@ export default function TradeJournal() {
 
       {/* Trade list */}
       {loading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-label="Loading trades" className="flex items-center justify-center py-12">
           <div className="w-6 h-6 border-2 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin" />
         </div>
-      ) : filtered.length === 0 ? (
+      ) : !known ? null : filtered.length === 0 ? (
         <div className="rounded-2xl p-8 text-center" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
           <Calendar className="w-6 h-6 mx-auto mb-2 text-white/20" />
-          <p className="text-xs text-white/40 font-heading">No closed trades yet</p>
-          <p className="text-[10px] text-white/25 mt-1">Trade closes will appear here with date &amp; time</p>
+          <p className="text-sm text-white/70">{trades.length ? `No ${filter.toLowerCase()} in this list` : "No closed trades yet"}</p>
+          {!trades.length && <p className="text-xs text-white/50 mt-1">Closed trades will appear here with their date and time.</p>}
         </div>
       ) : (
         <div className="space-y-2">
@@ -112,9 +131,6 @@ export default function TradeJournal() {
             const isWin = profit > 0;
             const isLoss = profit < 0;
             const color = isWin ? "#3BE477" : isLoss ? "#FF3131" : "#999";
-            const closedAt = t.closed_at ? new Date(t.closed_at) : null;
-            const dateStr = closedAt ? closedAt.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "2-digit" }) : "--";
-            const timeStr = closedAt ? closedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }) : "--";
 
             return (
               <motion.div key={t.id || i}
@@ -126,31 +142,30 @@ export default function TradeJournal() {
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{ background: `${color}12`, border: `1px solid ${color}30` }}>
                   {t.direction === "Buy"
-                    ? <TrendingUp className="w-4 h-4" style={{ color: "#F5C542" }} />
-                    : <TrendingDown className="w-4 h-4" style={{ color: "#FF3131" }} />}
+                    ? <TrendingUp className="w-4 h-4" style={{ color }} aria-hidden="true" />
+                    : <TrendingDown className="w-4 h-4" style={{ color }} aria-hidden="true" />}
                 </div>
 
                 {/* Trade details */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-0.5">
                     <span className="text-xs font-heading font-bold text-white">{t.pair || "--"}</span>
                     <span className="text-[9px] px-1.5 py-0.5 rounded font-heading tracking-wider"
-                      style={{ background: `${color}12`, color }}>
+                      style={{ background: "rgba(255,255,255,0.08)", color: "#fff" }}>
                       {t.direction?.toUpperCase() || "--"}
                     </span>
-                    <span className="text-[9px] text-white/30">{t.lot ? `${t.lot} lot` : ""}</span>
+                    <span className="text-[9px] text-white/60">{t.lot ? `${t.lot} lot` : ""}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[9px] text-white/40">
-                    <span className="flex items-center gap-1"><Calendar className="w-2.5 h-2.5" />{dateStr}</span>
-                    <span className="flex items-center gap-1"><Clock className="w-2.5 h-2.5" />{timeStr}</span>
-                    {t.close_reason && <span className="text-white/30">· {t.close_reason}</span>}
+                  <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-white/60">
+                    <span className="flex items-center gap-1"><Clock className="w-3 h-3" aria-hidden="true" />{dateTime(t.closed_at)}</span>
+                    {t.close_reason && <span>· {t.close_reason}</span>}
                   </div>
                 </div>
 
                 {/* P&L */}
                 <div className="text-right shrink-0">
                   <p className="text-sm font-mono font-bold" style={{ color }}>
-                    {isWin ? "+" : isLoss ? "-" : ""}${Math.abs(profit).toFixed(2)}
+                    {money(profit)}
                   </p>
                   <p className="text-[8px] font-heading tracking-wider uppercase" style={{ color }}>
                     {isWin ? "WIN" : isLoss ? "LOSS" : "BREAKEVEN"}
@@ -163,14 +178,15 @@ export default function TradeJournal() {
       )}
       </div>
     </div>
+    </MotionConfig>
   );
 }
 
-function SummaryCard({ label, value, accent = "#ffffff" }) {
+function SummaryCard({ label, value, className = "text-white" }) {
   return (
-    <div className="rounded-xl p-2.5" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
-      <p className="text-[8px] text-white/30 uppercase tracking-wider font-heading mb-0.5">{label}</p>
-      <p className="text-sm font-mono font-bold" style={{ color: accent || "#fff" }}>{value}</p>
+    <div className="rounded-xl p-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <p className="text-[11px] text-white/60 mb-0.5">{label}</p>
+      <p className={`text-base font-mono font-bold ${className}`}>{value}</p>
     </div>
   );
 }
