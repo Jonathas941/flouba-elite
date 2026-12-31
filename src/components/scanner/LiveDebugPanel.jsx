@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { CheckCircle, XCircle, AlertTriangle, Zap } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Minus, Zap } from "lucide-react";
+import { conditionState, conditionText } from "./readings";
 
 const STRATEGY_COLORS = {
   "Momentum Scalping": "text-green-400",
@@ -19,15 +20,15 @@ export default function LiveDebugPanel({ debugLog = [] }) {
     return (
       <div className="px-4 py-3 rounded-2xl flex items-center gap-3"
         style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse" />
-        <p className="font-heading text-[10px] uppercase tracking-widest text-white/25">Waiting for first scan tick…</p>
+        <div className="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse motion-reduce:animate-none" />
+        <p className="text-xs text-white/60">No scan received yet.</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-2">
-      <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading px-1">Live Debug Log</p>
+      <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading px-1">Last scan in detail</h2>
       {debugLog.slice(0, 6).map((entry, i) => {
         const entered = entry.decision === "ENTERED";
         const pending = entry.decision === "PENDING";
@@ -59,13 +60,13 @@ export default function LiveDebugPanel({ debugLog = [] }) {
               </div>
               <div className="flex items-center gap-2">
                 <span className={`font-heading font-black text-xs ${
-                  entry.direction === "BUY" ? "text-green-400" : "text-red-400"
-                }`}>{entry.direction}</span>
+                  entry.direction === "BUY" ? "text-green-400" : entry.direction === "SELL" ? "text-red-400" : "text-white/60"
+                }`}>{entry.direction || "NO DIRECTION"}</span>
                 <span className={`font-heading font-bold text-[10px] px-2 py-0.5 rounded-lg ${
                   entered ? "bg-green-500/20 text-green-400"
                   : pending ? "bg-amber-500/20 text-amber-400"
                   : "bg-white/8 text-white/40"
-                }`}>{entered ? "TRADE SENT" : pending ? "PENDING" : "BLOCKED"}</span>
+                }`}>{entered ? "SIGNAL" : pending ? "WAITING" : "NO SIGNAL"}</span>
               </div>
             </div>
 
@@ -75,28 +76,33 @@ export default function LiveDebugPanel({ debugLog = [] }) {
               <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full ${entry.score >= 80 ? "bg-green-500" : entry.score >= 65 ? "bg-amber-500" : "bg-red-500/60"}`}
-                  style={{ width: `${entry.score}%` }}
+                  style={{ width: `${entry.score ?? 0}%` }}
                 />
               </div>
               <span className={`font-heading font-bold text-xs ${entry.score >= 80 ? "text-green-400" : entry.score >= 65 ? "text-amber-400" : "text-white/40"}`}>
-                {entry.score}/100
+                {entry.score ?? "--"}/100
               </span>
             </div>
 
             {/* Reasons */}
             <div className="space-y-0.5">
-              {(entry.reasons || []).map((r, ri) => (
-                <div key={ri} className="flex items-center gap-1.5">
-                  {r.ok
-                    ? <CheckCircle className="w-2.5 h-2.5 text-green-400 shrink-0" />
-                    : <XCircle    className="w-2.5 h-2.5 text-red-400/70 shrink-0" />}
-                  <span className={`text-[9px] font-heading ${r.ok ? "text-white/40" : "text-red-300/80"}`}>{r.label}</span>
-                </div>
-              ))}
+              {(entry.reasons || []).map((r, ri) => {
+                const state = conditionState(r.label);
+                return (
+                  <div key={ri} className="flex items-start gap-1.5">
+                    {state === "ok"
+                      ? <CheckCircle className="w-3 h-3 mt-0.5 text-green-400 shrink-0" aria-label="Pass" />
+                      : state === "bad"
+                        ? <XCircle className="w-3 h-3 mt-0.5 text-red-400 shrink-0" aria-label="Fail" />
+                        : <Minus className="w-3 h-3 mt-0.5 text-white/50 shrink-0" aria-label="Info" />}
+                    <span className={`text-xs ${state === "bad" ? "text-red-300" : "text-white/70"}`}>{conditionText(r.label)}</span>
+                  </div>
+                );
+              })}
             </div>
 
             {entry.time && (
-              <p className="text-[8px] text-white/15 mt-1.5 font-heading">{entry.time}</p>
+              <p className="text-[11px] text-white/50 mt-1.5">Market data received {entry.time}</p>
             )}
           </motion.div>
         );

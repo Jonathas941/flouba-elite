@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { readings } from "./readings";
 
 /**
  * EmaCrossOverlay — quick-glance visual of where EMA 20/50/200 sit
@@ -23,8 +24,9 @@ function crossState(a, b) {
 }
 
 export default function EmaCrossOverlay({ scanner }) {
-  const ind = scanner?.indicators || {};
-  const bid = ind.bid ?? ind.ask ?? null;
+  const r = readings(scanner);
+  const ind = { ema_20: r.ema20, ema_50: r.ema50, ema_200: r.ema200 };
+  const bid = r.bid ?? r.ask;
 
   const values = [
     { key: "ema_20",  val: ind.ema_20,  color: "#fbbf24", label: "EMA 20"  },
@@ -37,8 +39,8 @@ export default function EmaCrossOverlay({ scanner }) {
     return (
       <div className="rounded-2xl px-4 py-6 flex flex-col items-center gap-2 text-center"
         style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-        <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading">EMA Cross Overlay</p>
-        <p className="text-[10px] text-white/30">Waiting for live EMA data from MT5…</p>
+        <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading">Moving averages</h2>
+        <p className="text-xs text-white/60">No moving average data from MT5 yet.</p>
       </div>
     );
   }
@@ -61,13 +63,16 @@ export default function EmaCrossOverlay({ scanner }) {
   const c20200 = crossState(ind.ema_20, ind.ema_200);
 
   // Alignment
-  const bullStack = ind.ema_20 > ind.ema_50 && ind.ema_50 > ind.ema_200;
-  const bearStack = ind.ema_20 < ind.ema_50 && ind.ema_50 < ind.ema_200;
-  const align = bullStack
-    ? { label: "Bullish Stack", color: "text-green-400", icon: TrendingUp, desc: "20 > 50 > 200 — strong uptrend confirmed" }
+  const complete = ind.ema_20 != null && ind.ema_50 != null && ind.ema_200 != null;
+  const bullStack = complete && ind.ema_20 > ind.ema_50 && ind.ema_50 > ind.ema_200;
+  const bearStack = complete && ind.ema_20 < ind.ema_50 && ind.ema_50 < ind.ema_200;
+  const align = !complete
+    ? { label: "Not enough data", color: "text-white/60", icon: Minus, desc: "At least one average is missing" }
+    : bullStack
+    ? { label: "All pointing up", color: "text-green-400", icon: TrendingUp, desc: "EMA 20 above 50, and 50 above 200" }
     : bearStack
-    ? { label: "Bearish Stack", color: "text-red-400", icon: TrendingDown, desc: "20 < 50 < 200 — strong downtrend confirmed" }
-    : { label: "Mixed / Transition", color: "text-amber-400", icon: Minus, desc: "EMAs not aligned — trend unclear, wait for cross" };
+    ? { label: "All pointing down", color: "text-red-400", icon: TrendingDown, desc: "EMA 20 below 50, and 50 below 200" }
+    : { label: "Mixed", color: "text-amber-400", icon: Minus, desc: "The averages do not agree on a direction" };
   const AlignIcon = align.icon;
 
   const crossRow = (label, state, leftColor, rightColor) => (
@@ -83,11 +88,11 @@ export default function EmaCrossOverlay({ scanner }) {
         <span className="text-[9px] text-white/25 font-heading">--</span>
       ) : state === "bull" ? (
         <span className="flex items-center gap-1 text-[9px] font-heading font-bold text-green-400">
-          <TrendingUp className="w-3 h-3" /> BULL CROSS
+          <TrendingUp className="w-3 h-3" aria-hidden="true" /> FASTER ABOVE
         </span>
       ) : state === "bear" ? (
         <span className="flex items-center gap-1 text-[9px] font-heading font-bold text-red-400">
-          <TrendingDown className="w-3 h-3" /> BEAR CROSS
+          <TrendingDown className="w-3 h-3" aria-hidden="true" /> FASTER BELOW
         </span>
       ) : (
         <span className="text-[9px] font-heading font-bold text-white/40">FLAT</span>
@@ -100,8 +105,8 @@ export default function EmaCrossOverlay({ scanner }) {
       style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
 
       <div className="flex items-center justify-between">
-        <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading">EMA Cross Overlay</p>
-        <span className="text-[9px] text-white/30 font-heading">{scanner?.symbol ?? "--"}</span>
+        <h2 className="text-[11px] uppercase tracking-widest text-white/60 font-heading">Moving averages and price</h2>
+        <span className="text-[11px] text-white/60 font-heading">{scanner?.symbol ?? "--"}</span>
       </div>
 
       {/* ── Horizontal price ribbon with EMA + price markers ── */}
@@ -151,7 +156,7 @@ export default function EmaCrossOverlay({ scanner }) {
         <AlignIcon className={`w-4 h-4 ${align.color} shrink-0`} />
         <div>
           <p className={`font-heading font-bold text-xs ${align.color}`}>{align.label}</p>
-          <p className="text-[9px] text-white/35 leading-tight">{align.desc}</p>
+          <p className="text-xs text-white/60 leading-tight">{align.desc}</p>
         </div>
       </div>
 
@@ -162,8 +167,8 @@ export default function EmaCrossOverlay({ scanner }) {
         {crossRow("EMA 20 × 200", c20200, "#fbbf24", "#a855f7")}
       </div>
 
-      <p className="text-[9px] text-white/20 leading-snug">
-        Markers show live EMA positions vs price on a shared scale. Bull cross = faster EMA above slower EMA (uptrend). All values from real MT5 data.
+      <p className="text-xs text-white/50 leading-snug">
+        The faster average sitting above the slower one usually means price has been rising. Values come from MT5.
       </p>
     </div>
   );

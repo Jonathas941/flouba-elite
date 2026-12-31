@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import GlassCard from "@/components/GlassCard";
 import {
   TrendingUp, TrendingDown, Zap, Shield,
@@ -18,13 +18,13 @@ import EmaCrossOverlay from "@/components/scanner/EmaCrossOverlay";
 import SystemHealthCheck from "@/components/health/SystemHealthCheck";
 
 const TABS = [
-  { id: "dashboard", label: "AI Dashboard", icon: Brain },
+  { id: "dashboard", label: "Overview",     icon: Brain },
   { id: "scanner",   label: "Scanner",      icon: Zap },
   { id: "session",   label: "Sessions",     icon: Filter },
-  { id: "structure", label: "Structure",    icon: Activity },
-  { id: "patterns",  label: "Patterns",     icon: Layers },
   { id: "protect",   label: "Protection",   icon: Shield },
   { id: "health",    label: "Health",       icon: Gauge },
+  { id: "structure", label: "Structure guide", icon: Activity },
+  { id: "patterns",  label: "Pattern guide",   icon: Layers },
 ];
 
 function SectionHeader({ icon: Icon, title, subtitle }) {
@@ -55,24 +55,25 @@ export default function AIScanner() {
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="bg-black min-h-screen max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
       {/* Header */}
       <div className="px-4 pt-6 pb-3">
         <h1 className="font-heading text-xl font-black text-white" style={{ textShadow: "0 0 20px rgba(220,38,38,0.6)" }}>
-          AI ANALYSIS
+          MARKET SCANNER
         </h1>
-        <p className="text-[10px] uppercase tracking-widest text-white/30 font-heading">Market Quality Engine</p>
+        <p className="text-xs text-white/60">Live readings from MT5, signals and robot checks</p>
       </div>
 
       {/* Tab bar — horizontal scroll */}
       <div className="px-4 mb-4">
-        <div className="flex gap-1.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+        <div role="tablist" aria-label="Scanner sections" className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {TABS.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => setTab(id)}
-              className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl font-heading text-[10px] uppercase tracking-wider font-bold transition-all ${
-                tab === id ? "bg-red-500/20 text-red-400 border border-red-500/40" : "text-white/30 border border-white/8 bg-white/3"
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+              className={`shrink-0 flex items-center gap-1.5 min-h-11 px-3 rounded-xl font-heading text-[11px] uppercase tracking-wider font-bold transition-all ${
+                tab === id ? "bg-red-500/20 text-red-400 border border-red-500/40" : "text-white/60 border border-white/8 bg-white/3"
               }`}>
-              <Icon className="w-3 h-3" />
+              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -111,11 +112,12 @@ export default function AIScanner() {
         {/* SESSION / NEWS */}
         {tab === "session" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-            <SectionHeader icon={Filter} title="Session & News Filter" subtitle="Control when the robot is allowed to trade" />
+            <SectionHeader icon={Filter} title="Session & News Filter" subtitle="Your saved session and news choices" />
             <SessionNewsFilter onFilterChange={handleFilterChange} />
 
             {/* Session info cards */}
             <div className="space-y-2">
+              <h3 className="text-xs text-white/60">Usual session hours, for reference only. The robot's own hours can differ.</h3>
               {[
                 { name: "Asian",      hours: "00:00–08:00 UTC", pairs: "USDJPY, AUDUSD", activity: "Low",    color: "text-sky-400" },
                 { name: "London",     hours: "08:00–12:00 UTC", pairs: "EURUSD, GBPUSD, XAUUSD", activity: "High",   color: "text-green-400" },
@@ -126,8 +128,8 @@ export default function AIScanner() {
                   style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <div>
                     <p className={`font-heading font-bold text-sm ${s.color}`}>{s.name}</p>
-                    <p className="text-[10px] text-white/30">{s.hours}</p>
-                    <p className="text-[9px] text-white/20">{s.pairs}</p>
+                    <p className="text-xs text-white/60">{s.hours}</p>
+                    <p className="text-[11px] text-white/50">{s.pairs}</p>
                   </div>
                   <span className={`text-[9px] font-heading font-bold px-2 py-0.5 rounded-full border ${
                     s.activity === "Peak" ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
@@ -143,13 +145,13 @@ export default function AIScanner() {
         {/* MARKET STRUCTURE */}
         {tab === "structure" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-            <SectionHeader icon={Activity} title="Market Structure" subtitle="Trend identification via swing analysis" />
+            <SectionHeader icon={Activity} title="Market Structure" subtitle="What the terms mean. This is a guide, not live data." />
             {[
-              { label: "Uptrend",             tag: "HH / HL", color: "text-green-400", bg: "bg-green-500/10 border-green-500/20", icon: TrendingUp,    desc: "Price makes Higher Highs (HH) followed by Higher Lows (HL). Only Buy setups valid." },
-              { label: "Downtrend",           tag: "LH / LL", color: "text-red-400",   bg: "bg-red-500/10 border-red-500/20",     icon: TrendingDown,  desc: "Price makes Lower Highs (LH) followed by Lower Lows (LL). Only Sell setups valid." },
-              { label: "Break of Structure",  tag: "BOS",     color: "text-sky-400",   bg: "bg-sky-500/10 border-sky-500/20",     icon: Zap,           desc: "Price breaks the most recent swing high or low. Confirms trend continuation." },
+              { label: "Uptrend",             tag: "HH / HL", color: "text-green-400", bg: "bg-green-500/10 border-green-500/20", icon: TrendingUp,    desc: "Price makes Higher Highs (HH) followed by Higher Lows (HL). Traders usually look for buys only." },
+              { label: "Downtrend",           tag: "LH / LL", color: "text-red-400",   bg: "bg-red-500/10 border-red-500/20",     icon: TrendingDown,  desc: "Price makes Lower Highs (LH) followed by Lower Lows (LL). Traders usually look for sells only." },
+              { label: "Break of Structure",  tag: "BOS",     color: "text-sky-400",   bg: "bg-sky-500/10 border-sky-500/20",     icon: Zap,           desc: "Price breaks the most recent swing high or low. Often read as the trend continuing." },
               { label: "Change of Character", tag: "ChoCH",   color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20", icon: AlertTriangle, desc: "First opposite BOS after a trend. Early reversal signal — watch for new direction." },
-              { label: "Fair Value Gap",      tag: "FVG",     color: "text-purple-400",bg: "bg-purple-500/10 border-purple-500/20",icon: BarChart3,    desc: "3-candle imbalance — price tends to return and fill the gap before continuing." },
+              { label: "Fair Value Gap",      tag: "FVG",     color: "text-purple-400",bg: "bg-purple-500/10 border-purple-500/20",icon: BarChart3,    desc: "3-candle imbalance — some traders wait for price to return to it." },
             ].map((item, i) => (
               <motion.div key={item.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }}>
                 <GlassCard className={`border ${item.bg}`}>
@@ -172,7 +174,7 @@ export default function AIScanner() {
         {/* PATTERNS */}
         {tab === "patterns" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-            <SectionHeader icon={Layers} title="Candlestick Patterns" subtitle="12 high-probability reversal setups" />
+            <SectionHeader icon={Layers} title="Candlestick Patterns" subtitle="12 common patterns. This is a guide, not live data." />
             <div>
               <p className="text-xs text-green-400 uppercase tracking-widest font-bold mb-3">▲ Bullish Patterns</p>
               <div className="space-y-2">
@@ -192,14 +194,8 @@ export default function AIScanner() {
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
                           <h4 className="font-heading text-xs font-bold text-white">{p.name}</h4>
-                          <span className="text-xs font-bold text-green-400">{p.power}%</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground leading-relaxed mb-1.5">{p.desc}</p>
-                        <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                          <motion.div className="h-full bg-green-500 rounded-full"
-                            initial={{ width: 0 }} animate={{ width: `${p.power}%` }}
-                            transition={{ duration: 0.9, delay: 0.1 + i * 0.05 }} />
-                        </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
                       </div>
                     </GlassCard>
                   </motion.div>
@@ -225,14 +221,8 @@ export default function AIScanner() {
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
                           <h4 className="font-heading text-xs font-bold text-white">{p.name}</h4>
-                          <span className="text-xs font-bold text-red-400">{p.power}%</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground leading-relaxed mb-1.5">{p.desc}</p>
-                        <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                          <motion.div className="h-full bg-red-500 rounded-full"
-                            initial={{ width: 0 }} animate={{ width: `${p.power}%` }}
-                            transition={{ duration: 0.9, delay: 0.1 + i * 0.05 }} />
-                        </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
                       </div>
                     </GlassCard>
                   </motion.div>
@@ -249,23 +239,25 @@ export default function AIScanner() {
 
             {/* Score weight reference */}
             <div>
-              <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading mb-2">Trade Quality Score Weights</p>
+              <h3 className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-1">How the engine builds its score</h3>
+              <p className="text-xs text-white/50 mb-2">Points each check can add to the Trade Decision Engine score.</p>
               <div className="space-y-1.5">
                 {[
-                  { label: "Trend Direction",   weight: 20, color: "bg-green-500" },
-                  { label: "Market Structure",   weight: 15, color: "bg-sky-500" },
-                  { label: "Momentum",           weight: 15, color: "bg-amber-500" },
-                  { label: "Volume",             weight: 10, color: "bg-blue-500" },
-                  { label: "ATR (Volatility)",   weight: 10, color: "bg-orange-500" },
-                  { label: "RSI",                weight: 10, color: "bg-purple-500" },
-                  { label: "Supply & Demand",    weight: 10, color: "bg-pink-500" },
-                  { label: "Liquidity Sweep",    weight: 10, color: "bg-red-500" },
+                  { label: "Trend",               weight: 20, color: "bg-green-500" },
+                  { label: "Market structure",    weight: 20, color: "bg-sky-500" },
+                  { label: "Trend strength (ADX)", weight: 15, color: "bg-amber-500" },
+                  { label: "Momentum (RSI)",      weight: 10, color: "bg-purple-500" },
+                  { label: "Volatility (ATR)",    weight: 10, color: "bg-orange-500" },
+                  { label: "Support, resistance, liquidity", weight: 10, color: "bg-pink-500" },
+                  { label: "Spread",              weight: 5,  color: "bg-blue-500" },
+                  { label: "Session",             weight: 5,  color: "bg-teal-500" },
+                  { label: "News",                weight: 5,  color: "bg-red-500" },
                 ].map(({ label, weight, color }) => (
                   <div key={label} className="flex items-center gap-3">
-                    <span className="text-[10px] text-white/50 w-36 shrink-0 font-heading">{label}</span>
+                    <span className="text-xs text-white/70 w-36 shrink-0">{label}</span>
                     <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
                       <motion.div className={`h-full ${color} rounded-full`}
-                        initial={{ width: 0 }} animate={{ width: `${weight}%` }}
+                        initial={{ width: 0 }} animate={{ width: `${weight * 5}%` }}
                         transition={{ duration: 0.8 }} />
                     </div>
                     <span className="text-[10px] font-heading font-bold text-white/50 w-6 text-right">{weight}</span>
@@ -280,11 +272,12 @@ export default function AIScanner() {
 
             {/* Threshold reference */}
             <div className="space-y-1.5">
-              <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading mb-2">Mode Thresholds</p>
+              <h3 className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-1">Default score needed to trade</h3>
+              <p className="text-xs text-white/50 mb-2">Your saved settings can change these numbers. Risk, spread, session, news and trend checks can still block a trade.</p>
               {[
                 { mode: "Conservative", threshold: 85, color: "text-sky-400" },
-                { mode: "Balanced",     threshold: 70, color: "text-green-400" },
-                { mode: "Aggressive",   threshold: 60, color: "text-amber-400" },
+                { mode: "Balanced",     threshold: 75, color: "text-green-400" },
+                { mode: "Aggressive",   threshold: 70, color: "text-amber-400" },
               ].map(({ mode, threshold, color }) => (
                 <div key={mode} className="flex items-center justify-between px-3 py-2 rounded-xl"
                   style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}>
@@ -305,5 +298,6 @@ export default function AIScanner() {
         )}
       </div>
     </div>
+    </MotionConfig>
   );
 }

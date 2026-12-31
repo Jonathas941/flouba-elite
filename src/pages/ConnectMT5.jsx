@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import React, { useId, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import GlassCard from "@/components/GlassCard";
@@ -10,8 +9,9 @@ import MobileSelect from "@/components/MobileSelect";
 import { mt5Api } from "@/lib/mt5Api";
 import { logNotification } from "@/lib/notifications";
 import EaDownloadButton from "@/components/EaDownloadButton";
-import { WifiOff, ShieldCheck,
-  Loader2, CheckCircle2, Bot, Unplug,
+import LoadError from "@/components/settings/LoadError";
+import { WifiOff, Info,
+  Loader2, CheckCircle2, Unplug,
 } from "lucide-react";
 
 const BROKER_SERVERS = {
@@ -215,12 +215,16 @@ const BROKER_SERVERS = {
 const BROKERS = Object.keys(BROKER_SERVERS);
 
 const STATUS = {
-  idle:       { label: "Not Connected",          color: "text-muted-foreground", bg: "bg-white/5",      icon: WifiOff },
-  testing:    { label: "Testing Connection…",    color: "text-amber-400",        bg: "bg-amber-500/10", icon: Loader2 },
+  checking:   { label: "Looking for MT5…",       color: "text-amber-400",        bg: "bg-amber-500/10", icon: Loader2 },
+  idle:       { label: "Not connected",          color: "text-white/80",         bg: "bg-white/5",      icon: WifiOff },
+  testing:    { label: "Testing the server…",    color: "text-amber-400",        bg: "bg-amber-500/10", icon: Loader2 },
   connecting: { label: "Connecting…",            color: "text-amber-400",        bg: "bg-amber-500/10", icon: Loader2 },
-  success:    { label: "Connected Successfully", color: "text-green-400",        bg: "bg-green-500/10", icon: CheckCircle2 },
-  error:      { label: "Connection Failed",      color: "text-red-400",          bg: "bg-red-500/10",   icon: WifiOff },
+  success:    { label: "MT5 connected",          color: "text-green-400",        bg: "bg-green-500/10", icon: CheckCircle2 },
+  error:      { label: "Something went wrong",   color: "text-red-400",          bg: "bg-red-500/10",   icon: WifiOff },
+  disconnecting: { label: "Disconnecting…",      color: "text-amber-400",        bg: "bg-amber-500/10", icon: Loader2 },
 };
+
+const INPUT_CLASS = "w-full h-11 px-3 rounded-xl text-base text-white border border-white/15 bg-white/5 placeholder:text-muted-foreground/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542]";
 
 export default function ConnectMT5() {
   const navigate = useNavigate();
@@ -233,9 +237,15 @@ export default function ConnectMT5() {
   const [errorMsg, setErrorMsg]               = useState("");
   const [settingsId, setSettingsId]           = useState(null);
   const [autoDetected, setAutoDetected]       = useState(false);
+  const [checking, setChecking]               = useState(true);
+  const [loadError, setLoadError]             = useState("");
+  const [loadAttempt, setLoadAttempt]         = useState(0);
+  const fieldId = useId();
 
   useEffect(() => {
     (async () => {
+      setChecking(true);
+      setLoadError("");
       try {
         const list = await base44.entities.BotSettings.list('-created_date', 1);
         if (list[0]) {
@@ -278,10 +288,14 @@ export default function ConnectMT5() {
             await base44.entities.BotSettings.update(list[0].id, { connection_status: "Disconnected" }).catch(() => {});
           }
         }
-      } catch {}
+      } catch (e) {
+        setLoadError(e?.message || "Unknown error");
+      } finally {
+        setChecking(false);
+      }
     })();
-     
-  }, []);
+
+  }, [loadAttempt]);
 
   const isFormValid = autoDetected || (broker && login && server);
 
@@ -352,7 +366,7 @@ export default function ConnectMT5() {
       const res = await mt5Api.status();
       if (res?.ok && res?.data) {
         setStatus("idle");
-        toast({ title: "Server reachable", description: "Backend is online. Proceed to Connect MT5." });
+        toast({ title: "Server reachable", description: "The server answers. Now press Connect MT5." });
       } else {
         setStatus("error");
         const msg = res?.error || "Could not reach the MT5 server.";
@@ -404,7 +418,7 @@ export default function ConnectMT5() {
         if (!eaConnected) {
           msg = "The Flouba Elite EA is not connected to the bridge. Make sure the EA is installed and running on your MetaTrader 5 terminal, then try again.";
         } else {
-          msg = "MT5 login failed. Double-check your account number, password, and server name.";
+          msg = "The EA is connected, but it sent no account data. In MT5, check that you are logged in to your broker, then try again.";
         }
         await saveToDb("Disconnected");
         setErrorMsg(msg);
@@ -414,37 +428,74 @@ export default function ConnectMT5() {
       setStatus("error");
       const msg = err?.message?.includes("Rate limit")
         ? "Too many requests. Please wait a few seconds and try again."
-        : (err?.message || "Connection failed. Check your credentials.");
+        : (err?.message || "Connection failed. Check that MT5 and the EA are running.");
       setErrorMsg(msg);
       toast({ title: "Connection Failed", description: msg, variant: "destructive" });
     }
   };
 
-  const st = STATUS[status];
+  const busy = status === "testing" || status === "connecting";
+  const connected = status === "success" || status === "disconnecting";
+  const st = STATUS[checking && status === "idle" ? "checking" : status] || STATUS.idle;
+  const spinning = st.icon === Loader2;
 
   return (
     <div className="min-h-screen pb-32 max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
-      <MobileHeader title="Connect MT5" subtitle="Link your MetaTrader 5 account." />
+      <MobileHeader title="Connect MT5" subtitle="Link your MetaTrader 5 account to this app." />
 
       <div className="px-4 space-y-5">
-        {/* ── 1. WELCOME ── */}
-        <motion.div initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-2">
-          <div className="w-16 h-16 glass neon-red rounded-2xl mx-auto flex items-center justify-center mb-3">
-            <Bot className="w-8 h-8 text-red-500" strokeWidth={1.6} />
+        {/* ── 1. CONNECTION STATE ── */}
+        <GlassCard className={`flex items-start gap-3 ${st.bg}`} role="status">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${st.bg}`}>
+            <st.icon className={`w-5 h-5 ${st.color} ${spinning ? "animate-spin" : ""}`} aria-hidden="true" />
           </div>
-          <h1 className="font-heading text-2xl font-black text-white neon-text leading-tight">
-            Connect Your<br />MetaTrader 5 Account
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Securely connect your MT5 account to activate&nbsp;
-            <span className="text-red-400 font-semibold">Flouba Elite</span>.
-          </p>
-        </motion.div>
+          <div className="flex-1 min-w-0">
+            <p className={`text-base font-bold ${st.color}`}>{st.label}</p>
+            {status === "error" && errorMsg && <p className="text-xs text-red-200 mt-1 leading-relaxed break-words">{errorMsg}</p>}
+            {status === "connecting" && <p className="text-xs text-white/80 mt-1 leading-relaxed">Waiting for the EA to answer. This can take about 30 seconds.</p>}
+            {status === "idle" && !checking && <p className="text-xs text-white/80 mt-1 leading-relaxed">Follow the steps below, then press Connect MT5.</p>}
+            {connected && (
+              <p className="text-sm text-white/90 mt-1 break-words">{[broker, login, server].filter(Boolean).join(" · ") || "Account details not reported"}</p>
+            )}
+            {status === "success" && autoDetected && <p className="text-xs text-white/75 mt-1">Read from the EA running in your MT5.</p>}
+          </div>
+        </GlassCard>
 
-        {/* ── 2. BROKER SELECTION ── */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
-          <GlassCard className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Broker</p>
+        {loadError && (
+          <LoadError title="Could not check your connection" onRetry={() => setLoadAttempt((n) => n + 1)} busy={checking}>{loadError}</LoadError>
+        )}
+
+        {/* ── 2. STEPS ── */}
+        {!connected && (
+          <GlassCard>
+            <h2 className="text-sm font-semibold text-white mb-3">What to do</h2>
+            <ol className="space-y-3 text-xs text-white/80 leading-relaxed list-decimal pl-5 marker:text-[#F5C542] marker:font-bold">
+              <li>On the computer or VPS that runs MetaTrader 5, download the EA and its preset. An EA does not run in the MT5 phone app.</li>
+              <li>In MT5, log in to your broker account. Your MT5 password is typed there, not here.</li>
+              <li>Attach the EA to a gold chart, load the preset, and turn on Algo Trading.</li>
+              <li>Come back here, check the details below and press Connect MT5.</li>
+            </ol>
+          </GlassCard>
+        )}
+
+        <EaDownloadButton
+          robotId={login}
+          className="w-full h-12 border-[#F5C542]/40 text-[#F5C542] font-bold text-sm rounded-xl hover:bg-[#F5C542]/10"
+        />
+
+        {/* ── 3. ACCOUNT DETAILS ── */}
+        <GlassCard className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-white">Account details</h2>
+            {autoDetected && (
+              <span className="text-xs text-green-400 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Filled in from the EA
+              </span>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <p id={`${fieldId}-broker`} className="text-xs text-white/85 font-semibold">Broker</p>
             <MobileSelect
               value={broker}
               onChange={(v) => {
@@ -453,124 +504,94 @@ export default function ConnectMT5() {
                 if (!BROKER_SERVERS[v]?.includes(server)) setServer("");
               }}
               options={BROKERS}
-              placeholder="Select your broker"
+              placeholder={broker || "Select your broker"}
               label="Select Broker"
+              labelledBy={`${fieldId}-broker`}
             />
-          </GlassCard>
-        </motion.div>
+          </div>
 
-        {/* ── 3. MT5 CREDENTIALS ── */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }}>
-          <GlassCard className="space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">MT5 Credentials</p>
-              {autoDetected && (
-                <span className="text-[11px] font-mono text-green-400 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> AUTO-DETECTED
-                </span>
-              )}
-            </div>
+          <div className="space-y-1.5">
+            <label htmlFor={`${fieldId}-login`} className="text-xs text-white/85 font-semibold">MT5 account number (login)</label>
+            <input
+              id={`${fieldId}-login`}
+              type="text" inputMode="numeric" autoComplete="off" value={login}
+              onChange={(e) => setLogin(e.target.value)} placeholder="e.g. 40123456"
+              className={INPUT_CLASS}
+            />
+          </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground font-semibold">Login (Account Number)</label>
-              <input
-                type="text" inputMode="numeric" value={login}
-                onChange={(e) => setLogin(e.target.value)} placeholder="e.g. 40123456"
-                className="w-full h-11 px-3 glass rounded-xl text-sm text-white placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
-              />
-            </div>
-
-            {autoDetected && (
-              <p className="text-[11px] text-green-300/70 leading-relaxed">
-                Your broker and account were automatically detected from the EA running on your MetaTrader terminal. No credentials needed — just click Connect below.
-              </p>
-            )}
-
-            <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground font-semibold">Server</label>
-              {broker && BROKER_SERVERS[broker]?.length > 0 ? (
+          <div className="space-y-1.5">
+            {broker && BROKER_SERVERS[broker]?.length > 0 ? (
+              <>
+                <p id={`${fieldId}-server`} className="text-xs text-white/85 font-semibold">Server</p>
                 <MobileSelect
                   value={server}
                   onChange={setServer}
                   options={BROKER_SERVERS[broker]}
-                  placeholder="Select your server"
+                  placeholder={server || "Select your server"}
                   label="Select Server"
+                  labelledBy={`${fieldId}-server`}
                 />
-              ) : (
+              </>
+            ) : (
+              <>
+                <label htmlFor={`${fieldId}-server`} className="text-xs text-white/85 font-semibold">Server</label>
                 <input
-                  type="text" value={server}
+                  id={`${fieldId}-server`}
+                  type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} value={server}
                   onChange={(e) => setServer(e.target.value)} placeholder="e.g. Exness-MT5Real8"
-                  className="w-full h-11 px-3 glass rounded-xl text-sm text-white placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
+                  className={INPUT_CLASS}
                 />
-              )}
-            </div>
-
-
-          </GlassCard>
-        </motion.div>
-
-        {/* ── 4. CONNECTION STATUS ── */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <GlassCard className={`flex items-start gap-3 ${st.bg}`}>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${st.bg}`}>
-              <st.icon className={`w-5 h-5 ${st.color} ${(status === "testing" || status === "connecting") ? "animate-spin" : ""}`} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Connection Status</p>
-              <p className={`font-heading text-sm font-bold ${st.color}`}>{st.label}</p>
-              {status === "error" && errorMsg && (
-                <p className="text-[11px] text-red-300/80 mt-1 leading-snug">{errorMsg}</p>
-              )}
-              {(status === "success" || status === "disconnecting") && (
-                <p className="text-[11px] text-green-300/70 mt-0.5">{broker} · {login}</p>
-              )}
-            </div>
-          </GlassCard>
-        </motion.div>
-
-        {/* ── 5. BUTTONS ── */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26 }} className="space-y-3">
-          <EaDownloadButton
-            robotId={login}
-            className="w-full h-12 border-cyan-500/30 text-cyan-400 font-heading font-bold tracking-widest text-xs uppercase rounded-xl hover:bg-cyan-500/10"
-          />
-          <p className="text-[11px] text-center text-muted-foreground -mt-1">
-            Download the EA &amp; preset, install on MT5, then connect your account below.
-          </p>
-          {status !== "success" && status !== "disconnecting" && (
-            <>
-              <Button variant="outline"
-                className="w-full h-12 border-red-500/30 text-red-400 font-heading font-bold tracking-widest text-xs uppercase rounded-xl hover:bg-red-500/10"
-                onClick={handleTest} disabled={status === "testing" || status === "connecting"}>
-                {status === "testing" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Testing…</> : "Test Connection"}
-              </Button>
-              <Button
-                className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-heading font-bold tracking-widest text-xs uppercase rounded-xl neon-red"
-                onClick={handleConnect} disabled={status === "testing" || status === "connecting" || !isFormValid}>
-                {status === "connecting" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Connecting…</> : "Connect MT5"}
-              </Button>
-            </>
-          )}
-          {(status === "success" || status === "disconnecting") && (
-            <Button
-              className="w-full h-12 bg-white/10 hover:bg-white/15 text-white font-heading font-bold tracking-widest text-xs uppercase rounded-xl border border-white/20"
-              onClick={handleDisconnect} disabled={status === "disconnecting"}>
-              {status === "disconnecting" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Disconnecting…</> : <><Unplug className="w-4 h-4 mr-2" />Disconnect</>}
-            </Button>
-          )}
-        </motion.div>
-
-        {/* ── 6. SECURITY NOTE ── */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.32 }}>
-          <div className="flex items-start gap-2.5 px-1">
-            <ShieldCheck className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Your credentials are <span className="text-white font-semibold">encrypted</span> and never displayed.
-              Flouba Elite never generates or displays fake trading data —
-              all account information is sourced exclusively from your connected MT5 account.
+              </>
+            )}
+            <p className="text-[11px] text-white/70 leading-relaxed">
+              Use the exact server name shown in MT5. If it is not in the list, choose Custom Broker and type it.
             </p>
           </div>
-        </motion.div>
+        </GlassCard>
+
+        {/* ── 4. BUTTONS ── */}
+        <div className="space-y-3">
+          {!connected && (
+            <>
+              <Button
+                className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl"
+                onClick={handleConnect} disabled={busy || !isFormValid}>
+                {status === "connecting" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Connecting…</> : "Connect MT5"}
+              </Button>
+              {!isFormValid && !checking && (
+                <p className="text-xs text-white/80 text-center">Choose a broker, account number and server first.</p>
+              )}
+              <Button variant="outline"
+                className="w-full h-12 border-white/20 text-white font-bold text-sm rounded-xl hover:bg-white/10"
+                onClick={handleTest} disabled={busy || !isFormValid}>
+                {status === "testing" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Testing…</> : "Test server only"}
+              </Button>
+              <p className="text-[11px] text-white/70 text-center leading-relaxed">The test checks that the server answers. It does not check your MT5 login.</p>
+            </>
+          )}
+          {connected && (
+            <>
+              <Button
+                className="w-full h-12 bg-white/10 hover:bg-white/15 text-white font-bold text-sm rounded-xl border border-white/20"
+                onClick={handleDisconnect} disabled={status === "disconnecting"}>
+                {status === "disconnecting" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Disconnecting…</> : <><Unplug className="w-4 h-4 mr-2" />Disconnect</>}
+              </Button>
+              <p className="text-xs text-white/75 text-center leading-relaxed">
+                Disconnect asks the robot to stop and marks the account as disconnected in this app. It does not close your open
+                trades, and MT5 stays logged in.
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* ── 5. WHAT IS SAVED ── */}
+        <div className="flex items-start gap-2.5 px-1">
+          <Info className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-xs text-white/75 leading-relaxed">
+            This page never asks for your MT5 password. It saves only the broker, account number and server in your app settings.
+          </p>
+        </div>
       </div>
     </div>
   );

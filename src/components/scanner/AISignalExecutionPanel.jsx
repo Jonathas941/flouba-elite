@@ -3,6 +3,16 @@ import { motion } from "framer-motion";
 import { Zap, Check, X, TrendingUp, TrendingDown, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import LoadError from "@/components/trade/LoadError";
+import { price } from "@/components/trade/format";
+
+const STATUS_LABELS = {
+  WAITING_FOR_ENTRY: "Waiting for your decision",
+  CONFIRMED: "Order confirmed",
+  EXECUTED: "Executed",
+  EXPIRED: "Expired",
+  CANCELLED: "Cancelled",
+};
 
 const STATUS_COLORS = {
   WAITING_FOR_ENTRY: "text-amber-400",
@@ -17,6 +27,7 @@ export default function AISignalExecutionPanel() {
   const [signals, setSignals] = useState([]);
   const [saSettings, setSaSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [acting, setActing] = useState(false);
 
   const load = useCallback(async () => {
@@ -30,7 +41,10 @@ export default function AISignalExecutionPanel() {
       ]);
       setSignals(sigRes || []);
       setSaSettings(saRes?.[0] || null);
-    } catch {}
+      setLoadError("");
+    } catch (e) {
+      setLoadError(e?.message || "No reply from the server.");
+    }
     setLoading(false);
   }, []);
 
@@ -110,12 +124,17 @@ export default function AISignalExecutionPanel() {
       {/* Header + Auto toggle */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-red-400" />
-          <h2 className="text-xs font-heading font-bold tracking-wider text-white uppercase">AI Trade Execution</h2>
+          <Zap className="w-4 h-4 text-red-400" aria-hidden="true" />
+          <h2 className="text-xs font-heading font-bold tracking-wider text-white uppercase">Signals to approve</h2>
         </div>
         <button
+          type="button"
+          role="switch"
+          aria-checked={!!autoEnabled}
+          aria-label="Send signal trades automatically"
+          disabled={!saSettings}
           onClick={handleToggleAuto}
-          className="px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold tracking-wider transition-all"
+          className="shrink-0 min-h-11 px-3 rounded-lg text-[11px] disabled:opacity-50 font-mono font-bold tracking-wider transition-all"
           style={{
             background: autoEnabled ? "rgba(255,49,49,0.10)" : "rgba(255,204,66,0.06)",
             color: autoEnabled ? "#FF3131" : "#FFCC42",
@@ -123,7 +142,7 @@ export default function AISignalExecutionPanel() {
           }}
         >
           <Zap className={`w-3 h-3 inline mr-1 ${autoEnabled ? "fill-current" : ""}`} />
-          {autoEnabled ? "AUTO" : "MANUAL"}
+          {!saSettings ? "MODE UNKNOWN" : autoEnabled ? "AUTO IS ON" : "AUTO IS OFF"}
         </button>
       </div>
 
@@ -131,28 +150,38 @@ export default function AISignalExecutionPanel() {
       <div className="rounded-xl p-2.5 flex items-center justify-between"
         style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center gap-2">
-          <span className={`w-2 h-2 rounded-full ${autoEnabled ? "bg-[#FF3131] animate-pulse" : "bg-amber-400"}`} />
-          <span className="text-[10px] font-mono text-white/50">
-            {autoEnabled ? "Auto-execute ON — signals trade automatically" : "Manual — approve each trade"}
+          <span className={`w-2 h-2 rounded-full ${!saSettings ? "bg-white/30" : autoEnabled ? "bg-[#FF3131] animate-pulse motion-reduce:animate-none" : "bg-amber-400"}`} />
+          <span className="text-xs text-white/70">
+            {!saSettings
+              ? "Signal settings are not loaded, so the mode is not known."
+              : autoEnabled ? "Signals can send real orders without asking you." : "You approve each signal before an order is sent."}
           </span>
         </div>
-        <button onClick={load} className="p-1">
-          <RefreshCw className="w-3 h-3 text-white/30" />
+        <button type="button" onClick={load} aria-label="Refresh signals" className="w-11 h-11 -my-2.5 -mr-2.5 shrink-0 flex items-center justify-center">
+          <RefreshCw className="w-4 h-4 text-white/70" aria-hidden="true" />
         </button>
       </div>
 
+      {loadError && (
+        <LoadError
+          title={signals.length ? "Signals could not be refreshed" : "Signals could not be loaded"}
+          message={signals.length ? `The list below may be out of date. ${loadError}` : loadError}
+          onRetry={load}
+        />
+      )}
+
       {/* Signal list */}
-      {signals.length === 0 ? (
+      {signals.length === 0 ? loadError ? null : (
         <div className="rounded-xl p-6 text-center"
           style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
-          <p className="text-xs text-white/40 font-heading">No active AI signals</p>
-          <p className="text-[10px] text-white/25 mt-1">AI signals will appear here for execution</p>
+          <p className="text-sm text-white/70">No signal is waiting</p>
+          <p className="text-xs text-white/50 mt-1">New signals appear here with their entry, stop-loss and take-profit.</p>
         </div>
       ) : (
         <div className="space-y-2">
           {signals.map((s, i) => {
             const isBuy = s.direction === "BUY";
-            const color = isBuy ? "#F5C542" : "#FF3131";
+            const color = isBuy ? "#3BE477" : "#FF3131";
             return (
               <motion.div key={s.id || i}
                 initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
@@ -171,20 +200,20 @@ export default function AISignalExecutionPanel() {
                         <span className="text-[9px] px-1.5 py-0.5 rounded font-heading tracking-wider"
                           style={{ background: `${color}12`, color }}>{s.direction}</span>
                       </div>
-                      <span className={`text-[9px] font-mono font-bold ${STATUS_COLORS[s.status] || "text-white/40"}`}>{s.status}</span>
+                      <span className={`text-[9px] font-mono font-bold ${STATUS_COLORS[s.status] || "text-white/60"}`}>{STATUS_LABELS[s.status] || s.status}</span>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-[9px] font-mono text-white/40">Score</p>
-                    <p className="text-sm font-mono font-bold text-amber-400">{s.confidence_score}</p>
+                    <p className="text-sm font-mono font-bold text-amber-400">{s.confidence_score ?? "--"}</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-1 text-[9px] font-mono mb-2">
-                  <div><span className="text-white/30">Entry:</span> <span className="text-white/80">{s.entry_price?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">SL:</span> <span className="text-[#FF3131]/80">{s.stop_loss?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">TP:</span> <span className="text-[#3BE477]/80">{s.take_profit?.toFixed(2)}</span></div>
-                  <div><span className="text-white/30">Lot:</span> <span className="text-white/80">{s.lot_size}</span></div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-mono mb-2">
+                  <div><span className="text-white/60">Entry</span> <span className="text-white">{price(s.entry_price)}</span></div>
+                  <div><span className="text-white/60">Lot</span> <span className="text-white">{s.lot_size ?? "--"}</span></div>
+                  <div><span className="text-white/60">SL</span> <span className="text-[#FF3131]">{price(s.stop_loss)}</span></div>
+                  <div><span className="text-white/60">TP</span> <span className="text-[#3BE477]">{price(s.take_profit)}</span></div>
                 </div>
 
                 {s.strategy_name && (
@@ -192,20 +221,21 @@ export default function AISignalExecutionPanel() {
                 )}
 
                 {s.status === "WAITING_FOR_ENTRY" && (
-                  <div className="flex gap-2">
+                  <div className="flex gap-3">
                     <button
+                      type="button"
                       onClick={() => handleExecute(s.id)}
                       disabled={acting}
-                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 min-h-11 rounded-md text-[11px] font-mono font-bold disabled:opacity-50 bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/30 hover:bg-[#F5C542]/20 transition-all flex items-center justify-center gap-1"
                     >
-                      <Check className="w-3 h-3" /> EXECUTE TRADE
+                      <Check className="w-3 h-3" aria-hidden="true" /> SEND ORDER
                     </button>
                     <button
                       onClick={() => handleCancel(s.id)}
                       disabled={acting}
-                      className="flex-1 py-1.5 rounded-md text-[9px] font-mono font-bold bg-[#FF3131]/10 text-[#FF3131] border border-[#FF3131]/30 hover:bg-[#FF3131]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 min-h-11 rounded-md text-[11px] font-mono font-bold disabled:opacity-50 bg-[#FF3131]/10 text-[#FF3131] border border-[#FF3131]/30 hover:bg-[#FF3131]/20 transition-all flex items-center justify-center gap-1"
                     >
-                      <X className="w-3 h-3" /> CANCEL
+                      <X className="w-3 h-3" aria-hidden="true" /> CANCEL SIGNAL
                     </button>
                   </div>
                 )}
@@ -216,7 +246,7 @@ export default function AISignalExecutionPanel() {
                     <button
                       onClick={() => handleCancel(s.id)}
                       disabled={acting}
-                      className="px-2 py-1 rounded-md text-[9px] font-bold bg-red-500/10 text-red-400 border border-red-500/30"
+                      className="min-h-11 px-4 rounded-md text-[11px] font-bold disabled:opacity-50 bg-red-500/10 text-red-400 border border-red-500/30"
                     >
                       CANCEL
                     </button>
@@ -230,8 +260,8 @@ export default function AISignalExecutionPanel() {
 
       {/* Safety notice */}
       <div className="p-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5">
-        <p className="text-[9px] font-mono text-amber-400/70 leading-relaxed">
-          ⚠ LIVE MODE — Real orders sent to MT5 on execution. Manual mode requires your approval before each trade.
+        <p className="text-xs text-amber-400 leading-relaxed">
+          Send Order places a real trade in MT5 straight away, with no second confirmation.
         </p>
       </div>
     </div>

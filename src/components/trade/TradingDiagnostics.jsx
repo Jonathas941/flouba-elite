@@ -198,12 +198,12 @@ export default function TradingDiagnostics() {
     const steps = [
       { label: "Checking MT5 connection…",            status: "running" },
       { label: "Verifying account login…",            status: "pending" },
-      { label: "Checking AutoTrading status…",        status: "pending" },
-      { label: "Subscribing to symbol market data…",  status: "pending" },
+      { label: "Algo Trading button: check it in MT5",  status: "pending" },
+      { label: "Checking the symbol link…",           status: "pending" },
       { label: "Reading current Bid/Ask prices…",     status: "pending" },
       { label: "Checking spread limit…",              status: "pending" },
-      { label: "Validating lot size (0.01)…",         status: "pending" },
-      { label: "Computing Stop Loss (ATR×1.5)…",      status: "pending" },
+      { label: "Lot size: checked by the robot later",  status: "pending" },
+      { label: "Checking ATR for a Stop Loss…",       status: "pending" },
       { label: "Checking free margin…",               status: "pending" },
       { label: "Finishing check (no order is sent)…",  status: "pending" },
     ];

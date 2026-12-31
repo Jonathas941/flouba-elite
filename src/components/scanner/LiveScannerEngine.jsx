@@ -3,9 +3,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import GlassCard from "@/components/GlassCard";
 import { mt5Api } from "@/lib/mt5Api";
 import { setVisibleInterval, POLL_MS } from "@/lib/visibleInterval";
+import LoadError from "@/components/trade/LoadError";
+import { clockTime, money, pnlClass, price } from "@/components/trade/format";
+import { conditionState, conditionText, readings } from "./readings";
 import {
   TrendingUp, TrendingDown, Zap, Radio, WifiOff,
-  Target, AlertTriangle, Brain, CheckCircle, XCircle,
+  Target, AlertTriangle, Brain, CheckCircle, Minus, XCircle,
 } from "lucide-react";
 
 const STRATEGY_LABELS = {
@@ -34,8 +37,8 @@ function strategyLabel(raw) {
 function SignalBadge({ direction }) {
   if (direction !== "BUY" && direction !== "SELL") {
     return (
-      <div className="flex items-center gap-1 px-2 py-1 rounded-lg font-heading font-black text-xs bg-white/5 text-white/30 border border-white/10">
-        HOLD
+      <div className="flex items-center gap-1 px-2 py-1 rounded-lg font-heading font-black text-xs bg-white/5 text-white/60 border border-white/10">
+        NO SIGNAL
       </div>
     );
   }
@@ -85,12 +88,12 @@ export default function LiveScannerEngine({ onScanUpdate }) {
           debugLog: [{
             pair: s.symbol,
             tf: ind.timeframe || "M1",
-            score: s.signal_score ?? 0,
-            direction: s.last_signal && s.last_signal !== "HOLD" ? s.last_signal : (ind.ema_20 > ind.ema_50 ? "BUY" : "SELL"),
+            score: s.signal_score ?? null,
+            direction: readings(s).signal,
             strategy,
             decision: s.last_signal === "BUY" || s.last_signal === "SELL" ? "ENTERED" : (s.signal_score > 0 ? "PENDING" : "BLOCKED"),
             reasons: conditions,
-            time: s.last_scan_time ? new Date(s.last_scan_time).toLocaleTimeString() : new Date().toLocaleTimeString(),
+            time: s.last_scan_time ? clockTime(s.last_scan_time) : null,
           }],
         });
       } else {
@@ -116,29 +119,22 @@ export default function LiveScannerEngine({ onScanUpdate }) {
   );
 
   if (error) return (
-    <GlassCard className="py-14 flex flex-col items-center gap-4 text-center">
-      <WifiOff className="w-10 h-10 text-muted-foreground/30" />
-      <p className="font-heading text-sm uppercase tracking-widest text-muted-foreground">Waiting for MT5 Connection</p>
-      <p className="text-[10px] text-white/25">{error}</p>
-    </GlassCard>
+    <LoadError title="Scanner data could not be loaded" message={error} onRetry={poll} />
   );
 
   if (!scanner?.robot_running) return (
     <GlassCard className="py-10 flex flex-col items-center gap-3 text-center">
       <Radio className="w-8 h-8 text-amber-400/40" />
       <p className="font-heading text-sm uppercase tracking-widest text-amber-400">Robot Paused</p>
-      <p className="text-xs text-muted-foreground/60">Press START ROBOT to begin live scanning.</p>
+      <p className="text-xs text-white/60">No scan is running. You can start the robot from the Home page.</p>
     </GlassCard>
   );
 
-  const ind        = scanner.indicators || {};
+  const r          = readings(scanner);
   const risk       = scanner.risk || {};
   const strategy   = strategyLabel(scanner.strategy);
   const stratColor = STRATEGY_COLORS[strategy] || "text-white/40";
-  const score      = scanner.signal_score ?? 0;
-  const direction  = scanner.last_signal && scanner.last_signal !== "HOLD"
-    ? scanner.last_signal
-    : (ind.ema_20 > ind.ema_50 ? "BUY" : "SELL");
+  const score      = r.score;
   const isLive     = scanner.last_signal === "BUY" || scanner.last_signal === "SELL";
   const conditions = (scanner.conditions || []).map((label) => ({ label, ok: !label.includes("✗") }));
 
@@ -151,10 +147,10 @@ export default function LiveScannerEngine({ onScanUpdate }) {
           <motion.div className="w-1.5 h-1.5 rounded-full bg-green-400"
             animate={{ scale:[1,1.6,1], opacity:[1,0.3,1] }}
             transition={{ duration:1, repeat:Infinity }} />
-          <span className="text-xs text-green-400 font-bold font-heading">LIVE SCANNING — Real MT5 Data</span>
+          <span className="text-xs text-green-400 font-bold font-heading">ROBOT RUNNING</span>
         </div>
-        <span className="text-[10px] text-muted-foreground">
-          {scanner.last_scan_time ? new Date(scanner.last_scan_time).toLocaleTimeString() : "--"}
+        <span className="text-[11px] text-white/60 text-right">
+          {scanner.last_scan_time ? `Data from ${clockTime(scanner.last_scan_time)}` : "No market data time"}
         </span>
       </div>
 
@@ -181,6 +177,9 @@ export default function LiveScannerEngine({ onScanUpdate }) {
           </motion.div>
         ))}
       </AnimatePresence>
+      <p className="text-xs text-white/60 px-1">
+        This is a quick indicator check. The Trade Decision Engine uses its own score before any automatic order.
+      </p>
 
       {/* Active symbol card */}
       <GlassCard className={`border ${isLive ? "border-green-500/30 bg-green-500/8" : "border-white/5"}`}>
@@ -200,7 +199,7 @@ export default function LiveScannerEngine({ onScanUpdate }) {
           <div className="flex items-center gap-2">
             <SignalBadge direction={scanner.last_signal} />
             <div className="text-right">
-              <p className={`font-heading font-black text-lg leading-none ${isLive ? "text-green-400" : "text-white/30"}`}>{score}</p>
+              <p className={`font-heading font-black text-lg leading-none ${isLive ? "text-green-400" : "text-white/70"}`}>{score ?? "--"}</p>
               <p className="text-[9px] text-muted-foreground">/ 100</p>
             </div>
           </div>
@@ -209,10 +208,10 @@ export default function LiveScannerEngine({ onScanUpdate }) {
         {/* Real indicators grid */}
         <div className="grid grid-cols-4 gap-1 pt-2 border-t border-white/5">
           {[
-            { label: "ADX",    val: ind.adx_14?.toFixed(1) },
-            { label: "RSI",    val: ind.rsi_14?.toFixed(1) },
-            { label: "ATR",    val: ind.atr_14?.toFixed(3) },
-            { label: "Spread", val: ind.spread_pips != null ? `${ind.spread_pips}p` : "--" },
+            { label: "ADX",    val: r.adx?.toFixed(1) },
+            { label: "RSI",    val: r.rsi?.toFixed(1) },
+            { label: "ATR",    val: r.atr?.toFixed(2) },
+            { label: "Spread", val: r.spread != null ? `${r.spread} pts` : "--" },
           ].map(({ label, val }) => (
             <div key={label} className="flex flex-col gap-0.5">
               <span className="text-[9px] text-muted-foreground/60 uppercase">{label}</span>
@@ -222,10 +221,10 @@ export default function LiveScannerEngine({ onScanUpdate }) {
         </div>
         <div className="grid grid-cols-4 gap-1 pt-2">
           {[
-            { label: "Bid",   val: ind.bid },
-            { label: "Ask",   val: ind.ask },
-            { label: "EMA20", val: ind.ema_20?.toFixed(2) },
-            { label: "EMA50", val: ind.ema_50?.toFixed(2) },
+            { label: "Bid",   val: price(r.bid) },
+            { label: "Ask",   val: price(r.ask) },
+            { label: "EMA20", val: price(r.ema20) },
+            { label: "EMA50", val: price(r.ema50) },
           ].map(({ label, val }) => (
             <div key={label} className="flex flex-col gap-0.5">
               <span className="text-[9px] text-muted-foreground/60 uppercase">{label}</span>
@@ -238,13 +237,13 @@ export default function LiveScannerEngine({ onScanUpdate }) {
           <div className="flex flex-col gap-0.5">
             <span className="text-[9px] text-muted-foreground/60 uppercase">EMA200</span>
             <span className={`text-[10px] font-bold leading-tight truncate ${
-              ind.ema_200 != null && ind.bid != null ? (ind.bid > ind.ema_200 ? "text-green-400" : "text-red-400") : "text-white/70"
-            }`}>{ind.ema_200?.toFixed(2) ?? "--"}</span>
+              r.ema200 != null && r.bid != null ? (r.bid > r.ema200 ? "text-green-400" : "text-red-400") : "text-white/70"
+            }`}>{price(r.ema200)}</span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="text-[9px] text-muted-foreground/60 uppercase">Price vs EMA200</span>
             <span className="text-[10px] font-bold text-white/70 leading-tight truncate">
-              {ind.ema_200 != null && ind.bid != null ? (ind.bid > ind.ema_200 ? "Above (Support)" : "Below (Resistance)") : "--"}
+              {r.ema200 != null && r.bid != null ? (r.bid > r.ema200 ? "Above" : "Below") : "--"}
             </span>
           </div>
         </div>
@@ -260,29 +259,33 @@ export default function LiveScannerEngine({ onScanUpdate }) {
 
       {conditions.length > 0 && (
         <GlassCard>
-          <p className="text-[9px] uppercase tracking-widest text-white/25 font-heading mb-2">Live Conditions</p>
+          <h3 className="text-[11px] uppercase tracking-widest text-white/60 font-heading mb-2">Conditions checked</h3>
           <div className="space-y-1">
-            {conditions.map((c, i) => (
-              <div key={i} className="flex items-center gap-1.5">
-                {c.ok ? <CheckCircle className="w-3 h-3 text-green-400 shrink-0" /> : <XCircle className="w-3 h-3 text-red-400/70 shrink-0" />}
-                <span className={`text-[10px] font-heading ${c.ok ? "text-white/60" : "text-red-300/80"}`}>{c.label}</span>
-              </div>
-            ))}
+            {conditions.map((c, i) => {
+              const state = conditionState(c.label);
+              return (
+                <div key={i} className="flex items-start gap-1.5">
+                  {state === "ok" ? <CheckCircle className="w-3 h-3 mt-0.5 text-green-400 shrink-0" aria-label="Pass" />
+                    : state === "bad" ? <XCircle className="w-3 h-3 mt-0.5 text-red-400 shrink-0" aria-label="Fail" />
+                    : <Minus className="w-3 h-3 mt-0.5 text-white/50 shrink-0" aria-label="Info" />}
+                  <span className={`text-xs ${state === "bad" ? "text-red-300" : "text-white/70"}`}>{conditionText(c.label)}</span>
+                </div>
+              );
+            })}
           </div>
         </GlassCard>
       )}
 
       {/* Risk panel */}
-      <div className="grid grid-cols-3 divide-x divide-white/5 rounded-xl overflow-hidden"
+      <div className="grid grid-cols-2 divide-x divide-white/5 rounded-xl overflow-hidden"
         style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
         {[
-          { label: "DAILY TRADES",  value: `${risk.daily_trades ?? 0}` },
-          { label: "DAILY P&L",     value: risk.daily_pnl != null ? `$${risk.daily_pnl.toFixed(2)}` : "--" },
-          { label: "OPEN TRADES",   value: `${risk.open_trades ?? scanner.open_positions_count ?? 0}` },
-        ].map(({ label, value }) => (
+          { label: "Floating P&L",  value: money(risk.daily_pnl), color: pnlClass(risk.daily_pnl) },
+          { label: "Open trades",   value: `${risk.open_trades ?? scanner.open_positions_count ?? "--"}`, color: "text-white" },
+        ].map(({ label, value, color }) => (
           <div key={label} className="px-3 py-2.5 flex flex-col gap-0.5">
-            <span className="text-[8px] uppercase tracking-widest text-white/25 font-heading">{label}</span>
-            <span className="font-heading font-bold text-xs text-white">{value}</span>
+            <span className="text-[11px] text-white/60">{label}</span>
+            <span className={`font-heading font-bold text-sm ${color}`}>{value}</span>
           </div>
         ))}
       </div>

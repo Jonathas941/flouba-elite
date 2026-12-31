@@ -318,7 +318,7 @@ export default function Settings() {
         <AccountSwitcher botSettings={botSettings} onSwitched={reload} />
 
         {/* Auto-Start Schedule */}
-        <AutoStartButton settings={botSettings} onUpdate={(ns) => { setBotSettings(ns); setS(ns); setSavedS(ns); }} />
+        <AutoStartButton settings={botSettings} onUpdate={(ns) => { setBotSettings(ns); setS(ns); setSavedS((prev) => ({ ...prev, auto_start_enabled: ns.auto_start_enabled, auto_start_time: ns.auto_start_time })); }} />
 
         {/* HFT / Danger Mode */}
         <div className="space-y-2">
