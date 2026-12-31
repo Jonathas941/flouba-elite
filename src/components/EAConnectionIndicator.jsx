@@ -35,19 +35,19 @@ export default function EAConnectionIndicator() {
     return () => { cancelled = true; clearInterval(iv); };
   }, []);
 
-  const color = status === null ? "text-white/70" : status ? "text-green-400" : "text-red-400";
+  const color = status === null ? "text-white/75" : status ? "text-green-400" : "text-red-400";
   const dotColor = status === null ? "bg-white/20" : status ? "bg-green-400" : "bg-red-400";
   const label = status === null ? "CHECKING EA" : status ? "EA CONNECTED" : "EA OFFLINE";
 
   return (
-    <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-heading font-bold uppercase tracking-wider border ${status ? "border-green-500/25 bg-green-500/8" : "border-white/10 bg-white/5"}`}>
+    <div role="status" className={`max-w-full inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-heading font-bold uppercase tracking-wider border ${status ? "border-green-500/25 bg-green-500/8" : "border-white/10 bg-white/5"}`}>
       <Cpu className={`w-2.5 h-2.5 ${color}`} />
       <motion.div
         className={`w-1 h-1 rounded-full ${dotColor}`}
         animate={status ? { scale: [1, 1.8, 1], opacity: [1, 0.3, 1] } : {}}
         transition={{ duration: 1.6, repeat: Infinity }}
       />
-      <span className={color}>{label}{detail ? ` · ${detail}` : ""}</span>
+      <span className={`min-w-0 break-words ${color}`}>{label}{detail ? ` · ${detail}` : ""}</span>
     </div>
   );
 }

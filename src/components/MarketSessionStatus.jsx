@@ -59,6 +59,15 @@ export default function MarketSessionStatus() {
     return () => clearInterval(id);
   }, [status?.next_session_at, status?.next_session_label]);
 
+  if (!loading && !status) {
+    return (
+      <div role="status" className="rounded-2xl p-4 flex items-start gap-3 border border-amber-500/30 bg-amber-500/5">
+        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-xs text-white/80 leading-relaxed">Trading session status is not available. It is checked again about every minute.</p>
+      </div>
+    );
+  }
+
   if (loading || !status) {
     return (
       <div

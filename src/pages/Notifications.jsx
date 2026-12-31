@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import MobileHeader from "@/components/MobileHeader";
+import LoadError from "@/components/settings/LoadError";
 import GlassCard from "@/components/GlassCard";
 import { useToast } from "@/components/ui/use-toast";
 import {
@@ -45,13 +46,17 @@ export default function Notifications() {
   const [items, setItems] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [loadError, setLoadError] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const list = await base44.entities.Notification.list("-created_date", 100);
       setItems(list || []);
-    } catch {
+    } catch (e) {
+      setLoadError(e?.message || "Unknown error");
       setItems([]);
     } finally {
       setLoading(false);
@@ -73,6 +78,7 @@ export default function Notifications() {
   };
 
   const clearAll = async () => {
+    setConfirmClear(false);
     try {
       await base44.entities.Notification.deleteMany({});
       setItems([]);
@@ -95,52 +101,69 @@ export default function Notifications() {
   ];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen pb-32 max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
-      <MobileHeader title="Notifications" subtitle={`${unreadCount} unread`} />
+      <MobileHeader title="Notifications" subtitle={loading ? "Loading…" : loadError ? "Not loaded" : `${unreadCount} unread`} />
 
       <div className="px-4 space-y-4">
         {/* Action bar */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div role="group" aria-label="Filter notifications" className="min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {FILTERS.map((f) => (
-              <button key={f.key} onClick={() => setFilter(f.key)}
-                className="px-3 py-1.5 rounded-full text-[11px] font-heading font-bold tracking-widest uppercase whitespace-nowrap transition-all"
+              <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
+                className="min-h-[44px] px-3 rounded-full text-xs font-semibold whitespace-nowrap transition-all"
                 style={filter === f.key
-                  ? { background: "linear-gradient(90deg, rgba(95,232,255,0.18), rgba(0,180,255,0.12))", color: "#5fe8ff", border: "1px solid rgba(95,232,255,0.45)" }
-                  : { background: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.45)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  ? { background: "rgba(245,197,66,0.15)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.5)" }
+                  : { background: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.75)", border: "1px solid rgba(255,255,255,0.12)" }}>
                 {f.label}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button onClick={markAllRead} disabled={unreadCount === 0}
-              className="w-9 h-9 rounded-xl glass flex items-center justify-center disabled:opacity-30 active:scale-95 transition-transform">
-              <CheckCheck className="w-4 h-4 text-cyan-300" />
+            <button type="button" aria-label="Mark all as read" onClick={markAllRead} disabled={unreadCount === 0}
+              className="w-11 h-11 rounded-xl glass flex items-center justify-center disabled:opacity-30 active:scale-95 transition-transform">
+              <CheckCheck className="w-4 h-4 text-[#F5C542]" />
             </button>
-            <button onClick={clearAll} disabled={!items || items.length === 0}
-              className="w-9 h-9 rounded-xl glass flex items-center justify-center disabled:opacity-30 active:scale-95 transition-transform">
+            <button type="button" aria-label="Delete all notifications" aria-expanded={confirmClear} onClick={() => setConfirmClear(true)} disabled={!items || items.length === 0}
+              className="w-11 h-11 rounded-xl glass flex items-center justify-center disabled:opacity-30 active:scale-95 transition-transform">
               <Trash2 className="w-4 h-4 text-[#ff6b6b]" />
             </button>
           </div>
         </div>
 
+        {confirmClear && (
+          <GlassCard role="alert" className="space-y-3">
+            <p className="text-sm text-white">Delete all notifications? This cannot be undone.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmClear(false)} className="h-11 rounded-xl border border-white/20 text-sm text-white">Keep</button>
+              <button type="button" onClick={clearAll} className="h-11 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white">Delete all</button>
+            </div>
+          </GlassCard>
+        )}
+
         {/* List */}
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
+          <div role="status" aria-label="Loading notifications" className="flex items-center justify-center py-20">
+            <Loader2 className="w-6 h-6 text-[#F5C542] animate-spin" />
           </div>
+        ) : loadError ? (
+          <LoadError title="Notifications did not load" onRetry={load}>{loadError}</LoadError>
+        ) : filtered.length === 0 && items?.length > 0 ? (
+          <GlassCard className="py-10 text-center space-y-3">
+            <p className="text-sm text-white/85">Nothing of this type.</p>
+            <button type="button" onClick={() => setFilter("all")} className="min-h-[44px] px-4 text-sm font-semibold text-[#F5C542] underline">Show all</button>
+          </GlassCard>
         ) : filtered.length === 0 ? (
           <GlassCard className="flex flex-col items-center justify-center py-16 gap-3">
             <div className="w-14 h-14 rounded-2xl glass flex items-center justify-center">
               <Inbox className="w-7 h-7 text-white/70" />
             </div>
-            <p className="font-heading text-sm tracking-wider text-white/70">No notifications yet</p>
-            <p className="text-[11px] text-white/70 text-center max-w-[220px]">
-              Bot actions, alerts and connection events will appear here in real time.
+            <p className="font-heading text-sm tracking-wider text-white/85">No notifications yet</p>
+            <p className="text-xs text-white/75 text-center max-w-[240px]">
+              Robot actions, alerts and connection changes will be listed here.
             </p>
             <button onClick={() => navigate("/")}
-              className="mt-2 px-4 py-2 rounded-xl text-[11px] font-heading tracking-widest text-[#021024]"
-              style={{ background: "linear-gradient(90deg, #5fe8ff, #00b4ff)" }}>
+              className="mt-2 min-h-[44px] px-4 rounded-xl text-xs font-heading font-bold tracking-widest text-black bg-[#F5C542]">
               BACK TO DASHBOARD
             </button>
           </GlassCard>
@@ -154,18 +177,18 @@ export default function Notifications() {
                 <motion.div key={n.id}
                   variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
                   className="glass rounded-2xl p-3.5 flex items-start gap-3 relative overflow-hidden"
-                  style={{ borderLeft: `2px solid ${tone}`, opacity: n.read ? 0.55 : 1 }}>
+                  style={{ borderLeft: `2px solid ${tone}`, opacity: n.read ? 0.8 : 1 }}>
                   {!n.read && (
-                    <span className="absolute top-3 right-3 w-1.5 h-1.5 rounded-full" style={{ background: tone, boxShadow: `0 0 6px ${tone}` }} />
+                    <span role="img" aria-label="Unread" className="absolute top-3 right-3 w-2 h-2 rounded-full" style={{ background: tone, boxShadow: `0 0 6px ${tone}` }} />
                   )}
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                     style={{ background: meta.bg, border: `1px solid ${meta.ring}` }}>
                     <Icon className="w-5 h-5" style={{ color: meta.color }} strokeWidth={2} />
                   </div>
                   <div className="flex-1 min-w-0 pr-4">
-                    <p className="font-heading text-[12px] font-bold text-white tracking-wide leading-tight">{n.title}</p>
-                    <p className="text-[11px] text-white/70 mt-0.5 leading-snug">{n.message}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-white/70 mt-1.5 font-heading">{timeAgo(n.created_date)}</p>
+                    <p className="text-sm font-bold text-white leading-snug break-words">{n.title}</p>
+                    <p className="text-xs text-white/80 mt-0.5 leading-relaxed break-words">{n.message}</p>
+                    <p className="text-[11px] text-white/70 mt-1.5">{timeAgo(n.created_date)}</p>
                   </div>
                 </motion.div>
               );
@@ -174,5 +197,6 @@ export default function Notifications() {
         )}
       </div>
     </div>
+    </MotionConfig>
   );
 }

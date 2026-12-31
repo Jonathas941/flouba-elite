@@ -20,7 +20,7 @@ function CheckRow({ label, detail, status }) {
       <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${s.color}`} />
       <div className="min-w-0">
         <p className="font-heading text-xs font-bold text-white">{label}</p>
-        <p className="text-[11px] text-white/70 leading-relaxed">{detail}</p>
+        <p className="text-xs text-white/75 leading-relaxed break-words">{detail}</p>
       </div>
     </div>
   );
@@ -51,7 +51,7 @@ export default function SystemHealthCheck() {
     try {
       const res = await mt5Api.account();
       if (res?.ok && res?.data) {
-        const a = res.data;
+        const a = res.data.account ?? res.data;
         results.push({ label: "Account Data", status: "ok", detail: `Balance $${a.balance ?? "--"} · Equity $${a.equity ?? "--"}` });
       } else {
         results.push({ label: "Account Data", status: "fail", detail: res?.error || "No account data returned" });
@@ -64,7 +64,7 @@ export default function SystemHealthCheck() {
     try {
       const res = await mt5Api.positions();
       results.push(res?.ok
-        ? { label: "Open Positions", status: "ok", detail: `${(res.data || []).length} open position(s)` }
+        ? { label: "Open Positions", status: "ok", detail: `${(Array.isArray(res.data) ? res.data : res.data?.positions || []).length} open position(s)` }
         : { label: "Open Positions", status: "fail", detail: res?.error || "Could not fetch positions" });
     } catch (e) {
       results.push({ label: "Open Positions", status: "fail", detail: e.message });
@@ -119,7 +119,7 @@ export default function SystemHealthCheck() {
   const failCount = checks?.filter((c) => c.status === "fail").length ?? 0;
   const warnCount = checks?.filter((c) => c.status === "warn").length ?? 0;
   const overall = !checks ? null : failCount > 0 ? "fail" : warnCount > 0 ? "warn" : "ok";
-  const overallLabel = overall === "ok" ? "ALL SYSTEMS OPERATIONAL" : overall === "warn" ? "MINOR ISSUES DETECTED" : "CRITICAL ISSUES DETECTED";
+  const overallLabel = overall === "ok" ? "ALL CHECKS PASSED" : overall === "warn" ? "SOME CHECKS NEED ATTENTION" : "SOME CHECKS FAILED";
   const overallColor = overall === "ok" ? "text-green-400" : overall === "warn" ? "text-amber-400" : "text-red-400";
 
   return (
@@ -138,9 +138,11 @@ export default function SystemHealthCheck() {
         </div>
         <motion.button
           whileTap={{ scale: 0.92 }}
+          type="button"
+          aria-label="Run all checks again"
           onClick={runCheck}
           disabled={running}
-          className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center disabled:opacity-40"
+          className="w-11 h-11 shrink-0 rounded-full bg-white/5 flex items-center justify-center disabled:opacity-40"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-white/70 ${running ? "animate-spin" : ""}`} />
         </motion.button>

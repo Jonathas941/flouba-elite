@@ -3,9 +3,9 @@ import { base44 } from "@/api/base44Client";
 import GlassCard from "@/components/GlassCard";
 import { Button } from "@/components/ui/button";
 import { Check, Crown, Zap, Star } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
 import { useNavigate } from "react-router-dom";
 import MobileHeader from "@/components/MobileHeader";
+import LoadError from "@/components/settings/LoadError";
 
 const PLANS = [
   { plan: "Starter", price: 29, icon: Zap, features: ["1 MT5 account", "Normal mode", "Email support", "Daily limits"] },
@@ -15,10 +15,27 @@ const PLANS = [
 
 export default function Subscription() {
   const [current, setCurrent] = useState(null);
-  const { toast } = useToast();
   const navigate = useNavigate();
 
-  useEffect(() => { (async () => setCurrent((await base44.entities.Subscription.list())[0]))(); }, []);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      setLoadError("");
+      try {
+        setCurrent((await base44.entities.Subscription.list())[0]);
+      } catch (e) {
+        setLoadError(e?.message || "Unknown error");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [attempt]);
+
+  const activePlan = current?.status === "Active" ? current.plan : null;
 
   const choose = (plan) => {
     navigate("/redeem", { state: { plan } });
@@ -26,8 +43,16 @@ export default function Subscription() {
 
   return (
     <div className="space-y-4 pb-6">
-      <MobileHeader title="Subscription" subtitle="Unlock the full power of Flouba Elite." />
+      <MobileHeader title="Subscription" subtitle="Plans are activated with a serial key." />
       <div className="px-4 space-y-4">
+        {loadError ? (
+          <LoadError title="Your current plan did not load" onRetry={() => setAttempt((n) => n + 1)}>{loadError}</LoadError>
+        ) : (
+          <p role="status" className="text-sm text-white/85">
+            {loading ? "Checking your plan…" : activePlan ? `Your plan: ${activePlan}` : "You have no active plan."}
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground leading-relaxed">A plan pays for the app only. It does not promise any trading profit.</p>
         {PLANS.map((p) => {
           const active = current?.plan === p.plan && current?.status === "Active";
           return (
@@ -38,8 +63,7 @@ export default function Subscription() {
                     <p.icon className="w-5 h-5 text-red-400" />
                   </div>
                   <div>
-                    <h3 className="font-heading text-lg text-white">{p.plan}</h3>
-                    {p.popular && <span className="text-[11px] uppercase tracking-widest text-red-400">Most Popular</span>}
+                    <h2 className="font-heading text-lg text-white">{p.plan}</h2>
                   </div>
                 </div>
                 <div className="text-right">
