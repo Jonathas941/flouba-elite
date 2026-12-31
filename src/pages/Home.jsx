@@ -449,7 +449,11 @@ export default function Home() {
   const handleStop = async () => {
     // ── Stop the bridge robot loop ──
     let stopOk = true;
-    try { await mt5Api.robotStop(); } catch { stopOk = false; }
+    try {
+      const r = await mt5Api.robotStop();
+      // The bridge answers "not running" with an error status: that is already stopped.
+      stopOk = r?.ok === true || /not running/i.test(`${r?.error || ""} ${r?.data?.message || ""}`);
+    } catch { stopOk = false; }
 
     // ── Disable new signal submissions (TradingViewSettings.auto_trading_enabled) ──
     // This is the master gate: when OFF, the webhook rejects ALL incoming alerts.
@@ -471,18 +475,35 @@ export default function Home() {
           ai_auto_execute_enabled: false,
           robot_status: "Paused",
         });
+        // Keep the local copy in step, or the next refresh shows the bot as on again.
+        const saved = { ...(settingsRef.current || botSettings), ai_auto_execute_enabled: false, robot_status: "Paused" };
+        settingsRef.current = saved;
+        setBotSettings(saved);
       } catch { botDisabled = false; }
     }
 
-    setRobotStatus("Paused");
+    const failed = [
+      !stopOk && "the robot on the bridge server",
+      !tvDisabled && "signal receipt",
+      !botDisabled && "auto-execute in your settings",
+    ].filter(Boolean);
+    if (stopOk) setRobotStatus("Paused");
     toast({
-      title: "Robot Paused",
-      description: stopOk && tvDisabled && botDisabled
-        ? "Trading stopped. New signals will be rejected."
-        : `Robot stopped, but ${!tvDisabled ? "signal receipt" : "bot settings"} could not be fully disabled — verify Settings.`,
-      duration: stopOk && tvDisabled && botDisabled ? 3000 : 6000,
+      title: failed.length ? "Stop Incomplete" : "App Bot Stopped",
+      description: failed.length
+        ? `Could not turn off: ${failed.join(", ")}. Try again, or turn off Algo Trading in MT5.`
+        : "The app will send no new trades. Strategies running inside the MT5 EA keep trading: turn off Algo Trading in MT5 to stop those too.",
+      variant: failed.length ? "destructive" : undefined,
+      duration: 8000,
     });
-    logNotification({ type: "bot_action", title: "Robot Paused", message: "Trading robot was paused by user. Signal receipt disabled.", category: "info" });
+    logNotification({
+      type: "bot_action",
+      title: failed.length ? "Stop Incomplete" : "App Bot Stopped",
+      message: failed.length
+        ? `Could not turn off: ${failed.join(", ")}.`
+        : "App trading was stopped by the user. Strategies inside the MT5 EA are not affected.",
+      category: failed.length ? "danger" : "info",
+    });
   };
 
   // Keep the previous answer when a check fails, so its reason and age stay visible.
