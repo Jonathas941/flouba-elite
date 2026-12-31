@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { getCurrentSession } from "@/lib/marketAnalysis";
 import { pollInterval } from "@/lib/visibleInterval";
+import { clockTime } from "./format";
 
 // ── MT5 Error Code Reference ──────────────────────────────────────────────────
 const MT5_ERRORS = {
@@ -64,11 +65,11 @@ function DiagRow({ label, value, status, detail = "" }) {
     <div className="flex items-start justify-between gap-3 py-2.5 border-b border-white/5 last:border-0">
       <div className="flex items-center gap-2 min-w-0">
         {statusIcon}
-        <span className="text-[10px] text-white/40 font-heading uppercase tracking-wider">{label}</span>
+        <span className="text-[10px] text-white/60 font-heading uppercase tracking-wider">{label}</span>
       </div>
       <div className="text-right shrink-0 max-w-[55%]">
         <span className={`font-heading font-bold text-[11px] ${valueColor} block`}>{value}</span>
-        {detail && <span className="text-[9px] text-white/25 block leading-tight">{detail}</span>}
+        {detail && <span className="text-[9px] text-white/60 block leading-tight break-words">{detail}</span>}
       </div>
     </div>
   );
@@ -86,10 +87,10 @@ function ExecStep({ label, status, detail }) {
     <div className="flex items-start gap-2 py-1">
       {icons[status] || icons.pending}
       <div>
-        <span className={`text-[10px] font-heading font-bold ${status === "ok" ? "text-white/70" : status === "error" ? "text-red-400" : status === "running" ? "text-amber-400" : "text-white/25"}`}>
+        <span className={`text-[10px] font-heading font-bold ${status === "ok" ? "text-white/70" : status === "error" ? "text-red-400" : status === "running" ? "text-amber-400" : "text-white/60"}`}>
           {label}
         </span>
-        {detail && <p className="text-[9px] text-white/30 leading-tight mt-0.5">{detail}</p>}
+        {detail && <p className="text-[9px] text-white/60 leading-tight mt-0.5">{detail}</p>}
       </div>
     </div>
   );
@@ -157,7 +158,7 @@ export default function TradingDiagnostics() {
       spread, spreadOk, maxSpread, dataFresh, priceAge,
       bid: val(ind.bid) != null ? String(ind.bid) : null,
       ask: val(ind.ask) != null ? String(ind.ask) : null,
-      lastTickTime: Number.isFinite(receivedMs) ? new Date(receivedMs).toLocaleTimeString() : null,
+      lastTickTime: Number.isFinite(receivedMs) ? clockTime(receivedMs) : null,
       signalScore, signalValid,
       signalDirection: direction,
       rsiOk, adxOk, atrOk,
@@ -287,8 +288,9 @@ export default function TradingDiagnostics() {
   };
 
   if (!diag) return (
-    <div className="py-12 flex items-center justify-center">
-      <Loader2 className="w-6 h-6 text-red-400 animate-spin" />
+    <div role="status" className="py-12 flex flex-col items-center justify-center gap-3">
+      <Loader2 className="w-6 h-6 text-red-400 animate-spin" aria-hidden="true" />
+      <p className="text-xs text-white/60">Reading MT5 and scanner status…</p>
     </div>
   );
 
@@ -308,12 +310,12 @@ export default function TradingDiagnostics() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-heading">Live Trading</p>
           <h2 className="font-heading font-black text-base text-white">DIAGNOSTICS</h2>
+          <p className="text-xs text-white/50">What can stop the robot from trading. Read only, no order is sent.</p>
         </div>
-        <button onClick={runDiagnostics} disabled={loading}
-          className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-          <RefreshCw className={`w-3.5 h-3.5 text-white/40 ${loading ? "animate-spin" : ""}`} />
+        <button type="button" onClick={runDiagnostics} disabled={loading} aria-label="Refresh diagnostics"
+          className="w-11 h-11 shrink-0 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
+          <RefreshCw className={`w-4 h-4 text-white/70 ${loading ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden="true" />
         </button>
       </div>
 
@@ -321,7 +323,7 @@ export default function TradingDiagnostics() {
       {criticalIssues.length > 0 ? (
         <div className="px-4 py-3 rounded-2xl space-y-1.5"
           style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}>
-          <p className="text-[9px] uppercase tracking-widest text-red-400 font-heading mb-2">⚠ Why Zero Trades Are Executing</p>
+          <p className="text-[11px] uppercase tracking-widest text-red-400 font-heading mb-2">Possible reasons for no new trade</p>
           {criticalIssues.map((issue, i) => (
             <div key={i} className="flex items-center gap-2">
               <XCircle className="w-3 h-3 text-red-400 shrink-0" />
@@ -334,7 +336,7 @@ export default function TradingDiagnostics() {
           style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.2)" }}>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-green-400" />
-            <p className="text-[11px] font-heading font-bold text-green-400">All pre-trade conditions passing — awaiting strong signal</p>
+            <p className="text-[11px] font-heading font-bold text-green-400">These checks pass. The robot still makes its own full check before any order.</p>
           </div>
         </div>
       )}
@@ -344,8 +346,8 @@ export default function TradingDiagnostics() {
         style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
 
         {/* Toggle header */}
-        <button onClick={() => setExpanded(e => !e)}
-          className="w-full flex items-center justify-between px-4 py-3 border-b border-white/5">
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(e => !e)}
+          className="w-full min-h-11 flex items-center justify-between px-4 py-3 border-b border-white/5">
           <span className="font-heading font-bold text-xs text-white/60 uppercase tracking-widest">Full Diagnostics</span>
           {expanded ? <ChevronUp className="w-4 h-4 text-white/30" /> : <ChevronDown className="w-4 h-4 text-white/30" />}
         </button>
@@ -362,31 +364,27 @@ export default function TradingDiagnostics() {
               <DiagRow label="MT5 Connection"
                 value={diag.connected ? "CONNECTED" : "NOT CONNECTED"}
                 status={diag.connected ? "ok" : "error"}
-                detail={diag.connected ? `${settings?.broker_name} · ${settings?.mt5_account}` : "Go to Connect MT5 page"} />
+                detail={diag.connected ? [settings?.broker_name, settings?.mt5_account].filter(Boolean).join(" · ") : "Check the Connect MT5 page"} />
 
-              <DiagRow label="Account Login"
+              <DiagRow label="Saved Account"
                 value={settings?.mt5_account || "--"}
                 status={settings?.mt5_account ? "ok" : "warn"}
                 detail={settings?.broker_name} />
 
-              <DiagRow label="AutoTrading Enabled"
-                value={diag.autoTrading ? "YES" : "NO"}
-                status={diag.autoTrading ? "ok" : "error"}
-                detail={!diag.autoTrading ? "Enable AutoTrading in MT5 terminal (F7)" : null} />
+              <DiagRow label="Algo Trading"
+                value="NOT CHECKED"
+                status="info"
+                detail="This app cannot read the Algo Trading button. Check that it is on in MT5." />
 
               <DiagRow label="Symbol Selected"
                 value={diag.pair}
-                status="ok" />
-
-              <DiagRow label="Symbol Available"
-                value={diag.symbolAvailable ? "YES" : "NO"}
-                status={diag.symbolAvailable ? "ok" : "error"}
-                detail={!diag.symbolAvailable ? "Add symbol to Market Watch in MT5" : null} />
+                status="info"
+                detail={diag.bid ? null : "No price received for it yet"} />
 
               <DiagRow label="Market Open/Closed"
                 value={diag.marketOpen ? "OPEN" : "CLOSED"}
                 status={diag.marketOpen ? "ok" : "error"}
-                detail={`Session: ${diag.session}`} />
+                detail="Estimated from the time of day" />
 
               <DiagRow label="Current Spread"
                 value={diag.spread ?? "No data"}
@@ -410,14 +408,14 @@ export default function TradingDiagnostics() {
                 value={diag.session}
                 status={diag.marketOpen ? "ok" : "error"} />
 
-              <DiagRow label="Active Strategy"
+              <DiagRow label="Strategy Label"
                 value={diag.strategy ?? "No data"}
                 status={diag.strategy ? "ok" : "warn"} />
 
               <DiagRow label="ADX"
                 value={diag.adx == null ? "No data" : `${diag.adx} ${diag.adxOk ? "✓" : "✗"}`}
                 status={diag.adx == null ? "warn" : diag.adxOk ? "ok" : "error"}
-                detail={diag.adx == null ? null : !diag.adxOk ? "ADX < 20 — momentum too weak to enter" : "ADX > 20 — trend confirmed"} />
+                detail={diag.adx == null ? null : !diag.adxOk ? "Below 20: weak trend" : "Above 20: trend present"} />
 
               <DiagRow label="RSI"
                 value={diag.rsi == null ? "No data" : `${diag.rsi} ${diag.rsiOk ? "✓" : "✗"}`}
@@ -428,28 +426,24 @@ export default function TradingDiagnostics() {
                 value={diag.atrVal ?? "No data"}
                 status={diag.atrOk ? "ok" : "warn"} />
 
-              <DiagRow label="Signal Score"
+              <DiagRow label="Scanner Score"
                 value={diag.signalScore == null ? "No data" : `${diag.signalScore} / 100`}
                 status={diag.signalScore == null ? "warn" : diag.signalScore >= diag.threshold ? "ok" : diag.signalScore >= 50 ? "warn" : "error"}
-                detail={`Threshold: ${diag.threshold}`} />
+                detail={`Quick check, needs ${diag.threshold}`} />
 
-              <DiagRow label="Order Permission"
-                value={diag.orderPermission ? "ALLOWED" : "BLOCKED"}
-                status={diag.orderPermission ? "ok" : "error"}
-                detail={!diag.orderPermission ? "Fix connection or AutoTrading to unblock" : null} />
 
               <DiagRow label="Readiness Check"
                 value={testResult ? (testResult.success ? "PASSED" : "FAILED") : "NOT TESTED"}
-                status={testResult ? (testResult.success ? "ok" : "error") : "warn"}
+                status={testResult ? (testResult.success ? "ok" : "error") : "info"}
                 detail={testResult?.errorMsg} />
 
               <DiagRow label="Last Error Code"
-                value={diag.lastErrorCode ?? (testResult?.errorCode ?? "None")}
-                status={diag.lastErrorCode || testResult?.errorCode ? "error" : "ok"} />
+                value={diag.lastErrorCode ?? (testResult?.errorCode ?? "None saved")}
+                status={diag.lastErrorCode || testResult?.errorCode ? "error" : "info"} />
 
               <DiagRow label="Last Error Message"
-                value={diag.lastErrorMsg ?? (testResult?.errorMsg ?? "None")}
-                status={diag.lastErrorMsg || testResult?.errorMsg ? "error" : "ok"}
+                value={diag.lastErrorMsg ?? (testResult?.errorMsg ?? "None saved")}
+                status={diag.lastErrorMsg || testResult?.errorMsg ? "error" : "info"}
                 detail={testResult?.errorReason} />
             </motion.div>
           )}
@@ -466,11 +460,11 @@ export default function TradingDiagnostics() {
             <p className="font-heading font-black text-sm text-red-400">CHECK FAILED</p>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[9px] text-white/30 uppercase font-heading">Error Code</span>
+            <span className="text-[9px] text-white/60 uppercase font-heading">Error Code</span>
             <span className="font-heading font-bold text-sm text-red-300">{testResult.errorCode}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[9px] text-white/30 uppercase font-heading">Error Label</span>
+            <span className="text-[9px] text-white/60 uppercase font-heading">Error Label</span>
             <span className="font-heading font-bold text-[11px] text-red-300 text-right max-w-[60%]">{testResult.errorMsg}</span>
           </div>
           <div className="pt-2 border-t border-red-500/15">
@@ -502,7 +496,7 @@ export default function TradingDiagnostics() {
             : <><Zap className="w-4 h-4" /> Check trade readiness (no order)</>}
         </button>
         {!diag.connected && (
-          <p className="text-[10px] text-white/25 text-center font-heading">Connect MT5 to run the check</p>
+          <p className="text-xs text-white/60 text-center">Connect MT5 to run the check</p>
         )}
       </div>
 
@@ -510,7 +504,7 @@ export default function TradingDiagnostics() {
       {testSteps.length > 0 && (
         <div className="px-4 py-4 rounded-2xl space-y-0.5"
           style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
-          <p className="text-[9px] uppercase tracking-widest text-white/25 font-heading mb-3">Execution Log</p>
+          <p className="text-[9px] uppercase tracking-widest text-white/60 font-heading mb-3">Readiness check steps</p>
           {testSteps.map((step, i) => (
             <ExecStep key={i} label={step.label} status={step.status} detail={step.detail} />
           ))}

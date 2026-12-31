@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import GlassCard from "@/components/GlassCard";
 import TradingViewSignals from "@/components/dashboard/TradingViewSignals";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 import { logNotification } from "@/lib/notifications";
+import LoadError from "@/components/trade/LoadError";
+import { money, pnlClass, price } from "@/components/trade/format";
 import {
   Zap, TrendingUp, TrendingDown, Target, Loader2,
   CheckCircle2, Send, RefreshCw, Shield, Activity, Brain, AlertCircle,
@@ -47,6 +49,7 @@ export default function AISignals() {
       setAutoExecEnabled(dec?.account ? false : false); // loaded from BotSettings separately
 
       setSignal({
+        engineError: dec.decision ? null : (dec.error || dec.reason || "The Trade Decision Engine did not return a decision."),
         decision: dec.decision,
         reason: dec.reason,
         score: dec.score,
@@ -58,7 +61,7 @@ export default function AISignals() {
         trade: dec.trade || null,
         account: dec.account || null,
         robotRunning: dec.robot_running,
-        bestStrategy: strat.strategy || dec.regime || "Analyzing…",
+        bestStrategy: strat.strategy || null,
         strategyReason: strat.reason,
         strategyConfidence: strat.confidence,
         marketSnapshot: strat.marketSnapshot,
@@ -121,34 +124,42 @@ export default function AISignals() {
   const trade = signal?.trade;
 
   return (
-    <div className="px-4 pt-8 space-y-4">
-      <header className="flex items-center justify-between">
-        <div>
+    <MotionConfig reducedMotion="user">
+    <div className="px-4 pt-8 pb-6 space-y-4">
+      <header className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="font-heading text-2xl font-black text-white neon-text flex items-center gap-2">
-            <Zap className="w-5 h-5 text-red-500" /> AI Signals
+            <Zap className="w-5 h-5 text-red-500" aria-hidden="true" /> Signals
           </h1>
-          <p className="text-sm text-muted-foreground">Live AI trade signals across all 15 strategies.</p>
+          <p className="text-sm text-muted-foreground">What the Trade Decision Engine says about gold right now.</p>
         </div>
         <button
+          type="button"
           onClick={fetchSignal}
           disabled={loading}
-          className="w-9 h-9 rounded-xl glass flex items-center justify-center active:scale-95 transition-all"
+          aria-label="Check the signal again"
+          className="w-11 h-11 shrink-0 rounded-xl glass flex items-center justify-center active:scale-95 transition-all"
         >
-          <RefreshCw className={`w-4 h-4 text-white/60 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-4 h-4 text-white/70 ${loading ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden="true" />
         </button>
       </header>
 
       {/* Connection status */}
-      <div className="flex items-center justify-between gap-3">
-        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-heading tracking-widest ${connected ? "text-[#F5C542]" : "text-[#FF3131]"}`}
-          style={{ background: connected ? "rgba(245,197,66,0.08)" : "rgba(255,49,49,0.08)", border: `1px solid ${connected ? "rgba(245,197,66,0.3)" : "rgba(255,49,49,0.3)"}` }}>
-          <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-[#F5C542]" : "bg-[#FF3131]"} ${connected ? "animate-pulse" : ""}`} />
-          {connected ? "MT5 LIVE" : "OFFLINE"}
-        </div>
+      <div className="flex flex-wrap items-center gap-2" role="status">
+        {!signal ? (
+          <div className="px-2.5 py-1 rounded-lg text-xs text-white/70 border border-white/15 bg-white/5">
+            {loading ? "Checking MT5…" : "MT5 status unknown"}
+          </div>
+        ) : (
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${connected ? "text-green-400 bg-green-500/10 border-green-500/30" : "text-red-400 bg-red-500/10 border-red-500/30"}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-red-400"}`} />
+            {connected ? "MT5 connected" : "MT5 not connected"}
+          </div>
+        )}
         {autoExecEnabled && (
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-heading tracking-widest text-amber-400"
             style={{ background: "rgba(255,204,66,0.08)", border: "1px solid rgba(255,204,66,0.3)" }}>
-            <Activity className="w-3 h-3" /> AUTO-EXEC ON
+            <Activity className="w-3 h-3" aria-hidden="true" /> AUTO-EXECUTE ON
           </div>
         )}
         {signal?.dangerMode && (
@@ -162,22 +173,24 @@ export default function AISignals() {
       {/* Loading state */}
       {loading && !signal && (
         <GlassCard>
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <Loader2 className="w-6 h-6 text-[#F5C542] animate-spin" />
-            <p className="text-sm text-white/40 font-heading tracking-wide">Analyzing market across all strategies…</p>
+          <div role="status" className="flex flex-col items-center justify-center py-16 gap-3">
+            <Loader2 className="w-6 h-6 text-[#F5C542] animate-spin" aria-hidden="true" />
+            <p className="text-sm text-white/60">Asking the engine for a decision…</p>
           </div>
         </GlassCard>
       )}
 
       {/* Error state */}
       {error && (
-        <GlassCard>
-          <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <AlertCircle className="w-6 h-6 text-red-400" />
-            <p className="text-sm text-red-400">{error}</p>
-            <button onClick={fetchSignal} className="text-xs text-white/60 underline">Retry</button>
-          </div>
-        </GlassCard>
+        <LoadError
+          title={signal ? "The signal could not be refreshed" : "The signal could not be loaded"}
+          message={signal ? `The decision below is from the last successful check. ${error}` : error}
+          onRetry={fetchSignal}
+          busy={loading}
+        />
+      )}
+      {signal?.engineError && !loading && !error && (
+        <LoadError title="No decision from the engine" message={signal.engineError} onRetry={fetchSignal} busy={loading} />
       )}
 
       {/* Main signal card */}
@@ -196,62 +209,60 @@ export default function AISignals() {
                 </div>
                 <div>
                   <p className="font-heading font-black text-white text-lg">
-                    {isTrade ? `${signal.direction} ${signal.bestStrategy?.split(" ")[0] || ""}` : "NO TRADE"}
+                    {isTrade ? signal.direction : signal.engineError ? "NO ANSWER" : "NO TRADE"}
                   </p>
-                  <p className={`text-xs font-semibold ${isTrade ? (buy ? "text-green-400" : "text-red-400") : "text-white/40"}`}>
-                    {signal.decision === "RECOVERY_TRADE" ? "Recovery Signal" : isTrade ? "AI Signal Ready" : "Waiting for confluence"}
+                  <p className={`text-xs font-semibold ${isTrade ? (buy ? "text-green-400" : "text-red-400") : "text-white/60"}`}>
+                    {signal.decision === "RECOVERY_TRADE" ? "Recovery trade allowed" : isTrade ? "Engine allows a trade" : signal.engineError ? "Try again before deciding" : "Engine conditions are not met"}
                   </p>
                 </div>
               </div>
               <div className="text-right">
                 <div className="flex items-center gap-1 justify-end">
-                  <Target className="w-3 h-3 text-[#F5C542]" />
-                  <span className="font-heading font-black text-lg neon-text-green">{signal.score}</span>
-                  <span className="text-xs text-white/30">/{signal.minScore}</span>
+                  <Target className="w-3 h-3 text-[#F5C542]" aria-hidden="true" />
+                  <span className="font-heading font-black text-lg text-white">{signal.score ?? "--"}</span>
+                  <span className="text-xs text-white/60">/100</span>
                 </div>
-                <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Confluence Score</p>
+                <p className="text-[11px] text-white/60 mt-0.5">Needs {signal.minScore ?? "--"}</p>
               </div>
             </div>
-
-            {/* Strategy badge */}
-            <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl" style={{ background: "rgba(245,197,66,0.05)", border: "1px solid rgba(245,197,66,0.15)" }}>
-              <Brain className="w-3.5 h-3.5 text-[#F5C542] shrink-0" />
-              <div className="min-w-0">
-                <p className="text-[10px] text-white/40 uppercase tracking-wider">AI Best Strategy</p>
-                <p className="text-xs text-white/80 font-semibold truncate">{signal.bestStrategy}</p>
-              </div>
-              {signal.strategyConfidence != null && (
-                <span className="ml-auto text-[10px] font-heading font-bold text-[#F5C542] shrink-0">{signal.strategyConfidence}%</span>
-              )}
-            </div>
-
-            {signal.strategyReason && (
-              <p className="text-[10px] text-white/40 leading-relaxed mb-3">{signal.strategyReason}</p>
-            )}
 
             {/* Reason */}
-            <div className="mb-3 px-3 py-2.5 rounded-xl bg-white/3 border border-white/5">
-              <p className="text-[11px] text-white/60 leading-relaxed">{signal.reason}</p>
+            {signal.reason && (
+              <div className="mb-3 px-3 py-2.5 rounded-xl bg-white/3 border border-white/5">
+                <p className="text-xs text-white/80 leading-relaxed break-words">{signal.reason}</p>
+              </div>
+            )}
+
+            {/* Strategy label */}
+            {signal.bestStrategy && (
+            <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl" style={{ background: "rgba(245,197,66,0.05)", border: "1px solid rgba(245,197,66,0.15)" }}>
+              <Brain className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-[11px] text-white/60">Strategy label (fixed rules, only names the trade)</p>
+                <p className="text-xs text-white/90 font-semibold break-words">{signal.bestStrategy}</p>
+                {signal.strategyReason && <p className="text-[11px] text-white/60 leading-relaxed mt-0.5">{signal.strategyReason}</p>}
+              </div>
             </div>
+            )}
 
             {/* Trade params */}
             {trade && (
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="px-3 py-2 rounded-lg bg-white/3">
-                  <p className="text-[9px] text-white/30 uppercase tracking-wider">Entry</p>
-                  <p className="text-sm font-bold text-white">{trade.entry?.toFixed?.(5) ?? "--"}</p>
+                  <p className="text-[9px] text-white/60 uppercase tracking-wider">Entry</p>
+                  <p className="text-sm font-bold text-white">{price(trade.entry)}</p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-white/3">
-                  <p className="text-[9px] text-white/30 uppercase tracking-wider">Lot Size</p>
+                  <p className="text-[9px] text-white/60 uppercase tracking-wider">Lot Size</p>
                   <p className="text-sm font-bold text-white">{trade.lot_size ?? "--"}</p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-red-500/5 border border-red-500/15">
                   <p className="text-[9px] text-red-400/50 uppercase tracking-wider">Stop Loss</p>
-                  <p className="text-sm font-bold text-red-400">{trade.stop_loss?.toFixed?.(5) ?? "--"}</p>
+                  <p className="text-sm font-bold text-red-400">{price(trade.stop_loss)}</p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-green-500/5 border border-green-500/15">
                   <p className="text-[9px] text-green-400/50 uppercase tracking-wider">Take Profit</p>
-                  <p className="text-sm font-bold text-green-400">{trade.take_profit?.toFixed?.(5) ?? "--"}</p>
+                  <p className="text-sm font-bold text-green-400">{price(trade.take_profit)}</p>
                 </div>
               </div>
             )}
@@ -259,11 +270,11 @@ export default function AISignals() {
             {/* Pillars breakdown */}
             {signal.pillars?.length > 0 && (
               <div className="space-y-1.5 mb-4">
-                <p className="text-[9px] text-white/30 uppercase tracking-widest font-heading">8-Pillar Analysis</p>
+                <h2 className="text-[11px] text-white/60 uppercase tracking-widest font-heading">Score breakdown (each part out of 100)</h2>
                 {signal.pillars.map((p, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <span className="text-xs">{p.icon}</span>
-                    <span className="text-[10px] text-white/50 flex-1 truncate">{p.label}</span>
+                    <span className="text-xs" aria-hidden="true">{p.icon}</span>
+                    <span className="text-xs text-white/70 flex-1 min-w-0 truncate">{p.label}</span>
                     <div className="w-16 h-1 rounded-full bg-white/5 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${p.pass ? "bg-[#F5C542]" : "bg-red-500/60"}`}
@@ -287,16 +298,16 @@ export default function AISignals() {
                 ? { background: "rgba(245,197,66,0.12)", border: "1px solid rgba(245,197,66,0.4)", color: "#F5C542" }
                 : { background: "linear-gradient(90deg, #F5C542, #D4A017)", color: "#050505", boxShadow: "0 0 16px rgba(245,197,66,0.35)" }}
             >
-              {executing ? <><Loader2 className="w-4 h-4 animate-spin" /> EXECUTING AI SIGNAL…</>
-                : executed ? <><CheckCircle2 className="w-4 h-4" /> TRADE EXECUTED</>
-                : <><Send className="w-4 h-4" /> EXECUTE AI SIGNAL</>}
+              {executing ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> SENDING…</>
+                : executed ? <><CheckCircle2 className="w-4 h-4" aria-hidden="true" /> TRADE PLACED</>
+                : <><Send className="w-4 h-4" aria-hidden="true" /> PLACE REAL TRADE</>}
             </button>
 
-            {!isTrade && (
-              <p className="text-[9px] text-white/25 text-center mt-2">
-                AI determined no high-quality signal right now. Press execute to force a trade if conditions are close.
-              </p>
-            )}
+            <p className="text-xs text-white/60 text-center mt-2">
+              {!connected
+                ? "Connect MT5 to use this button."
+                : `This uses real money and there is no second confirmation. The engine checks again and sends an order only if it says TRADE at that moment.${isTrade ? "" : " Right now it does not."}`}
+            </p>
           </GlassCard>
         </motion.div>
       )}
@@ -304,14 +315,14 @@ export default function AISignals() {
       {/* Account snapshot */}
       {signal?.account && (
         <GlassCard>
-          <p className="text-[9px] text-white/30 uppercase tracking-widest font-heading mb-3">Account Snapshot</p>
-          <div className="grid grid-cols-3 gap-2">
-            <Stat label="Balance" value={signal.account.balance} />
-            <Stat label="Equity" value={signal.account.equity} />
-            <Stat label="Floating P/L" value={signal.account.floating_pnl} color={signal.account.floating_pnl >= 0 ? "green" : "red"} />
-            <Stat label="Daily P/L" value={signal.account.daily_pnl} color={signal.account.daily_pnl >= 0 ? "green" : "red"} />
-            <Stat label="Open Positions" value={`${signal.account.open_positions}/${signal.account.max_concurrent}`} />
-            <Stat label="Trades Today" value={signal.account.trades_today} />
+          <h2 className="text-[11px] text-white/60 uppercase tracking-widest font-heading mb-3">Account at last check</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <Stat label="Balance" value={dollars(signal.account.balance)} />
+            <Stat label="Equity" value={dollars(signal.account.equity)} />
+            <Stat label="Floating P/L" value={money(signal.account.floating_pnl)} className={pnlClass(signal.account.floating_pnl)} />
+            <Stat label="Today's P/L" value={money(signal.account.daily_pnl)} className={pnlClass(signal.account.daily_pnl)} />
+            <Stat label="Open positions" value={signal.account.open_positions != null ? `${signal.account.open_positions} of ${signal.account.max_concurrent ?? "--"} allowed` : "--"} />
+            <Stat label="Trades today" value={signal.account.trades_today ?? "--"} />
           </div>
         </GlassCard>
       )}
@@ -320,14 +331,14 @@ export default function AISignals() {
       {signal && (
         <div className="grid grid-cols-2 gap-3">
           <GlassCard>
-            <p className="text-[9px] text-white/30 uppercase tracking-widest font-heading mb-2">Market Regime</p>
+            <p className="text-[9px] text-white/60 uppercase tracking-widest font-heading mb-2">Market state</p>
             <p className="text-sm font-bold text-white">{signal.regime || "--"}</p>
             {signal.regimeDir && <p className="text-[10px] text-white/40">{signal.regimeDir}</p>}
           </GlassCard>
           <GlassCard>
-            <p className="text-[9px] text-white/30 uppercase tracking-widest font-heading mb-2">Robot Status</p>
-            <p className={`text-sm font-bold ${signal.robotRunning ? "text-[#F5C542]" : "text-white/40"}`}>
-              {signal.robotRunning ? "Running" : "Paused"}
+            <p className="text-[9px] text-white/60 uppercase tracking-widest font-heading mb-2">Robot</p>
+            <p className={`text-sm font-bold ${signal.robotRunning ? "text-green-400" : "text-white/70"}`}>
+              {signal.robotRunning == null ? "Unknown" : signal.robotRunning ? "Running" : "Paused"}
             </p>
           </GlassCard>
         </div>
@@ -336,17 +347,17 @@ export default function AISignals() {
       {/* TradingView Signal Feed */}
       <TradingViewSignals />
     </div>
+    </MotionConfig>
   );
 }
 
-function Stat({ label, value, color = "white" }) {
-  const colorClass = color === "green" ? "text-[#F5C542]" : color === "red" ? "text-[#FF3131]" : "text-white";
+const dollars = (v) => (v != null && Number.isFinite(Number(v)) ? `$${Number(v).toFixed(2)}` : "--");
+
+function Stat({ label, value, className = "text-white" }) {
   return (
     <div>
-      <p className="text-[9px] text-white/30 uppercase tracking-wider">{label}</p>
-      <p className={`text-xs font-bold ${colorClass}`}>
-        {value != null ? (typeof value === "number" ? `$${value.toFixed(2)}` : value) : "--"}
-      </p>
+      <p className="text-[11px] text-white/60">{label}</p>
+      <p className={`text-sm font-bold ${className}`}>{value}</p>
     </div>
   );
 }
