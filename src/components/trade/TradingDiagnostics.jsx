@@ -289,7 +289,7 @@ export default function TradingDiagnostics() {
 
   if (!diag) return (
     <div role="status" className="py-12 flex flex-col items-center justify-center gap-3">
-      <Loader2 className="w-6 h-6 text-red-400 animate-spin" aria-hidden="true" />
+      <Loader2 className="w-6 h-6 text-primary animate-spin" aria-hidden="true" />
       <p className="text-xs text-white/60">Reading MT5 and scanner status…</p>
     </div>
   );

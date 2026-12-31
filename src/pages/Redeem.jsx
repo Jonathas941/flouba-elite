@@ -55,7 +55,7 @@ export default function Redeem() {
       <div className="px-4 space-y-5">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-2">
           <div className="w-16 h-16 glass rounded-2xl mx-auto flex items-center justify-center mb-2">
-            <KeyRound className="w-8 h-8 text-red-400" strokeWidth={1.6} />
+            <KeyRound className="w-8 h-8 text-primary" strokeWidth={1.6} />
           </div>
           <h2 className="font-heading text-2xl font-black text-white">Enter Your Serial Key</h2>
           <p className="text-sm text-muted-foreground">
@@ -81,7 +81,7 @@ export default function Redeem() {
               </div>
               <Button
                 onClick={() => navigate("/connect-mt5")}
-                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-bold tracking-widest text-xs uppercase neon-red"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-bold tracking-widest text-xs uppercase"
               >
                 Connect MT5 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
@@ -110,7 +110,7 @@ export default function Redeem() {
               <Button
                 onClick={handleRedeem}
                 disabled={busy || !code.trim()}
-                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-bold tracking-widest text-xs uppercase neon-red disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-bold tracking-widest text-xs uppercase disabled:opacity-50"
               >
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Redeeming…</> : "Redeem Key"}
               </Button>

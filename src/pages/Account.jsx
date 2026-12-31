@@ -36,7 +36,7 @@ export default function Account() {
 
   const planName = loading ? "Loading…" : loadError ? "Plan unknown" : sub?.plan ? `${sub.plan} plan` : "No plan";
 
-  const planColor = sub?.plan === "Elite" ? "text-red-400" : sub?.plan === "Pro" ? "text-amber-400" : "text-white/85";
+  const planColor = sub?.plan === "Elite" ? "text-primary" : sub?.plan === "Pro" ? "text-amber-400" : "text-white/85";
 
   const menuItems = [
     { icon: Settings, label: "Bot Settings", action: () => navigate("/settings") },
@@ -57,14 +57,14 @@ export default function Account() {
       )}
 
       <GlassCard className="flex items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
-          <User className="w-8 h-8 text-red-400" />
+        <div className="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+          <User className="w-8 h-8 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-heading text-lg font-bold text-white truncate">{me?.full_name || (loading ? "Loading…" : "Trader")}</p>
           <p className="text-sm text-muted-foreground truncate">{me?.email || "—"}</p>
           <div className="flex items-center gap-1.5 mt-1">
-            <Crown className="w-3 h-3 text-red-500" />
+            <Crown className="w-3 h-3 text-primary" />
             <span className={`text-xs font-semibold ${planColor}`}>{planName}</span>
           </div>
         </div>
@@ -74,8 +74,8 @@ export default function Account() {
         {menuItems.filter(m => !m.admin || me?.role === "admin").map((item, i, arr) => (
           <button key={item.label} type="button" onClick={item.action} disabled={item.disabled}
             className={`w-full min-h-[56px] disabled:opacity-60 flex items-center gap-3 px-4 py-4 hover:bg-white/5 transition-colors ${i < arr.length - 1 ? "border-b border-white/5" : ""}`}>
-            <div className="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center">
-              <item.icon className="w-4 h-4 text-red-400" />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <item.icon className="w-4 h-4 text-primary" />
             </div>
             <span className="flex-1 min-w-0 text-sm font-semibold text-white text-left">
               {item.label}

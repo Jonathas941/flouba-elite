@@ -64,7 +64,7 @@ export default function RedLineSettingsPanel() {
     return (
       <GlassCard>
         <div role="status" aria-label="Loading Red Line settings" className="flex items-center justify-center py-6">
-          <div className="w-6 h-6 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
         </div>
       </GlassCard>
     );
@@ -106,7 +106,7 @@ export default function RedLineSettingsPanel() {
         <NumberField label="SMA period" unit="candles" value={rec.sma_period ?? 50} onChange={(e) => set("sma_period", parseFloat(e.target.value) || 50)} />
         <div>
           <p className="text-xs font-semibold text-white/85 leading-snug">Timeframe (fixed)</p>
-          <div className="h-11 mt-1.5 rounded-xl bg-white/5 border border-red-500/20 flex items-center px-3">
+          <div className="h-11 mt-1.5 rounded-xl bg-white/5 border border-input flex items-center px-3">
             <span className="text-sm text-white/70">M1 · Simple</span>
           </div>
         </div>

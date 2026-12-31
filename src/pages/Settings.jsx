@@ -182,7 +182,7 @@ export default function Settings() {
     </div>
   );
 
-  if (!s) return <div role="status" aria-label="Loading settings" className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-red-500/30 border-t-red-500 rounded-full animate-spin" /></div>;
+  if (!s) return <div role="status" aria-label="Loading settings" className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-primary/25 border-t-primary rounded-full animate-spin" /></div>;
 
   const num = (key, label, unit = "", hint = "") => (
     <NumberField label={label} unit={unit} hint={hint} value={s[key]} onChange={(e) => set(key, parseFloat(e.target.value) || 0)} />
@@ -375,7 +375,7 @@ export default function Settings() {
             value={telegramChatId}
             onChange={(e) => setTelegramChatId(e.target.value)}
             placeholder="e.g. 123456789"
-            className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1.5 text-base"
+            className="bg-white/5 border-input rounded-xl h-11 mt-1.5 text-base"
           />
           <div className="flex gap-2 mt-3">
             <Button
@@ -449,8 +449,8 @@ export default function Settings() {
           </button>
           <button onClick={() => navigate("/risk")}
             className="w-full flex items-center gap-3 px-4 py-4 hover:bg-white/5 transition-colors border-b border-white/5">
-            <div className="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center">
-              <ShieldAlert className="w-4 h-4 text-red-400" />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <ShieldAlert className="w-4 h-4 text-primary" />
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Risk Management</p>
@@ -471,8 +471,8 @@ export default function Settings() {
           </button>
           <button onClick={() => navigate("/trade-journal")}
             className="w-full flex items-center gap-3 px-4 py-4 hover:bg-white/5 transition-colors border-b border-white/5">
-            <div className="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center">
-              <FileText className="w-4 h-4 text-red-400" />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <FileText className="w-4 h-4 text-primary" />
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Trade Journal</p>

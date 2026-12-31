@@ -216,7 +216,7 @@ export default function TradingView() {
           type="date"
           value={settings.tv_alert_expires_at ? settings.tv_alert_expires_at.slice(0, 10) : ""}
           onChange={(e) => updateField("tv_alert_expires_at", e.target.value ? new Date(e.target.value).toISOString() : null)}
-          className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1"
+          className="bg-white/5 border-input rounded-xl h-11 mt-1"
         />
         <p className="text-xs text-white/60 mt-2">A reminder only. Tap Save Settings below to keep the date.</p>
       </GlassCard>

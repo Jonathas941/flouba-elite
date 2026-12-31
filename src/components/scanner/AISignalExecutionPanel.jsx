@@ -133,7 +133,7 @@ export default function AISignalExecutionPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-6">
-        <div className="w-5 h-5 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
       </div>
     );
   }
@@ -144,7 +144,7 @@ export default function AISignalExecutionPanel() {
       {/* Header + Auto toggle */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-red-400" aria-hidden="true" />
+          <Zap className="w-4 h-4 text-primary" aria-hidden="true" />
           <h2 className="text-xs font-heading font-bold tracking-wider text-white uppercase">Signals to approve</h2>
         </div>
         <button

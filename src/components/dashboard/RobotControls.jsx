@@ -8,7 +8,7 @@ export default function RobotControls({ status, onStart, onStop, disabled }) {
       <Button
         onClick={onStart}
         disabled={disabled || status === "Running"}
-        className="h-14 rounded-2xl bg-red-600 hover:bg-red-500 neon-red font-heading tracking-wider text-base disabled:opacity-40"
+        className="h-14 rounded-2xl bg-red-600 hover:bg-red-500 font-heading tracking-wider text-base disabled:opacity-40"
       >
         <Play className="w-5 h-5 mr-2 fill-current" /> START
       </Button>

@@ -34,7 +34,7 @@ export default function ScannerStatusPanel() {
 
   if (loading) return (
     <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-      <div className="w-4 h-4 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+      <div className="w-4 h-4 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
       <span className="text-xs text-white/60">Loading scanner…</span>
     </div>
   );
@@ -100,7 +100,7 @@ export default function ScannerStatusPanel() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        {strategy && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 uppercase">{strategy.replace(/_/g," ")}</span>}
+        {strategy && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary uppercase">{strategy.replace(/_/g," ")}</span>}
         {symbol   && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-white/5 border border-white/10 text-white/50">{symbol}</span>}
         {degraded && <span className="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 ">Connected, no indicators yet</span>}
         <span className="text-[11px] text-white/60 ml-auto">{lastTick ? `Data from ${lastTick}` : "No market data time"}</span>

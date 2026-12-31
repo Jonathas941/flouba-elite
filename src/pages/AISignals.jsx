@@ -138,7 +138,7 @@ export default function AISignals() {
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-black text-white flex items-center gap-2">
-            <Zap className="w-5 h-5 text-red-500" aria-hidden="true" /> Signals
+            <Zap className="w-5 h-5 text-primary" aria-hidden="true" /> Signals
           </h1>
           <p className="text-sm text-muted-foreground">What the Trade Decision Engine says about gold right now.</p>
         </div>
@@ -172,7 +172,7 @@ export default function AISignals() {
           </div>
         )}
         {signal?.dangerMode && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-heading tracking-widest text-red-400 neon-red"
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-heading tracking-widest text-red-400"
             style={{ background: "rgba(244,96,111,0.12)", border: "1px solid rgba(244,96,111,0.4)" }}>
             <AlertCircle className="w-3 h-3" /> DANGER MODE
           </div>

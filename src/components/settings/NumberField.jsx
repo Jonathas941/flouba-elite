@@ -17,7 +17,7 @@ export default function NumberField({ label, unit = "", hint = "", value, onChan
         value={value ?? ""}
         onChange={onChange}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1.5 text-base"
+        className="bg-white/5 border-input rounded-xl h-11 mt-1.5 text-base"
         {...props}
       />
       {hint && <p id={`${id}-hint`} className="mt-1 text-[11px] leading-snug text-muted-foreground">{hint}</p>}

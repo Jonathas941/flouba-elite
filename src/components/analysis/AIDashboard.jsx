@@ -121,7 +121,7 @@ export default function AIDashboard({ scanner }) {
             direction === "BUY"
               ? "bg-green-500/20 text-green-400 border border-green-500/40"
               : direction === "SELL"
-              ? "bg-red-500/20 text-red-400 border border-red-500/40"
+              ? "bg-primary/20 text-primary border border-primary/40"
               : "bg-white/5 text-white/70 border border-white/15"
           }`}>
             {direction === "BUY" && <TrendingUp className="w-3 h-3 inline mr-1" aria-hidden="true" />}

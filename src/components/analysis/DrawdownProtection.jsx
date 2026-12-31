@@ -60,7 +60,7 @@ export default function DrawdownProtection() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Shield className="w-4 h-4 text-red-400" aria-hidden="true" />
+        <Shield className="w-4 h-4 text-primary" aria-hidden="true" />
         <h2 className="font-heading font-bold text-sm text-white uppercase tracking-wide">Drawdown limits</h2>
       </div>
       <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-[#F5C542]/10 border border-[#F5C542]/40">

@@ -29,7 +29,7 @@ export default function MobileHeader({ title, subtitle = "", onBack = null, clas
         <ChevronLeft className="w-5 h-5 text-white" aria-hidden="true" />
       </button>
       <div className="flex-1 min-w-0">
-        <h1 className="font-display text-xl font-bold text-white leading-tight truncate">{title}</h1>
+        <h1 className="font-display text-xl font-bold text-white leading-tight break-words">{title}</h1>
         {subtitle && <p className="text-xs text-muted-foreground leading-snug mt-0.5">{subtitle}</p>}
       </div>
       {children}

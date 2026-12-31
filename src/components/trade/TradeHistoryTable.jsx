@@ -54,7 +54,7 @@ export default function TradeHistoryTable() {
 
   if (loading) return (
     <div role="status" aria-label="Loading trade history" className="flex items-center justify-center py-10">
-      <div className="w-5 h-5 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+      <div className="w-5 h-5 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
     </div>
   );
 

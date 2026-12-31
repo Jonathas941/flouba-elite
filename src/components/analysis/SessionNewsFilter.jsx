@@ -119,7 +119,7 @@ export default function SessionNewsFilter({ onFilterChange }) {
               onClick={() => saveSession(s)}
               className={`min-h-11 px-3 rounded-xl font-heading font-bold text-[11px] uppercase tracking-wide transition-all ${
                 selectedSession === s
-                  ? "bg-red-500/20 text-red-400 border border-red-500/40"
+                  ? "bg-primary/20 text-primary border border-primary/40"
                   : "text-white/60 border border-white/8 bg-white/3"
               }`}
             >

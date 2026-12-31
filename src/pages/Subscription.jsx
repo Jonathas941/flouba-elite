@@ -56,11 +56,11 @@ export default function Subscription() {
         {PLANS.map((p) => {
           const active = current?.plan === p.plan && current?.status === "Active";
           return (
-            <GlassCard key={p.plan} glow={p.popular} className={p.popular ? "border-red-500/40" : ""}>
+            <GlassCard key={p.plan} glow={p.popular} className={p.popular ? "border-primary/40" : ""}>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-red-500/15 flex items-center justify-center">
-                    <p.icon className="w-5 h-5 text-red-400" />
+                  <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center">
+                    <p.icon className="w-5 h-5 text-primary" />
                   </div>
                   <div>
                     <h2 className="font-heading text-lg text-white">{p.plan}</h2>
@@ -74,14 +74,14 @@ export default function Subscription() {
               <ul className="space-y-1.5 mb-4">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Check className="w-4 h-4 text-red-400 shrink-0" /> {f}
+                    <Check className="w-4 h-4 text-primary shrink-0" /> {f}
                   </li>
                 ))}
               </ul>
               <Button
                 onClick={() => choose(p.plan)}
                 disabled={active}
-                className="w-full h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground neon-red font-heading tracking-widest disabled:opacity-50"
+                className="w-full h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading tracking-widest disabled:opacity-50"
               >
                 {active ? "CURRENT PLAN" : "REDEEM KEY"}
               </Button>

@@ -74,7 +74,7 @@ export default function MarketSessionStatus() {
         className="rounded-2xl p-4 flex items-center gap-3"
         style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
       >
-        <div className="w-4 h-4 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+        <div className="w-4 h-4 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
         <p className="text-[11px] text-white/70 font-heading uppercase tracking-widest">
           Loading session status…
         </p>
@@ -100,7 +100,7 @@ export default function MarketSessionStatus() {
       {/* Header — Session Status Badge */}
       <div className="px-4 py-3 flex items-center justify-between border-b border-white/5">
         <div className="flex items-center gap-2">
-          <Globe className="w-4 h-4 text-red-400" />
+          <Globe className="w-4 h-4 text-primary" />
           <p className="text-[11px] uppercase tracking-[0.12em] text-white/70 font-heading">
             Trading Session
           </p>
@@ -138,13 +138,13 @@ export default function MarketSessionStatus() {
             style={{ background: "rgba(244,96,111,0.08)", border: "1px solid rgba(244,96,111,0.2)" }}
           >
             <div className="flex items-center gap-2">
-              <Timer className="w-4 h-4 text-red-400" />
+              <Timer className="w-4 h-4 text-primary" />
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-white/70 font-heading">Next Market Open</p>
                 <p className="text-[11px] text-white/60 font-heading">{countdown.label} Session</p>
               </div>
             </div>
-            <div className="flex items-center gap-0.5 font-heading font-black text-red-400">
+            <div className="flex items-center gap-0.5 font-heading font-black text-primary">
               <span className="text-lg tabular-nums">{String(countdown.h).padStart(2, "0")}</span>
               <span className="text-[11px] text-white/70 mx-0.5">h</span>
               <span className="text-lg tabular-nums">{String(countdown.m).padStart(2, "0")}</span>

@@ -116,7 +116,7 @@ export default function BasketExitSettings({ onBalance = undefined }) {
 
       <div className="mt-3 p-3 rounded-xl bg-[#F5C542]/5 border border-[#F5C542]/20">
         <p className="text-xs text-white/75">Target {isFixed ? "(fixed)" : "right now"}</p>
-        <p className="font-heading text-xl text-[#F5C542] neon-text-green mt-1">
+        <p className="font-heading text-xl text-[#F5C542] mt-1">
           {balance || isFixed ? `$${target.toFixed(2)}` : "—"}
         </p>
         <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">

@@ -126,8 +126,8 @@ export default function SystemHealthCheck() {
     <div className="space-y-3">
       <GlassCard className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-red-500/15 flex items-center justify-center shrink-0">
-            <Activity className="w-4 h-4 text-red-400" />
+          <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+            <Activity className="w-4 h-4 text-primary" />
           </div>
           <div>
             <p className={`font-heading text-xs font-black uppercase tracking-wider ${checks ? overallColor : "text-white/70"}`}>

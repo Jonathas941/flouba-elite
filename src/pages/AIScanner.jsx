@@ -30,8 +30,8 @@ const TABS = [
 function SectionHeader({ icon: Icon, title, subtitle }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-9 h-9 rounded-xl bg-red-500/15 flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4 text-red-400" />
+      <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-primary" />
       </div>
       <div>
         <h2 className="font-heading text-sm font-bold text-white uppercase tracking-wide">{title}</h2>

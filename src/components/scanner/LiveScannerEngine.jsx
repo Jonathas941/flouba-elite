@@ -113,7 +113,7 @@ export default function LiveScannerEngine({ onScanUpdate }) {
 
   if (loading) return (
     <GlassCard className="py-14 flex flex-col items-center gap-4 text-center">
-      <div className="w-8 h-8 border-4 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-primary/25 border-t-primary rounded-full animate-spin" />
       <p className="font-heading text-sm uppercase tracking-widest text-muted-foreground">Loading scanner…</p>
     </GlassCard>
   );

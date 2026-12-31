@@ -42,7 +42,7 @@ export default function RobotCard({ status, connected, onStart, onStop }) {
               transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
             >
               <div
-                className="absolute w-2 h-2 bg-red-500 rounded-full neon-red"
+                className="absolute w-2 h-2 bg-red-500 rounded-full"
                 style={{ top: "50%", left: "50%", transform: `rotate(${deg}deg) translate(86px) translate(-50%, -50%)` }}
               />
             </motion.div>
