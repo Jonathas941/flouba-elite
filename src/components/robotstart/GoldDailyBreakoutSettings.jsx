@@ -12,16 +12,16 @@ export default function GoldDailyBreakoutSettings({ visible, form, set, Field, N
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-yellow-500/25 bg-yellow-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-yellow-300 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-yellow-300 font-heading font-bold">
               ◆ Gold Daily Breakout
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               XAUUSD previous-day high/low breakout with OCO pending stops. Buy Stop above prev-day high, Sell Stop below prev-day low. Max one trade per day, fixed 1:2 RR, break-even at 1R, trailing after 1R. No martingale, no grid, no recovery.
             </p>
 
             {/* Core */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Core</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Core</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.gdb_lot_size} onChange={set("gdb_lot_size")} min={0.01} step={0.01} />
@@ -40,7 +40,7 @@ export default function GoldDailyBreakoutSettings({ visible, form, set, Field, N
 
             {/* Breakout levels */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Breakout Levels</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Breakout Levels</p>
               <div className="space-y-2.5">
                 <Field label="Breakout Buffer (pts)">
                   <NumberInput value={form.gdb_breakout_buffer_points} onChange={set("gdb_breakout_buffer_points")} min={0} />
@@ -59,7 +59,7 @@ export default function GoldDailyBreakoutSettings({ visible, form, set, Field, N
 
             {/* Volatility filter */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Volatility Filter</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Volatility Filter</p>
               <div className="space-y-2.5">
                 <Field label="Use ATR Filter">
                   <Toggle value={form.gdb_use_atr_filter} onChange={set("gdb_use_atr_filter")} />
@@ -75,7 +75,7 @@ export default function GoldDailyBreakoutSettings({ visible, form, set, Field, N
 
             {/* Trade management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Trade Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trade Management</p>
               <div className="space-y-2.5">
                 <Field label="Break-Even at 1R">
                   <Toggle value={form.gdb_use_break_even} onChange={set("gdb_use_break_even")} />
@@ -100,7 +100,7 @@ export default function GoldDailyBreakoutSettings({ visible, form, set, Field, N
 
             {/* Risk & filters */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Filters</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Filters</p>
               <div className="space-y-2.5">
                 <Field label="Max Spread (points)">
                   <NumberInput value={form.gdb_max_spread_points} onChange={set("gdb_max_spread_points")} min={1} />

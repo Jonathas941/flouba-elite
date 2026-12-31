@@ -127,15 +127,15 @@ export default function Settings() {
 
         {/* Trading Mode */}
         <GlassCard>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Trading Mode</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Trading Mode</p>
           <SegmentRow
             label="Mode"
             options={["Conservative", "Balanced", "Aggressive"]}
             value={s.trading_mode || "Balanced"}
             onChange={(v) => set("trading_mode", v)}
           />
-          <div className="mt-3 p-3 rounded-xl bg-white/3 border border-white/5">
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
+          <div className="mt-3 p-3 rounded-xl bg-white/5 border border-white/5">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               <span className="text-white font-bold">Conservative</span>: Signal ≥ 85 pts &nbsp;·&nbsp;
               <span className="text-white font-bold">Balanced</span>: Signal ≥ 70 pts &nbsp;·&nbsp;
               <span className="text-white font-bold">Aggressive</span>: Signal ≥ 60 pts
@@ -145,7 +145,7 @@ export default function Settings() {
 
         {/* Signal Score Breakdown */}
         <GlassCard>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Signal Score Weights</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Signal Score Weights</p>
           <div className="space-y-2">
             {[
               { label: "EMA Trend Confirmation", points: 30, color: "bg-green-500" },
@@ -249,7 +249,7 @@ export default function Settings() {
 
         {/* Telegram Notifications */}
         <GlassCard>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Telegram Notifications</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Telegram Notifications</p>
           <Label className="text-xs text-muted-foreground">Telegram Chat ID</Label>
           <Input
             value={telegramChatId}
@@ -302,7 +302,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">TradingView</p>
-              <p className="text-[10px] text-muted-foreground">Webhook signals & auto-execution</p>
+              <p className="text-[11px] text-muted-foreground">Webhook signals & auto-execution</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -313,7 +313,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Market Structure</p>
-              <p className="text-[10px] text-muted-foreground">BOS, CHOCH, order blocks & FVG</p>
+              <p className="text-[11px] text-muted-foreground">BOS, CHOCH, order blocks & FVG</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -324,7 +324,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">AI Analyst</p>
-              <p className="text-[10px] text-muted-foreground">Market analysis & performance review</p>
+              <p className="text-[11px] text-muted-foreground">Market analysis & performance review</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -335,7 +335,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Risk Management</p>
-              <p className="text-[10px] text-muted-foreground">Drawdown, equity guard & kill switch</p>
+              <p className="text-[11px] text-muted-foreground">Drawdown, equity guard & kill switch</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -346,7 +346,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">LSR-3R Scanner</p>
-              <p className="text-[10px] text-muted-foreground">Liquidity Sweep · CHOCH · FVG</p>
+              <p className="text-[11px] text-muted-foreground">Liquidity Sweep · CHOCH · FVG</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -357,7 +357,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Trade Journal</p>
-              <p className="text-[10px] text-muted-foreground">Every win &amp; loss with date &amp; time</p>
+              <p className="text-[11px] text-muted-foreground">Every win &amp; loss with date &amp; time</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -370,7 +370,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">System Docs</p>
-              <p className="text-[10px] text-muted-foreground">{downloadingDocs ? "Generating PDF…" : "Full reference — functions, strategies"}</p>
+              <p className="text-[11px] text-muted-foreground">{downloadingDocs ? "Generating PDF…" : "Full reference — functions, strategies"}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -383,7 +383,7 @@ export default function Settings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Code Export</p>
-              <p className="text-[10px] text-muted-foreground">{downloadingExport ? "Generating bundle…" : "Schemas, manifest, deploy guide"}</p>
+              <p className="text-[11px] text-muted-foreground">{downloadingExport ? "Generating bundle…" : "Schemas, manifest, deploy guide"}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>

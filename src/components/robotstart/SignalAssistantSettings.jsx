@@ -4,7 +4,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
       <Field label="Execution Mode">
         <SelectInput value={saForm.execution_mode} onChange={setSa("execution_mode")} options={["signal_only", "semi_auto", "full_auto"]} />
       </Field>
-      <p className="text-[9px] text-white/25 leading-relaxed">
+      <p className="text-[11px] text-white/70 leading-relaxed">
         {saForm.execution_mode === "signal_only"
           ? "Signal Only: scans and displays signals on the chart and dashboard. No auto-trading. You decide manually."
           : saForm.execution_mode === "semi_auto"
@@ -12,7 +12,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
           : "Full Auto: displays the signal, waits for price to reach entry, then executes automatically with SL and TP."}
       </p>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2.5">
         <Field label="Show on Chart">
           <Toggle value={saForm.show_signals_on_chart} onChange={setSa("show_signals_on_chart")} />
         </Field>
@@ -21,7 +21,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
         </Field>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2.5">
         <Field label="Manual Execution">
           <Toggle value={saForm.manual_execution_enabled} onChange={setSa("manual_execution_enabled")} />
         </Field>
@@ -30,7 +30,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
         </Field>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2.5">
         <Field label="Broker Pending">
           <Toggle value={saForm.broker_pending_order_mode} onChange={setSa("broker_pending_order_mode")} />
         </Field>
@@ -39,7 +39,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
         </Field>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2.5">
         <Field label="Draw Entry/SL/TP">
           <Toggle value={saForm.draw_entry_sl_tp_lines} onChange={setSa("draw_entry_sl_tp_lines")} />
         </Field>
@@ -48,7 +48,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
         </Field>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-2.5">
         <Field label="Expiration Timer">
           <Toggle value={saForm.show_expiration_timer} onChange={setSa("show_expiration_timer")} />
         </Field>
@@ -61,7 +61,7 @@ export default function SignalAssistantSettings({ saForm, setSa, Field, NumberIn
         <NumberInput value={saForm.signal_expiration_minutes} onChange={setSa("signal_expiration_minutes")} min={1} />
       </Field>
 
-      <p className="text-[9px] text-white/25 leading-relaxed">
+      <p className="text-[11px] text-white/70 leading-relaxed">
         Virtual Trigger monitors live price and executes when ask/bid reaches entry. Broker Pending places a real MT5 pending order immediately.
         Trade comment: "{saForm.trade_comment || "Flouba Gold HFT"}"
       </p>

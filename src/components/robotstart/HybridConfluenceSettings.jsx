@@ -14,16 +14,16 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-cyan-400 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-cyan-400 font-heading font-bold">
               ⬡ Hybrid Confluence Mode
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               Merges EMA Trend (direction) + EMA Pullback (setup) + SMC Liquidity Sweep (confirmation) into a single high-quality entry. Strategies act as confirmation layers — never separate trades. One controlled recovery only, max 2 positions, no martingale.
             </p>
 
             {/* Trend layer */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Trend Layer</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trend Layer</p>
               <div className="space-y-2.5">
                 <Field label="Timeframe">
                   <SelectInput value={form.hybrid_timeframe} onChange={set("hybrid_timeframe")} options={TIMEFRAMES} />
@@ -54,7 +54,7 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
 
             {/* Pullback layer */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Pullback Layer</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Pullback Layer</p>
               <div className="space-y-2.5">
                 <Field label="Pullback Zone (×ATR)">
                   <NumberInput value={form.hybrid_pullback_zone_atr} onChange={set("hybrid_pullback_zone_atr")} min={0.05} step={0.05} />
@@ -67,7 +67,7 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
 
             {/* SMC layer */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">SMC Confirmation Layer</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">SMC Confirmation Layer</p>
               <div className="space-y-2.5">
                 <Field label="Swing Lookback (bars)">
                   <NumberInput value={form.hybrid_swing_lookback} onChange={set("hybrid_swing_lookback")} min={3} />
@@ -80,7 +80,7 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
 
             {/* Position management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Position Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Position Management</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.hybrid_lot_size} onChange={set("hybrid_lot_size")} min={0.01} step={0.01} />
@@ -120,7 +120,7 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
 
             {/* Risk & filters */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Filters</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Filters</p>
               <div className="space-y-2.5">
                 <Field label="Max Trades / Day">
                   <NumberInput value={form.hybrid_max_trades_per_day} onChange={set("hybrid_max_trades_per_day")} min={1} />
@@ -145,7 +145,7 @@ export default function HybridConfluenceSettings({ visible, form, set, Field, Nu
 
             {/* Scoring weights */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Confluence Scoring</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Confluence Scoring</p>
               <div className="space-y-2.5">
                 <Field label="Min Entry Score">
                   <NumberInput value={form.hybrid_min_score} onChange={set("hybrid_min_score")} min={0} max={100} />

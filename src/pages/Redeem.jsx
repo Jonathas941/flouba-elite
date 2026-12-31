@@ -92,7 +92,7 @@ export default function Redeem() {
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="FE-XXXX-XXXX-XXXX"
-                  className="w-full h-12 px-3 glass rounded-xl text-sm text-white font-mono tracking-[0.15em] placeholder:text-muted-foreground/40 placeholder:font-sans placeholder:tracking-normal focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
+                  className="w-full h-12 px-3 glass rounded-xl text-sm text-white font-mono tracking-[0.15em] placeholder:text-muted-foreground/70 placeholder:font-sans placeholder:tracking-normal focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
                   autoCapitalize="characters"
                   autoCorrect="off"
                   spellCheck={false}
@@ -105,7 +105,7 @@ export default function Redeem() {
               >
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Redeeming…</> : "Redeem Key"}
               </Button>
-              <p className="text-[10px] text-muted-foreground text-center pt-1">
+              <p className="text-[11px] text-muted-foreground text-center pt-1">
                 Each key works once. Don't have a key yet? Contact Flouba Elite to purchase a plan.
               </p>
             </GlassCard>

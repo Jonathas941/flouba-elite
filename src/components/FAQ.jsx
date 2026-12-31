@@ -65,7 +65,7 @@ export default function FAQ() {
         </div>
         <div className="flex-1">
           <p className="font-mono font-bold text-sm text-white tracking-[0.1em]">FAQ</p>
-          <p className="text-[9px] font-mono text-white/35">Frequently asked questions — tap to expand</p>
+          <p className="text-[11px] font-mono text-white/70">Frequently asked questions — tap to expand</p>
         </div>
       </div>
 
@@ -92,7 +92,7 @@ export default function FAQ() {
                     transition={{ duration: 0.2 }}
                     className="overflow-hidden"
                   >
-                    <p className="px-4 pb-3 text-[10px] font-mono text-white/50 leading-relaxed">{item.a}</p>
+                    <p className="px-4 pb-3 text-[11px] font-mono text-white/70 leading-relaxed">{item.a}</p>
                   </motion.div>
                 )}
               </AnimatePresence>

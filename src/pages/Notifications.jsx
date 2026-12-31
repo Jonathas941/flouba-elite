@@ -104,7 +104,7 @@ export default function Notifications() {
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {FILTERS.map((f) => (
               <button key={f.key} onClick={() => setFilter(f.key)}
-                className="px-3 py-1.5 rounded-full text-[10px] font-heading font-bold tracking-widest uppercase whitespace-nowrap transition-all"
+                className="px-3 py-1.5 rounded-full text-[11px] font-heading font-bold tracking-widest uppercase whitespace-nowrap transition-all"
                 style={filter === f.key
                   ? { background: "linear-gradient(90deg, rgba(95,232,255,0.18), rgba(0,180,255,0.12))", color: "#5fe8ff", border: "1px solid rgba(95,232,255,0.45)" }
                   : { background: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.45)", border: "1px solid rgba(255,255,255,0.08)" }}>
@@ -132,14 +132,14 @@ export default function Notifications() {
         ) : filtered.length === 0 ? (
           <GlassCard className="flex flex-col items-center justify-center py-16 gap-3">
             <div className="w-14 h-14 rounded-2xl glass flex items-center justify-center">
-              <Inbox className="w-7 h-7 text-white/30" />
+              <Inbox className="w-7 h-7 text-white/70" />
             </div>
-            <p className="font-heading text-sm tracking-wider text-white/50">No notifications yet</p>
-            <p className="text-[11px] text-white/30 text-center max-w-[220px]">
+            <p className="font-heading text-sm tracking-wider text-white/70">No notifications yet</p>
+            <p className="text-[11px] text-white/70 text-center max-w-[220px]">
               Bot actions, alerts and connection events will appear here in real time.
             </p>
             <button onClick={() => navigate("/")}
-              className="mt-2 px-4 py-2 rounded-xl text-[10px] font-heading tracking-widest text-[#021024]"
+              className="mt-2 px-4 py-2 rounded-xl text-[11px] font-heading tracking-widest text-[#021024]"
               style={{ background: "linear-gradient(90deg, #5fe8ff, #00b4ff)" }}>
               BACK TO DASHBOARD
             </button>
@@ -164,8 +164,8 @@ export default function Notifications() {
                   </div>
                   <div className="flex-1 min-w-0 pr-4">
                     <p className="font-heading text-[12px] font-bold text-white tracking-wide leading-tight">{n.title}</p>
-                    <p className="text-[11px] text-white/55 mt-0.5 leading-snug">{n.message}</p>
-                    <p className="text-[9px] uppercase tracking-widest text-white/30 mt-1.5 font-heading">{timeAgo(n.created_date)}</p>
+                    <p className="text-[11px] text-white/70 mt-0.5 leading-snug">{n.message}</p>
+                    <p className="text-[11px] uppercase tracking-widest text-white/70 mt-1.5 font-heading">{timeAgo(n.created_date)}</p>
                   </div>
                 </motion.div>
               );

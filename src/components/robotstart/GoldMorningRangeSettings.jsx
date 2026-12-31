@@ -12,16 +12,16 @@ export default function GoldMorningRangeSettings({ visible, form, set, Field, Nu
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-amber-400/25 bg-amber-400/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-amber-300 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-amber-300 font-heading font-bold">
               ⌁ Gold Morning Range Breakout
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               XAUUSD morning range breakout. Builds the 08:00–09:30 ET Gold Morning Range, then trades only closed M5 breakouts (09:30–11:00 ET) confirmed by tick volume + ATR. Retest preferred, fixed 1:2 RR, max 1 open, 2 trades/day. No grid, no martingale, no recovery.
             </p>
 
             {/* Core */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Core</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Core</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.gmr_lot_size} onChange={set("gmr_lot_size")} min={0.01} step={0.01} />
@@ -40,7 +40,7 @@ export default function GoldMorningRangeSettings({ visible, form, set, Field, Nu
 
             {/* Breakout protection */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Breakout Protection</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Breakout Protection</p>
               <div className="space-y-2.5">
                 <Field label="SL Buffer (points)">
                   <NumberInput value={form.gmr_sl_buffer_points} onChange={set("gmr_sl_buffer_points")} min={0} />
@@ -59,7 +59,7 @@ export default function GoldMorningRangeSettings({ visible, form, set, Field, Nu
 
             {/* Volume & retest */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Tick Volume & Retest</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Tick Volume & Retest</p>
               <div className="space-y-2.5">
                 <Field label="Volume Filter">
                   <Toggle value={form.gmr_use_volume_filter} onChange={set("gmr_use_volume_filter")} />
@@ -78,7 +78,7 @@ export default function GoldMorningRangeSettings({ visible, form, set, Field, Nu
 
             {/* Volatility & news */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Volatility & News</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Volatility & News</p>
               <div className="space-y-2.5">
                 <Field label="ATR Filter">
                   <Toggle value={form.gmr_use_atr_filter} onChange={set("gmr_use_atr_filter")} />
@@ -97,7 +97,7 @@ export default function GoldMorningRangeSettings({ visible, form, set, Field, Nu
 
             {/* Trade management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Trade Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trade Management</p>
               <div className="space-y-2.5">
                 <Field label="Break-Even at 1R">
                   <Toggle value={form.gmr_use_break_even} onChange={set("gmr_use_break_even")} />
@@ -110,7 +110,7 @@ export default function GoldMorningRangeSettings({ visible, form, set, Field, Nu
 
             {/* Risk & filters */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Filters</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Filters</p>
               <div className="space-y-2.5">
                 <Field label="Max Spread (points)">
                   <NumberInput value={form.gmr_max_spread_points} onChange={set("gmr_max_spread_points")} min={1} />

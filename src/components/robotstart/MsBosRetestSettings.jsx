@@ -16,16 +16,16 @@ export default function MsBosRetestSettings({ visible, form, set, Field, NumberI
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-violet-500/25 bg-violet-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-violet-300 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-violet-300 font-heading font-bold">
               ⌖ Market Structure BOS Retest Scalper
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               Pure price-action: H1 structure → M5 Break of Structure → retest the broken level → confirmation candle → entry. Fixed 1:2 RR, stop off the confirmation candle. No indicators, no grid, no martingale, no recovery.
             </p>
 
             {/* Timeframes */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Timeframes</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Timeframes</p>
               <div className="space-y-2.5">
                 <Field label="Higher TF (Structure)">
                   <SelectInput value={form.ms_htf_timeframe} onChange={set("ms_htf_timeframe")} options={HTF} />
@@ -44,7 +44,7 @@ export default function MsBosRetestSettings({ visible, form, set, Field, NumberI
 
             {/* Entry / retest */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Entry & Retest</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Entry & Retest</p>
               <div className="space-y-2.5">
                 <Field label="Require Confirmation">
                   <Toggle value={form.ms_require_confirmation} onChange={set("ms_require_confirmation")} />
@@ -57,7 +57,7 @@ export default function MsBosRetestSettings({ visible, form, set, Field, NumberI
 
             {/* Risk management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk Management</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.ms_lot_size} onChange={set("ms_lot_size")} min={0.01} step={0.01} />
@@ -79,7 +79,7 @@ export default function MsBosRetestSettings({ visible, form, set, Field, NumberI
 
             {/* Trade management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Trade Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trade Management</p>
               <div className="space-y-2.5">
                 <Field label="Break-Even at 1R">
                   <Toggle value={form.ms_use_break_even} onChange={set("ms_use_break_even")} />
@@ -92,7 +92,7 @@ export default function MsBosRetestSettings({ visible, form, set, Field, NumberI
 
             {/* Risk & filters */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Filters</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Filters</p>
               <div className="space-y-2.5">
                 <Field label="Max Spread (points)">
                   <NumberInput value={form.ms_max_spread_points} onChange={set("ms_max_spread_points")} min={1} />

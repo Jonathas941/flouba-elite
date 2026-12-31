@@ -20,7 +20,7 @@ function CheckRow({ label, detail, status }) {
       <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${s.color}`} />
       <div className="min-w-0">
         <p className="font-heading text-xs font-bold text-white">{label}</p>
-        <p className="text-[10px] text-white/40 leading-relaxed">{detail}</p>
+        <p className="text-[11px] text-white/70 leading-relaxed">{detail}</p>
       </div>
     </div>
   );
@@ -130,10 +130,10 @@ export default function SystemHealthCheck() {
             <Activity className="w-4 h-4 text-red-400" />
           </div>
           <div>
-            <p className={`font-heading text-xs font-black uppercase tracking-wider ${checks ? overallColor : "text-white/30"}`}>
+            <p className={`font-heading text-xs font-black uppercase tracking-wider ${checks ? overallColor : "text-white/70"}`}>
               {checks ? overallLabel : "Running checks…"}
             </p>
-            {lastRun && <p className="text-[9px] text-white/25">Last run {lastRun.toLocaleTimeString()}</p>}
+            {lastRun && <p className="text-[11px] text-white/70">Last run {lastRun.toLocaleTimeString()}</p>}
           </div>
         </div>
         <motion.button
@@ -142,7 +142,7 @@ export default function SystemHealthCheck() {
           disabled={running}
           className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center disabled:opacity-40"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-white/50 ${running ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-white/70 ${running ? "animate-spin" : ""}`} />
         </motion.button>
       </GlassCard>
 

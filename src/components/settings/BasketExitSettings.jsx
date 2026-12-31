@@ -70,7 +70,7 @@ export default function BasketExitSettings({ settings }) {
 
   return (
     <GlassCard>
-      <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Basket Equity Take Profit</p>
+      <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Basket Equity Take Profit</p>
 
       <ToggleRow
         label="Basket Close"
@@ -97,19 +97,19 @@ export default function BasketExitSettings({ settings }) {
       </div>
 
       <div className="mt-3 p-3 rounded-xl bg-[#F5C542]/5 border border-[#F5C542]/20">
-        <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Auto Calculator</p>
+        <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Auto Calculator</p>
         <p className="font-heading text-xl text-[#F5C542] neon-text-green mt-1">
           {balance ? `$${target.toFixed(2)}` : "—"}
         </p>
-        <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+        <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
           {balance
             ? `Balance $${balance.toFixed(2)} × ${pct}% = $${((balance * pct) / 100).toFixed(2)}, held between $${min} and $${max}.`
             : "Live balance unavailable — connect the EA to calculate the target."}
         </p>
       </div>
 
-      <div className="mt-3 p-3 rounded-xl bg-white/3 border border-white/5">
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+      <div className="mt-3 p-3 rounded-xl bg-white/5 border border-white/5">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
           When the basket's combined floating profit reaches the target, every position is closed in one
           command. The target is re-read each cycle, so it follows the balance as the account grows.
         </p>

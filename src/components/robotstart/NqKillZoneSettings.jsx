@@ -12,16 +12,16 @@ export default function NqKillZoneSettings({ visible, form, set, Field, NumberIn
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-indigo-300 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-indigo-300 font-heading font-bold">
               ⌁ NQ London Kill Zone Breakout
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               London Kill Zone range breakout on NQ / NAS100. Builds the 03:00–09:30 ET range, then trades closed-candle breakouts only between 09:30 and 11:00 ET. Fixed 1:2 RR, one BUY + one SELL max per day. No grid, no martingale, no recovery.
             </p>
 
             {/* Core */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Core</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Core</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.nqkz_lot_size} onChange={set("nqkz_lot_size")} min={0.01} step={0.01} />
@@ -40,7 +40,7 @@ export default function NqKillZoneSettings({ visible, form, set, Field, NumberIn
 
             {/* Breakout protection */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Breakout Protection</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Breakout Protection</p>
               <div className="space-y-2.5">
                 <Field label="SL Buffer (points)">
                   <NumberInput value={form.nqkz_sl_buffer_points} onChange={set("nqkz_sl_buffer_points")} min={0} />
@@ -65,7 +65,7 @@ export default function NqKillZoneSettings({ visible, form, set, Field, NumberIn
 
             {/* Volatility filter */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Volatility Filter</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Volatility Filter</p>
               <div className="space-y-2.5">
                 <Field label="Use ATR Filter">
                   <Toggle value={form.nqkz_use_atr_filter} onChange={set("nqkz_use_atr_filter")} />
@@ -81,7 +81,7 @@ export default function NqKillZoneSettings({ visible, form, set, Field, NumberIn
 
             {/* Trade management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Trade Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trade Management</p>
               <div className="space-y-2.5">
                 <Field label="Break-Even at 1R">
                   <Toggle value={form.nqkz_use_break_even} onChange={set("nqkz_use_break_even")} />
@@ -94,7 +94,7 @@ export default function NqKillZoneSettings({ visible, form, set, Field, NumberIn
 
             {/* Risk & filters */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Filters</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Filters</p>
               <div className="space-y-2.5">
                 <Field label="Max Spread (points)">
                   <NumberInput value={form.nqkz_max_spread_points} onChange={set("nqkz_max_spread_points")} min={1} />

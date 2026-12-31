@@ -6,7 +6,7 @@ const TIMEFRAMES = ["M15", "H1"];
 
 function PhaseLabel({ icon, children }) {
   return (
-    <p className="text-[8px] uppercase tracking-[0.25em] text-white/25 font-heading mb-2">
+    <p className="text-[11px] uppercase tracking-[0.12em] text-white/70 font-heading mb-2">
       {icon} {children}
     </p>
   );
@@ -31,10 +31,10 @@ export default function HedgeScalperSettings({
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-indigo-400 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-indigo-400 font-heading font-bold">
               ⚡ Hedge Scalper (Multi-Phase)
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed">
+            <p className="text-[11px] text-white/70 leading-relaxed">
               Six-phase cycle: open with trend → close winners → hedge losers → scalp over hedge
               → reduce drawdown → prioritize best pairs. Repeats automatically.
             </p>
@@ -68,7 +68,7 @@ export default function HedgeScalperSettings({
                   </>
                 )}
               </div>
-              <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+              <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                 Opens positions in the direction of the HTF trend. When the market moves against
                 the entry, the EA transitions to hedging (Phase 3).
               </p>
@@ -106,7 +106,7 @@ export default function HedgeScalperSettings({
                   />
                 </Field>
               </div>
-              <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+              <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                 If the prediction was right and the trade is profitable, the EA closes it at TP.
                 When enabled, the winning leg is also closed the moment the losing leg hits SL.
               </p>
@@ -131,7 +131,7 @@ export default function HedgeScalperSettings({
                   />
                 </Field>
               </div>
-              <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+              <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                 When price moves against the entry by this many pips, the EA starts hedging. Same
                 Pair opens an opposite position on the same symbol; Cross Pair hedges with a
                 correlated pair; Both uses either depending on correlation strength.
@@ -158,7 +158,7 @@ export default function HedgeScalperSettings({
                   </Field>
                 )}
               </div>
-              <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+              <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                 While hedging is active, the EA takes advantage of small market movements by
                 scalping for quick pip gains alongside the hedge positions.
               </p>
@@ -184,7 +184,7 @@ export default function HedgeScalperSettings({
                   </Field>
                 )}
               </div>
-              <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+              <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                 When the EA makes profit, it starts clearing drawdown by closing losing orders one
                 by one. Ratio = pips of profit needed to close one losing order.
               </p>
@@ -219,7 +219,7 @@ export default function HedgeScalperSettings({
                   </>
                 )}
               </div>
-              <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+              <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                 Automatically trades more on profitable pairs and less on losing pairs based on
                 recent performance over the lookback window.
               </p>

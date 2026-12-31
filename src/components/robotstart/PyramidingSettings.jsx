@@ -49,14 +49,14 @@ export default function PyramidingSettings({ form, set, Field, NumberInput, Sele
               <Field label="Min Trailing Distance ($)">
                 <NumberInput value={form.trailing_tp_min_distance_usd} onChange={set("trailing_tp_min_distance_usd")} min={0.1} step={0.1} />
               </Field>
-              <p className="text-[9px] text-white/25 leading-relaxed">
+              <p className="text-[11px] text-white/70 leading-relaxed">
                 Distance shrinks from ${form.trailing_tp_distance_usd} to ${form.trailing_tp_min_distance_usd} as profit grows — locks in more of the trend.
               </p>
             </>
           )}
         </>
       )}
-      <p className="text-[9px] text-white/25 leading-relaxed">
+      <p className="text-[11px] text-white/70 leading-relaxed">
         Pyramiding scales into the trend by adding positions every ${form.pyramiding_step_usd} of favorable price movement. Trailing TP dynamically follows price once floating profit reaches ${form.trailing_trigger_usd}.
       </p>
     </div>

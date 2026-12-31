@@ -133,7 +133,7 @@ export default function Risk() {
           <Skull className="w-5 h-5 text-[#FF3131] flex-shrink-0" />
           <div>
             <p className="font-heading font-bold text-sm text-[#FF3131]">ACCOUNT KILLED</p>
-            <p className="text-[10px] text-white/60">All trading is halted. Press Resume to reactivate.</p>
+            <p className="text-[11px] text-white/60">All trading is halted. Press Resume to reactivate.</p>
           </div>
         </motion.div>
       )}
@@ -143,27 +143,27 @@ export default function Risk() {
         <GlassCard>
           <div className="flex items-center gap-2 mb-3">
             <Shield className="w-4 h-4 text-[#F5C542]" />
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Today's Risk Status</p>
+            <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Today's Risk Status</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[8px] uppercase tracking-widest text-white/40">Status</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70">Status</p>
               <p className={`text-sm font-bold ${killed ? "text-[#FF3131]" : "text-[#F5C542]"}`}>
                 {killed ? "KILLED" : "ACTIVE"}
               </p>
             </div>
             <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[8px] uppercase tracking-widest text-white/40">Daily P&L</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70">Daily P&L</p>
               <p className="text-sm font-bold text-white">
                 {status?.daily_pnl != null ? `$${Number(status.daily_pnl).toFixed(2)}` : "--"}
               </p>
             </div>
             <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[8px] uppercase tracking-widest text-white/40">Open Trades</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70">Open Trades</p>
               <p className="text-sm font-bold text-white">{status?.open_trades ?? "--"}</p>
             </div>
             <div className="text-center p-2 rounded-lg bg-white/5">
-              <p className="text-[8px] uppercase tracking-widest text-white/40">Trades Today</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70">Trades Today</p>
               <p className="text-sm font-bold text-white">{status?.trades_today ?? "--"}</p>
             </div>
           </div>
@@ -171,7 +171,7 @@ export default function Risk() {
 
         {/* Risk Limits */}
         <GlassCard className="grid grid-cols-2 gap-3">
-          <p className="col-span-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1">Risk Limits</p>
+          <p className="col-span-2 text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-1">Risk Limits</p>
           {num("daily_loss_limit", "Daily Loss Limit ($)")}
           {num("daily_profit_target", "Daily Profit Target ($)")}
           {num("max_daily_drawdown", "Max Daily Drawdown (%)")}
@@ -186,7 +186,7 @@ export default function Risk() {
 
         {/* Kill Switch */}
         <GlassCard>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Emergency Controls</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">Emergency Controls</p>
           
           {!confirmKill ? (
             <Button

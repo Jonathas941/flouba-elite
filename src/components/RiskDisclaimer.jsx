@@ -21,7 +21,7 @@ export default function RiskDisclaimer() {
       >
         <div className="flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span className="text-[10px] uppercase tracking-widest font-heading font-bold text-amber-400">
+          <span className="text-[11px] uppercase tracking-widest font-heading font-bold text-amber-400">
             Risk Disclosure
           </span>
         </div>
@@ -37,7 +37,7 @@ export default function RiskDisclaimer() {
           >
             <ul className="px-4 pb-4 space-y-2">
               {POINTS.map((p) => (
-                <li key={p} className="text-[10px] text-white/50 leading-relaxed">
+                <li key={p} className="text-[11px] text-white/70 leading-relaxed">
                   {p}
                 </li>
               ))}

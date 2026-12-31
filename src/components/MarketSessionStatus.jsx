@@ -17,7 +17,7 @@ function QualityBar({ score, max, minRequired }) {
           transition={{ duration: 0.4 }}
         />
       </div>
-      <span className={`text-[10px] font-heading font-bold ${passed ? "text-green-400" : "text-amber-400"}`}>
+      <span className={`text-[11px] font-heading font-bold ${passed ? "text-green-400" : "text-amber-400"}`}>
         {score ?? "--"}/{max}
       </span>
     </div>
@@ -66,7 +66,7 @@ export default function MarketSessionStatus() {
         style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="w-4 h-4 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
-        <p className="text-[10px] text-white/40 font-heading uppercase tracking-widest">
+        <p className="text-[11px] text-white/70 font-heading uppercase tracking-widest">
           Loading session status…
         </p>
       </div>
@@ -79,7 +79,7 @@ export default function MarketSessionStatus() {
   const isClosed = !session;
   const unavailable = status.session_label === "SESSION UNAVAILABLE";
 
-  const accent = unavailable ? "text-white/40" : isAsian ? "text-violet-400" : isNY ? "text-green-400" : "text-red-400";
+  const accent = unavailable ? "text-white/70" : isAsian ? "text-violet-400" : isNY ? "text-green-400" : "text-red-400";
   const accentBg = unavailable ? "bg-white/5 border-white/10" : isAsian ? "bg-violet-500/10 border-violet-500/30" : isNY ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30";
   const accentDot = unavailable ? "bg-white/30" : isAsian ? "bg-violet-400" : isNY ? "bg-green-400" : "bg-red-400";
 
@@ -92,11 +92,11 @@ export default function MarketSessionStatus() {
       <div className="px-4 py-3 flex items-center justify-between border-b border-white/5">
         <div className="flex items-center gap-2">
           <Globe className="w-4 h-4 text-red-400" />
-          <p className="text-[10px] uppercase tracking-[0.25em] text-white/40 font-heading">
+          <p className="text-[11px] uppercase tracking-[0.12em] text-white/70 font-heading">
             Trading Session
           </p>
         </div>
-        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-heading font-bold uppercase tracking-wider ${accentBg}`}>
+        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-heading font-bold uppercase tracking-wider ${accentBg}`}>
           <motion.div
             className={`w-1.5 h-1.5 rounded-full ${accentDot}`}
             animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
@@ -131,31 +131,31 @@ export default function MarketSessionStatus() {
             <div className="flex items-center gap-2">
               <Timer className="w-4 h-4 text-red-400" />
               <div>
-                <p className="text-[9px] uppercase tracking-wider text-white/40 font-heading">Next Market Open</p>
-                <p className="text-[10px] text-white/60 font-heading">{countdown.label} Session</p>
+                <p className="text-[11px] uppercase tracking-wider text-white/70 font-heading">Next Market Open</p>
+                <p className="text-[11px] text-white/60 font-heading">{countdown.label} Session</p>
               </div>
             </div>
             <div className="flex items-center gap-0.5 font-heading font-black text-red-400">
               <span className="text-lg tabular-nums">{String(countdown.h).padStart(2, "0")}</span>
-              <span className="text-[9px] text-white/30 mx-0.5">h</span>
+              <span className="text-[11px] text-white/70 mx-0.5">h</span>
               <span className="text-lg tabular-nums">{String(countdown.m).padStart(2, "0")}</span>
-              <span className="text-[9px] text-white/30 mx-0.5">m</span>
+              <span className="text-[11px] text-white/70 mx-0.5">m</span>
               <span className="text-lg tabular-nums">{String(countdown.s).padStart(2, "0")}</span>
-              <span className="text-[9px] text-white/30 ml-0.5">s</span>
+              <span className="text-[11px] text-white/70 ml-0.5">s</span>
             </div>
           </motion.div>
         )}
 
         {/* ET time + market status */}
         <div className="flex items-center justify-between">
-          <span className="text-[10px] uppercase tracking-wider text-white/30">ET Time</span>
+          <span className="text-[11px] uppercase tracking-wider text-white/70">ET Time</span>
           <span className="text-xs text-white/60 font-heading">
             {status.et_day} {status.et_time}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-[10px] uppercase tracking-wider text-white/30">Market</span>
+          <span className="text-[11px] uppercase tracking-wider text-white/70">Market</span>
           <span className={`text-xs font-heading font-bold ${status.market_open ? "text-green-400" : "text-red-400"}`}>
             {status.market_open ? "OPEN" : "CLOSED"}
           </span>
@@ -165,18 +165,18 @@ export default function MarketSessionStatus() {
         {status.in_rollover && (
           <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20">
             <AlertTriangle className="w-3 h-3 text-amber-400" />
-            <span className="text-[9px] text-amber-400 font-heading uppercase tracking-wider">Rollover Blackout Active</span>
+            <span className="text-[11px] text-amber-400 font-heading uppercase tracking-wider">Rollover Blackout Active</span>
           </div>
         )}
 
         {/* Active pair + pair status */}
         {status.active_pair && (
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-white/30">Pair</span>
+            <span className="text-[11px] uppercase tracking-wider text-white/70">Pair</span>
             <div className="text-right">
               <p className="text-xs text-white font-heading font-bold">{status.active_pair}</p>
               {status.pair_status && status.pair_status !== "N/A" && (
-                <p className={`text-[9px] font-heading ${
+                <p className={`text-[11px] font-heading ${
                   status.pair_status === "Allowed" ? "text-green-400" : "text-amber-400"
                 }`}>
                   {status.pair_status}
@@ -189,8 +189,8 @@ export default function MarketSessionStatus() {
         {/* Allowed pairs for active session */}
         {session && status.allowed_pairs?.length > 0 && (
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-white/30">Allowed Pairs</span>
-            <span className="text-[10px] text-white/50 font-heading text-right max-w-[60%]">
+            <span className="text-[11px] uppercase tracking-wider text-white/70">Allowed Pairs</span>
+            <span className="text-[11px] text-white/70 font-heading text-right max-w-[60%]">
               {status.allowed_pairs.join(" · ")}
             </span>
           </div>
@@ -200,8 +200,8 @@ export default function MarketSessionStatus() {
         {status.spread != null && (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Crosshair className="w-3 h-3 text-white/30" />
-              <span className="text-[10px] uppercase tracking-wider text-white/30">Spread</span>
+              <Crosshair className="w-3 h-3 text-white/70" />
+              <span className="text-[11px] uppercase tracking-wider text-white/70">Spread</span>
             </div>
             <span className={`text-xs font-heading font-bold ${status.spread > 5 ? "text-amber-400" : "text-white/70"}`}>
               {status.spread} pips
@@ -212,7 +212,7 @@ export default function MarketSessionStatus() {
         {/* ATR */}
         {status.atr != null && (
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-white/30">ATR</span>
+            <span className="text-[11px] uppercase tracking-wider text-white/70">ATR</span>
             <span className="text-xs text-white/60 font-heading">{status.atr.toFixed(2)}</span>
           </div>
         )}
@@ -222,10 +222,10 @@ export default function MarketSessionStatus() {
           <div className="space-y-1.5 pt-1">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Activity className="w-3 h-3 text-white/30" />
-                <span className="text-[10px] uppercase tracking-wider text-white/30">Quality Score</span>
+                <Activity className="w-3 h-3 text-white/70" />
+                <span className="text-[11px] uppercase tracking-wider text-white/70">Quality Score</span>
               </div>
-              <span className="text-[9px] text-white/30 font-heading">
+              <span className="text-[11px] text-white/70 font-heading">
                 min {status.min_quality_score}
               </span>
             </div>
@@ -240,8 +240,8 @@ export default function MarketSessionStatus() {
         {/* Session risk multiplier */}
         {session && (
           <div className="flex items-center justify-between pt-1 border-t border-white/5">
-            <span className="text-[10px] uppercase tracking-wider text-white/30">Risk Multiplier</span>
-            <span className="text-[10px] text-white/50 font-heading">
+            <span className="text-[11px] uppercase tracking-wider text-white/70">Risk Multiplier</span>
+            <span className="text-[11px] text-white/70 font-heading">
               ×{status.session_risk_multiplier}
             </span>
           </div>
@@ -253,18 +253,18 @@ export default function MarketSessionStatus() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Moon className="w-3 h-3 text-violet-400/60" />
-                <span className="text-[10px] uppercase tracking-wider text-white/30">Asian</span>
+                <span className="text-[11px] uppercase tracking-wider text-white/70">Asian</span>
               </div>
-              <span className="text-[9px] text-white/40 font-heading">{status.asian_session_window}</span>
+              <span className="text-[11px] text-white/70 font-heading">{status.asian_session_window}</span>
             </div>
           )}
           {status.ny_session_window && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Sun className="w-3 h-3 text-green-400/60" />
-                <span className="text-[10px] uppercase tracking-wider text-white/30">NY</span>
+                <span className="text-[11px] uppercase tracking-wider text-white/70">NY</span>
               </div>
-              <span className="text-[9px] text-white/40 font-heading">{status.ny_session_window}</span>
+              <span className="text-[11px] text-white/70 font-heading">{status.ny_session_window}</span>
             </div>
           )}
         </div>
@@ -272,7 +272,7 @@ export default function MarketSessionStatus() {
         {/* Block reason */}
         {!status.allowed && status.reason && (
           <div className="pt-2 border-t border-white/5">
-            <p className="text-[10px] text-amber-300/70 leading-relaxed">{status.reason}</p>
+            <p className="text-[11px] text-amber-300/70 leading-relaxed">{status.reason}</p>
           </div>
         )}
       </div>

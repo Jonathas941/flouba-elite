@@ -90,7 +90,7 @@ export default function Account() {
       {!deleteConfirm ? (
         <button
           onClick={() => setDeleteConfirm(true)}
-          className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 text-white/25 font-heading tracking-widest text-xs hover:text-red-400 transition-colors"
+          className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 text-white/70 font-heading tracking-widest text-xs hover:text-red-400 transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" /> DELETE ACCOUNT
         </button>

@@ -14,16 +14,16 @@ export default function SwingPullbackSettings({ visible, form, set, Field, Numbe
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-emerald-400 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-400 font-heading font-bold">
               ↯ Swing Trend Pullback Continuation 2026
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               Trend-following pullback engine. Waits for EMA 20/50 alignment, a pullback into the EMA 20 zone, then a closed-candle engulfing confirmation. ATR-based SL, minimum 1:2 RR. No grid, no martingale.
             </p>
 
             {/* Indicators */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Indicators</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Indicators</p>
               <div className="space-y-2.5">
                 <Field label="Timeframe">
                   <SelectInput value={form.swing_timeframe} onChange={set("swing_timeframe")} options={TIMEFRAMES} />
@@ -51,7 +51,7 @@ export default function SwingPullbackSettings({ visible, form, set, Field, Numbe
 
             {/* Risk */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk Management</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.swing_lot_size} onChange={set("swing_lot_size")} min={0.01} step={0.01} />
@@ -82,7 +82,7 @@ export default function SwingPullbackSettings({ visible, form, set, Field, Numbe
 
             {/* Position management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Position Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Position Management</p>
               <div className="space-y-2.5">
                 <Field label="Break-Even at 1R">
                   <Toggle value={form.swing_use_break_even} onChange={set("swing_use_break_even")} />

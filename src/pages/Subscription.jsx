@@ -39,7 +39,7 @@ export default function Subscription() {
                   </div>
                   <div>
                     <h3 className="font-heading text-lg text-white">{p.plan}</h3>
-                    {p.popular && <span className="text-[10px] uppercase tracking-widest text-red-400">Most Popular</span>}
+                    {p.popular && <span className="text-[11px] uppercase tracking-widest text-red-400">Most Popular</span>}
                   </div>
                 </div>
                 <div className="text-right">

@@ -12,16 +12,16 @@ export default function EmaTrendRecoverySettings({ visible, form, set, Field, Nu
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-amber-400 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-amber-400 font-heading font-bold">
               ↯ EMA Trend Progressive Recovery
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               Controlled trend-following recovery. One initial entry on EMA 6/25 alignment + pullback confirmation, then a single capped recovery position only while the EMA trend stays valid. ATR emergency SL, basket TP, equity stop. No unlimited grid, no martingale.
             </p>
 
             {/* Indicators */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Indicators</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Indicators</p>
               <div className="space-y-2.5">
                 <Field label="EMA Fast">
                   <NumberInput value={form.tpr_ema_fast} onChange={set("tpr_ema_fast")} min={2} />
@@ -43,7 +43,7 @@ export default function EmaTrendRecoverySettings({ visible, form, set, Field, Nu
 
             {/* Recovery */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Progressive Recovery</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Progressive Recovery</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.tpr_lot_size} onChange={set("tpr_lot_size")} min={0.01} step={0.01} />
@@ -77,7 +77,7 @@ export default function EmaTrendRecoverySettings({ visible, form, set, Field, Nu
 
             {/* Risk & Protection */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Protection</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Protection</p>
               <div className="space-y-2.5">
                 <Field label="Equity Stop (%)">
                   <NumberInput value={form.tpr_equity_stop_pct} onChange={set("tpr_equity_stop_pct")} min={0.1} step={0.1} />

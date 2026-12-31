@@ -12,16 +12,16 @@ export default function OrderflowOpeningRangeSettings({ visible, form, set, Fiel
           className="overflow-hidden"
         >
           <div className="rounded-2xl border border-fuchsia-500/25 bg-fuchsia-500/5 px-4 py-4 space-y-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-fuchsia-300 font-heading font-bold">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-fuchsia-300 font-heading font-bold">
               ⌁ Orderflow Opening Range Breakout
             </p>
-            <p className="text-[9px] text-white/25 leading-relaxed -mt-2">
+            <p className="text-[11px] text-white/70 leading-relaxed -mt-2">
               Builds the 09:30–10:00 ET opening range, then trades only closed-candle breakouts (10:00–11:00 ET) confirmed by order-flow / volume participation. Prefers a retest. Fixed 1:2 RR, max 1 open, 2 trades/day. No grid, no martingale, no recovery.
             </p>
 
             {/* Core */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Core</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Core</p>
               <div className="space-y-2.5">
                 <Field label="Lot Size">
                   <NumberInput value={form.ofor_lot_size} onChange={set("ofor_lot_size")} min={0.01} step={0.01} />
@@ -40,7 +40,7 @@ export default function OrderflowOpeningRangeSettings({ visible, form, set, Fiel
 
             {/* Breakout protection */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Breakout Protection</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Breakout Protection</p>
               <div className="space-y-2.5">
                 <Field label="SL Buffer (points)">
                   <NumberInput value={form.ofor_sl_buffer_points} onChange={set("ofor_sl_buffer_points")} min={0} />
@@ -65,7 +65,7 @@ export default function OrderflowOpeningRangeSettings({ visible, form, set, Fiel
 
             {/* Order-flow & retest */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Order-Flow & Retest</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Order-Flow & Retest</p>
               <div className="space-y-2.5">
                 <Field label="Order-Flow Filter">
                   <Toggle value={form.ofor_use_orderflow_filter} onChange={set("ofor_use_orderflow_filter")} />
@@ -84,7 +84,7 @@ export default function OrderflowOpeningRangeSettings({ visible, form, set, Fiel
 
             {/* Volatility filter */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Volatility Filter</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Volatility Filter</p>
               <div className="space-y-2.5">
                 <Field label="Use ATR Filter">
                   <Toggle value={form.ofor_use_atr_filter} onChange={set("ofor_use_atr_filter")} />
@@ -100,7 +100,7 @@ export default function OrderflowOpeningRangeSettings({ visible, form, set, Fiel
 
             {/* Trade management */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Trade Management</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Trade Management</p>
               <div className="space-y-2.5">
                 <Field label="Break-Even at 1R">
                   <Toggle value={form.ofor_use_break_even} onChange={set("ofor_use_break_even")} />
@@ -113,7 +113,7 @@ export default function OrderflowOpeningRangeSettings({ visible, form, set, Fiel
 
             {/* Risk & filters */}
             <div>
-              <p className="text-[8px] uppercase tracking-widest text-white/25 font-heading mb-2">Risk & Filters</p>
+              <p className="text-[11px] uppercase tracking-widest text-white/70 font-heading mb-2">Risk & Filters</p>
               <div className="space-y-2.5">
                 <Field label="Max Spread (points)">
                   <NumberInput value={form.ofor_max_spread_points} onChange={set("ofor_max_spread_points")} min={1} />

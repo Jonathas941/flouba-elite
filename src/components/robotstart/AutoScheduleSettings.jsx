@@ -7,7 +7,7 @@ export default function AutoScheduleSettings({ form, set, Field, Toggle }) {
     <div className="rounded-2xl border border-purple-500/25 bg-purple-500/5 px-4 py-4 space-y-2.5">
       <div className="flex items-center gap-2 mb-1">
         <Calendar className="w-3.5 h-3.5 text-purple-400" />
-        <p className="text-[9px] uppercase tracking-[0.25em] text-purple-400 font-heading font-bold">
+        <p className="text-[11px] uppercase tracking-[0.12em] text-purple-400 font-heading font-bold">
           📅 Auto Schedule
         </p>
       </div>
@@ -34,7 +34,7 @@ export default function AutoScheduleSettings({ form, set, Field, Toggle }) {
                 className="w-24 text-right px-2 py-1.5 rounded-lg font-heading font-bold text-xs text-white bg-white/5 border border-white/10 focus:border-purple-500/40 focus:outline-none"
               />
             </Field>
-            <p className="text-[9px] text-white/25 leading-relaxed mt-1">
+            <p className="text-[11px] text-white/70 leading-relaxed mt-1">
               Robot auto-launches at this time (America/Detroit) if not already running.
             </p>
           </motion.div>
@@ -51,7 +51,7 @@ export default function AutoScheduleSettings({ form, set, Field, Toggle }) {
         </div>
       </Field>
 
-      <p className="text-[9px] text-white/25 leading-relaxed">
+      <p className="text-[11px] text-white/70 leading-relaxed">
         Auto-stops the robot when daily profit target (${form.daily_profit_target}) or loss limit
         (${form.daily_loss_limit}) is reached. A background monitor checks every 5 minutes.
       </p>

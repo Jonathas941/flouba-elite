@@ -65,10 +65,10 @@ export default function RedLineSettingsPanel() {
     <GlassCard>
       <div className="flex items-center justify-between mb-2">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Red Line SMA50 M1</p>
-          <p className="text-[10px] text-white/35">Primary direction filter for XAU</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Red Line SMA50 M1</p>
+          <p className="text-[11px] text-white/70">Primary direction filter for XAU</p>
         </div>
-        <span className="text-[9px] font-heading tracking-widest px-2 py-1 rounded-full"
+        <span className="text-[11px] font-heading tracking-widest px-2 py-1 rounded-full"
           style={rec.enabled !== false
             ? { color: "#F5C542", background: "rgba(245,197,66,0.1)" }
             : { color: "rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.05)" }}>
@@ -109,13 +109,13 @@ export default function RedLineSettingsPanel() {
       </div>
 
       <div className="rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
-        <p className="text-[9px] uppercase tracking-[0.15em] text-white/35 mb-1">Last decision</p>
+        <p className="text-[11px] uppercase tracking-[0.15em] text-white/70 mb-1">Last decision</p>
         <p className="text-[11px] font-heading font-bold"
           style={{ color: rec.last_decision === "BUY" ? "#F5C542" : rec.last_decision === "SELL" ? "#FF3131" : "rgba(255,255,255,0.55)" }}>
           {rec.last_decision || "NO TRADE"}
         </p>
-        <p className="text-[10px] text-white/45 mt-0.5 leading-relaxed">{rec.last_reason || "No decision logged yet."}</p>
-        <div className="flex flex-wrap gap-3 mt-2 text-[10px] font-mono text-white/45">
+        <p className="text-[11px] text-white/70 mt-0.5 leading-relaxed">{rec.last_reason || "No decision logged yet."}</p>
+        <div className="flex flex-wrap gap-3 mt-2 text-[11px] font-mono text-white/70">
           <span>M1 close: {rec.last_m1_close != null ? Number(rec.last_m1_close).toFixed(2) : "--"}</span>
           <span>SMA50: {rec.last_sma_50_m1 != null ? Number(rec.last_sma_50_m1).toFixed(2) : "--"}</span>
           <span>Bid: {rec.last_bid != null ? Number(rec.last_bid).toFixed(2) : "--"}</span>
@@ -125,7 +125,7 @@ export default function RedLineSettingsPanel() {
       {dataMissing && (
         <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,204,66,0.07)", border: "1px solid rgba(255,204,66,0.28)" }}>
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[10px] text-amber-200/80 leading-relaxed">
+          <p className="text-[11px] text-amber-200/80 leading-relaxed">
             Waiting for SMA50 M1 data from EA. Until it sends them the red line filter stays inactive and the trend logic decides.
           </p>
         </div>

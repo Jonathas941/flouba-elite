@@ -10,7 +10,7 @@ export default function CollapsibleSection({ title, defaultOpen = false, accent 
     : accent === "purple" ? "text-purple-400"
     : accent === "green" ? "text-[#F5C542]"
     : accent === "gold" ? "text-[#FFCC42]"
-    : "text-white/45";
+    : "text-white/70";
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
       <button
@@ -18,11 +18,11 @@ export default function CollapsibleSection({ title, defaultOpen = false, accent 
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-4 py-3"
       >
-        <span className={`text-[10px] uppercase tracking-[0.25em] font-heading font-bold ${accentClass}`}>
+        <span className={`text-[11px] uppercase tracking-[0.12em] font-heading font-bold ${accentClass}`}>
           {title}
         </span>
         <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
-          <ChevronDown className="w-3.5 h-3.5 text-white/30" />
+          <ChevronDown className="w-3.5 h-3.5 text-white/70" />
         </motion.div>
       </button>
       <AnimatePresence initial={false}>

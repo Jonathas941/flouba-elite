@@ -5,7 +5,7 @@ import MobileSelect from "@/components/MobileSelect";
 export function Field({ label, children }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[10px] text-white/50 font-heading uppercase tracking-wider shrink-0 w-40">{label}</span>
+      <span className="text-[11px] text-white/70 font-heading uppercase tracking-wider shrink-0 w-40">{label}</span>
       {children}
     </div>
   );

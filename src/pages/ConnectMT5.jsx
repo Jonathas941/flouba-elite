@@ -444,7 +444,7 @@ export default function ConnectMT5() {
         {/* ── 2. BROKER SELECTION ── */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
           <GlassCard className="space-y-2">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Broker</p>
+            <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Broker</p>
             <MobileSelect
               value={broker}
               onChange={(v) => {
@@ -463,9 +463,9 @@ export default function ConnectMT5() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }}>
           <GlassCard className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">MT5 Credentials</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">MT5 Credentials</p>
               {autoDetected && (
-                <span className="text-[9px] font-mono text-green-400 flex items-center gap-1">
+                <span className="text-[11px] font-mono text-green-400 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> AUTO-DETECTED
                 </span>
               )}
@@ -476,7 +476,7 @@ export default function ConnectMT5() {
               <input
                 type="text" inputMode="numeric" value={login}
                 onChange={(e) => setLogin(e.target.value)} placeholder="e.g. 40123456"
-                className="w-full h-11 px-3 glass rounded-xl text-sm text-white placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
+                className="w-full h-11 px-3 glass rounded-xl text-sm text-white placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
               />
             </div>
 
@@ -500,7 +500,7 @@ export default function ConnectMT5() {
                 <input
                   type="text" value={server}
                   onChange={(e) => setServer(e.target.value)} placeholder="e.g. Exness-MT5Real8"
-                  className="w-full h-11 px-3 glass rounded-xl text-sm text-white placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
+                  className="w-full h-11 px-3 glass rounded-xl text-sm text-white placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-red-500/50 bg-transparent"
                 />
               )}
             </div>
@@ -516,7 +516,7 @@ export default function ConnectMT5() {
               <st.icon className={`w-5 h-5 ${st.color} ${(status === "testing" || status === "connecting") ? "animate-spin" : ""}`} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Connection Status</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Connection Status</p>
               <p className={`font-heading text-sm font-bold ${st.color}`}>{st.label}</p>
               {status === "error" && errorMsg && (
                 <p className="text-[11px] text-red-300/80 mt-1 leading-snug">{errorMsg}</p>
@@ -534,7 +534,7 @@ export default function ConnectMT5() {
             robotId={login}
             className="w-full h-12 border-cyan-500/30 text-cyan-400 font-heading font-bold tracking-widest text-xs uppercase rounded-xl hover:bg-cyan-500/10"
           />
-          <p className="text-[10px] text-center text-muted-foreground/70 -mt-1">
+          <p className="text-[11px] text-center text-muted-foreground -mt-1">
             Download the EA &amp; preset, install on MT5, then connect your account below.
           </p>
           {status !== "success" && status !== "disconnecting" && (

@@ -193,10 +193,10 @@ export default function RobotStartModal({ open, onClose, onStart }) {
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-white/5">
               <div>
                 <h2 className="font-heading font-black text-white text-sm uppercase tracking-widest">Start Robot</h2>
-                <p className="text-[10px] text-white/30">Strategy &amp; risk</p>
+                <p className="text-[11px] text-white/70">Strategy &amp; risk</p>
               </div>
               <button onClick={onClose} className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center">
-                <X className="w-4 h-4 text-white/40" />
+                <X className="w-4 h-4 text-white/70" />
               </button>
             </div>
 
@@ -212,7 +212,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       <Field label="Number of Pairs">
                         <NumberInput value={form.multi_pair_count} onChange={set("multi_pair_count")} min={2} max={8} />
                       </Field>
-                      <p className="text-[9px] text-white/25 leading-relaxed">
+                      <p className="text-[11px] text-white/70 leading-relaxed">
                         AI scans all available pairs and auto-selects the best {form.multi_pair_count} for concurrent multi-pair trading.
                       </p>
                     </>
@@ -230,7 +230,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                   <Field label="Bot Mentality">
                     <SelectInput value={form.bot_mentality} onChange={set("bot_mentality")} options={MENTALITIES} />
                   </Field>
-                  <p className="text-[9px] text-white/25 leading-relaxed">
+                  <p className="text-[11px] text-white/70 leading-relaxed">
                     {form.bot_mentality === "Basic"
                       ? "Basic: patient, selective, defensive. Capital protection first."
                       : "Premium: aggressive execution with controlled risk."}
@@ -252,7 +252,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                     <NumberInput value={form.risk_percentage} onChange={set("risk_percentage")} min={0.1} step={0.1} />
                   </Field>
                   <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-lg p-2.5">
-                    <p className="text-[9px] text-yellow-400/80 leading-relaxed">
+                    <p className="text-[11px] text-yellow-400/80 leading-relaxed">
                       Max 2% planned risk per signal (all 3 TP orders combined). Signals above this are rejected, not resized.
                     </p>
                   </div>
@@ -265,7 +265,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                   <Field label="Auto Multiplier">
                     <Toggle value={form.auto_multiplier_enabled} onChange={set("auto_multiplier_enabled")} />
                   </Field>
-                  <p className="text-[9px] text-white/25 leading-relaxed">
+                  <p className="text-[11px] text-white/70 leading-relaxed">
                     {form.auto_multiplier_enabled
                       ? "Auto: compounding activates only after proven profitability."
                       : "Multiplier activates when equity reaches this ratio × balance."}
@@ -292,7 +292,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                   </Field>
                 </div>
                 {form.dynamic_stop_loss && (
-                  <p className="text-[9px] text-white/25 leading-relaxed mt-2">
+                  <p className="text-[11px] text-white/70 leading-relaxed mt-2">
                     {dynamicSlPoints ? `SL ≈ ${dynamicSlPoints} pips (live ATR).` : "Fetching live ATR…"}
                   </p>
                 )}
@@ -363,14 +363,14 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                           </Field>
                         </>
                       ) : (
-                        <p className="text-[9px] text-white/25 leading-relaxed">
+                        <p className="text-[11px] text-white/70 leading-relaxed">
                           Bot sets the target from market conditions (regime + volatility + balance).
                         </p>
                       )}
                       <Field label="Stop at Target">
                         <Toggle value={form.stop_trading_at_daily_target} onChange={set("stop_trading_at_daily_target")} />
                       </Field>
-                      <p className="text-[9px] text-white/25 leading-relaxed">
+                      <p className="text-[11px] text-white/70 leading-relaxed">
                         {form.daily_profit_target_mode === "Auto"
                           ? "Pauses at the auto-computed session profit."
                           : `Pauses at ${form.daily_profit_target_percent > 0 ? `${form.daily_profit_target_percent}%` : `$${form.daily_profit_target_amount}`} session profit.`}
@@ -378,7 +378,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       <Field label="Cooldown (min)">
                         <NumberInput value={form.session_cooldown_minutes} onChange={set("session_cooldown_minutes")} min={0} step={5} />
                       </Field>
-                      <p className="text-[9px] text-white/25 leading-relaxed">
+                      <p className="text-[11px] text-white/70 leading-relaxed">
                         Waits this long after hitting target before resuming.
                       </p>
                     </>
@@ -404,7 +404,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                       <NumberInput value={form.equity_guard_min_equity_pct} onChange={set("equity_guard_min_equity_pct")} min={1} max={99} />
                     </Field>
                   )}
-                  <p className="text-[9px] text-white/25 leading-relaxed">Closes all trades if equity drops below this %.</p>
+                  <p className="text-[11px] text-white/70 leading-relaxed">Closes all trades if equity drops below this %.</p>
                 </div>
               </CollapsibleSection>
 
@@ -429,14 +429,14 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                     className="overflow-hidden"
                   >
                     <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 px-4 py-4 space-y-2.5">
-                      <p className="text-[9px] uppercase tracking-[0.25em] text-sky-400 font-heading font-bold">▦ Grid Trading Settings</p>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-sky-400 font-heading font-bold">▦ Grid Trading Settings</p>
                       <Field label="Grid Distance (pips)">
                         <NumberInput value={form.grid_distance_pips} onChange={set("grid_distance_pips")} min={1} />
                       </Field>
                       <Field label="Max Grid Levels">
                         <NumberInput value={form.grid_max_levels} onChange={set("grid_max_levels")} min={1} />
                       </Field>
-                      <p className="text-[9px] text-white/25 leading-relaxed">Stacks Buy/Sell orders at fixed price intervals.</p>
+                      <p className="text-[11px] text-white/70 leading-relaxed">Stacks Buy/Sell orders at fixed price intervals.</p>
                     </div>
                   </motion.div>
                 )}
@@ -556,7 +556,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
                     className="overflow-hidden"
                   >
                     <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-4 space-y-4">
-                      <p className="text-[9px] uppercase tracking-[0.25em] text-amber-400 font-heading font-bold">⚡ HFT Scalper Settings</p>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-amber-400 font-heading font-bold">⚡ HFT Scalper Settings</p>
 
                       {/* Multi-trade stacking */}
                       <div className="space-y-2.5">
@@ -623,7 +623,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
 
               {error && (
                 <div className="px-3 py-2 rounded-xl border border-red-500/30 bg-red-500/10">
-                  <p className="text-[10px] text-red-400 font-heading">{error}</p>
+                  <p className="text-[11px] text-red-400 font-heading">{error}</p>
                 </div>
               )}
             </div>

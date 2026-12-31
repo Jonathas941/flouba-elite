@@ -226,7 +226,7 @@ export default function Onboarding() {
             {steps.map((s, i) => (
               <div key={i} className="flex items-center gap-3">
                 <StepIcon done={s.done} active={i === step} />
-                <span className={`text-sm ${s.done ? "text-[#F5C542]" : i === step ? "text-white" : "text-white/30"}`}>
+                <span className={`text-sm ${s.done ? "text-[#F5C542]" : i === step ? "text-white" : "text-white/70"}`}>
                   {s.label}
                 </span>
               </div>
@@ -291,14 +291,14 @@ export default function Onboarding() {
             </div>
             <p className="text-xs text-white/60 mb-2">Copy this webhook URL into your TradingView alert:</p>
             <div className="flex items-center gap-2 mb-3">
-              <code className="flex-1 text-[10px] text-[#F5C542] bg-black/40 p-2 rounded-lg break-all border border-white/10">
+              <code className="flex-1 text-[11px] text-[#F5C542] bg-black/40 p-2 rounded-lg break-all border border-white/10">
                 {webhookUrl}
               </code>
               <Button size="sm" onClick={() => copyToClipboard(webhookUrl)} className="flex-shrink-0">Copy</Button>
             </div>
             <div className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-2">
-              <p className="text-[10px] font-bold text-white/80 uppercase tracking-wider">Gold Scalper Alert Message:</p>
-              <pre className="text-[9px] text-[#F5C542]/80 whitespace-pre-wrap leading-relaxed">
+              <p className="text-[11px] font-bold text-white/80 uppercase tracking-wider">Gold Scalper Alert Message:</p>
+              <pre className="text-[11px] text-[#F5C542]/80 whitespace-pre-wrap leading-relaxed">
 {`{
   "secret": "${tvSettings?.webhook_secret?.slice(0, 8)}...",
   "action": "{{strategy.order.action}}",
