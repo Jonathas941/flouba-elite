@@ -135,7 +135,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
       } else {
         await base44.entities.TradingExecutionConnection.create(payload);
       }
-      toast({ title: "Connected", description: `${oandaForm.provider_name} execution API is now ready.` });
+      toast({ title: "Saved", description: `${oandaForm.provider_name} details saved. The connection has not been tested.` });
       onSaved?.();
       setExpanded(false);
     } catch (err) {
@@ -233,11 +233,11 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
     <GlassCard className="p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-heading font-bold text-white/60 uppercase tracking-wider flex items-center gap-2">
-          <Shield className="w-3.5 h-3.5" /> Execution API
+        <h2 className="text-sm font-heading font-bold text-white/90 flex items-center gap-2">
+          <Shield className="w-3.5 h-3.5" /> Other broker connection
         </h2>
         <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${statusColor(connection?.connection_status)}`}>
-          {statusLabel}
+          {connected && connection.provider_type !== "ctrader" ? "Saved, not tested" : statusLabel}
         </span>
       </div>
 
@@ -252,40 +252,40 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
       {/* OAuth loading */}
       {oauthLoading && (
         <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 text-[#F5C542] animate-spin" />
-          <span className="ml-2 text-[11px] text-white/60">Authenticating with cTrader…</span>
+          <Loader2 className="w-5 h-5 text-[#F5C542] animate-spin motion-reduce:animate-none" />
+          <span className="ml-2 text-xs text-white/60">Authenticating with cTrader…</span>
         </div>
       )}
 
       {/* Connected view */}
       {connected && !selectingAccount && !oauthLoading ? (
         <div className="space-y-2">
-          <div className="bg-black/30 rounded-lg p-3 border border-white/5 text-[11px] space-y-1">
+          <div className="bg-black/30 rounded-lg p-3 border border-white/5 text-xs space-y-1">
             <div className="flex justify-between">
-              <span className="text-white/30">Provider</span>
+              <span className="text-white/60">Provider</span>
               <span className="text-white/80 font-bold uppercase">{connection.provider_type}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-white/30">Broker</span>
+              <span className="text-white/60">Broker</span>
               <span className="text-white/60">{connection.provider_name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-white/30">Environment</span>
+              <span className="text-white/60">Environment</span>
               <span className="text-white/60 uppercase">{connection.environment}</span>
             </div>
             {connection.provider_type === "ctrader" ? (
               <div className="flex justify-between">
-                <span className="text-white/30">cTrader Account</span>
+                <span className="text-white/60">cTrader Account</span>
                 <span className="text-white/60">{connection.ctrader_account_id}</span>
               </div>
             ) : (
               <div className="flex justify-between">
-                <span className="text-white/30">Account</span>
+                <span className="text-white/60">Account</span>
                 <span className="text-white/60">{connection.account_id || "—"}</span>
               </div>
             )}
           </div>
-          <Button onClick={handleDisconnect} variant="outline" size="sm" className="w-full border-[#FF3131]/20 text-[#FF3131]/80 hover:bg-[#FF3131]/5">
+          <Button onClick={handleDisconnect} variant="outline" size="sm" className="min-h-11 w-full border-[#FF3131]/20 text-[#FF3131]/80 hover:bg-[#FF3131]/5">
             Disconnect
           </Button>
         </div>
@@ -294,24 +294,28 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
           {/* Provider selector */}
           {!connection && (
             <div>
-              <Label className="text-[11px] text-white/70 mb-2 block">Provider</Label>
+              <Label className="text-xs text-white/70 mb-2 block">Provider</Label>
               <div className="grid grid-cols-2 gap-2">
                 <button
+                  type="button"
+                  aria-pressed={providerType === "oanda"}
                   onClick={() => setProviderType("oanda")}
-                  className={`py-2 rounded-lg text-[11px] font-bold transition-all ${
+                  className={`min-h-11 rounded-lg text-xs font-bold transition-all ${
                     providerType === "oanda"
                       ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40"
-                      : "bg-black/30 text-white/40 border border-white/5"
+                      : "bg-black/30 text-white/70 border border-white/5"
                   }`}
                 >
                   OANDA
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={providerType === "ctrader"}
                   onClick={() => setProviderType("ctrader")}
-                  className={`py-2 rounded-lg text-[11px] font-bold transition-all ${
+                  className={`min-h-11 rounded-lg text-xs font-bold transition-all ${
                     providerType === "ctrader"
                       ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40"
-                      : "bg-black/30 text-white/40 border border-white/5"
+                      : "bg-black/30 text-white/70 border border-white/5"
                   }`}
                 >
                   cTrader
@@ -324,49 +328,49 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
           {providerType === "oanda" && (
             <div className="space-y-3">
               {!expanded && !connection ? (
-                <Button onClick={() => setExpanded(true)} size="sm" className="w-full bg-[#FF3131]/10 border border-[#FF3131]/30 text-[#FF3131] hover:bg-[#FF3131]/20">
+                <Button onClick={() => setExpanded(true)} size="sm" className="min-h-11 w-full bg-[#FF3131]/10 border border-[#FF3131]/30 text-[#FF3131] hover:bg-[#FF3131]/20">
                   <Plus className="w-3.5 h-3.5 mr-1" /> Add OANDA Connection
                 </Button>
               ) : (
                 <>
                   <div>
-                    <Label className="text-[11px] text-white/70 mb-1 block">Broker Name</Label>
-                    <Input value={oandaForm.provider_name} onChange={(e) => setOandaForm(p => ({ ...p, provider_name: e.target.value }))} placeholder="OANDA" className="bg-black/40 border-white/10 text-white text-[11px] h-9" />
+                    <Label htmlFor="exec-1" className="text-xs text-white/70 mb-1 block">Broker Name</Label>
+                    <Input id="exec-1" value={oandaForm.provider_name} onChange={(e) => setOandaForm(p => ({ ...p, provider_name: e.target.value }))} placeholder="OANDA" className="bg-black/40 border-white/10 text-white text-base h-11" />
                   </div>
                   <div>
-                    <Label className="text-[11px] text-white/70 mb-1 block">API Base URL</Label>
-                    <Input value={oandaForm.api_base_url} onChange={(e) => setOandaForm(p => ({ ...p, api_base_url: e.target.value }))} placeholder="https://api-fxtrade.oanda.com" className="bg-black/40 border-white/10 text-white text-[11px] h-9 font-mono" />
+                    <Label htmlFor="exec-2" className="text-xs text-white/70 mb-1 block">API Base URL</Label>
+                    <Input id="exec-2" value={oandaForm.api_base_url} onChange={(e) => setOandaForm(p => ({ ...p, api_base_url: e.target.value }))} placeholder="https://api-fxtrade.oanda.com" className="bg-black/40 border-white/10 text-white text-base h-11 font-mono" />
                   </div>
                   <div>
-                    <Label className="text-[11px] text-white/70 mb-1 block">API Key</Label>
+                    <Label htmlFor="exec-3" className="text-xs text-white/70 mb-1 block">API Key</Label>
                     <div className="relative">
-                      <Input type={showKeys ? "text" : "password"} value={oandaForm.encrypted_api_key} onChange={(e) => setOandaForm(p => ({ ...p, encrypted_api_key: e.target.value }))} placeholder="API key" className="bg-black/40 border-white/10 text-white text-[11px] h-9 pr-8" />
-                      <button type="button" onClick={() => setShowKeys(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60">
+                      <Input id="exec-3" type={showKeys ? "text" : "password"} value={oandaForm.encrypted_api_key} onChange={(e) => setOandaForm(p => ({ ...p, encrypted_api_key: e.target.value }))} placeholder="API key" className="bg-black/40 border-white/10 text-white text-base h-11 pr-12" />
+                      <button type="button" aria-label={showKeys ? "Hide keys" : "Show keys"} onClick={() => setShowKeys(v => !v)} className="absolute right-0 bottom-0 w-11 h-11 flex items-center justify-center text-white/60 hover:text-white">
                         {showKeys ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
                     </div>
                   </div>
                   <div>
-                    <Label className="text-[11px] text-white/70 mb-1 block">API Secret</Label>
-                    <Input type={showKeys ? "text" : "password"} value={oandaForm.encrypted_api_secret} onChange={(e) => setOandaForm(p => ({ ...p, encrypted_api_secret: e.target.value }))} placeholder="API secret" className="bg-black/40 border-white/10 text-white text-[11px] h-9" />
+                    <Label htmlFor="exec-4" className="text-xs text-white/70 mb-1 block">API Secret</Label>
+                    <Input id="exec-4" type={showKeys ? "text" : "password"} value={oandaForm.encrypted_api_secret} onChange={(e) => setOandaForm(p => ({ ...p, encrypted_api_secret: e.target.value }))} placeholder="API secret" className="bg-black/40 border-white/10 text-white text-base h-11" />
                   </div>
                   <div>
-                    <Label className="text-[11px] text-white/70 mb-1 block">Account ID</Label>
-                    <Input value={oandaForm.account_id} onChange={(e) => setOandaForm(p => ({ ...p, account_id: e.target.value }))} placeholder="001-001-123456-001" className="bg-black/40 border-white/10 text-white text-[11px] h-9" />
+                    <Label htmlFor="exec-5" className="text-xs text-white/70 mb-1 block">Account ID</Label>
+                    <Input id="exec-5" value={oandaForm.account_id} onChange={(e) => setOandaForm(p => ({ ...p, account_id: e.target.value }))} placeholder="001-001-123456-001" className="bg-black/40 border-white/10 text-white text-base h-11" />
                   </div>
                   <div>
-                    <Label className="text-[11px] text-white/70 mb-2 block">Environment</Label>
+                    <Label className="text-xs text-white/70 mb-2 block">Environment</Label>
                     <div className="grid grid-cols-2 gap-2">
-                      <button onClick={() => setOandaForm(p => ({ ...p, environment: "test" }))} className={`py-2 rounded-lg text-[11px] font-bold ${oandaForm.environment === "test" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Test</button>
-                      <button onClick={() => setOandaForm(p => ({ ...p, environment: "live" }))} className={`py-2 rounded-lg text-[11px] font-bold ${oandaForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Live</button>
+                      <button type="button" aria-pressed={oandaForm.environment === "test"} onClick={() => setOandaForm(p => ({ ...p, environment: "test" }))} className={`min-h-11 rounded-lg text-xs font-bold ${oandaForm.environment === "test" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Test</button>
+                      <button type="button" aria-pressed={oandaForm.environment === "live"} onClick={() => setOandaForm(p => ({ ...p, environment: "live" }))} className={`min-h-11 rounded-lg text-xs font-bold ${oandaForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Live</button>
                     </div>
                   </div>
                   <div className="flex gap-2 pt-1">
                     {expanded && !connection && (
-                      <Button onClick={() => setExpanded(false)} variant="outline" size="sm" className="flex-1 border-white/10 text-white/50">Cancel</Button>
+                      <Button onClick={() => setExpanded(false)} variant="outline" size="sm" className="min-h-11 flex-1 border-white/10 text-white/70">Cancel</Button>
                     )}
-                    <Button onClick={handleSaveOanda} disabled={saving} size="sm" className="flex-1 bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
-                      {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5 mr-1" />} Connect
+                    <Button onClick={handleSaveOanda} disabled={saving} size="sm" className="min-h-11 flex-1 bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
+                      {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" /> : <Check className="w-3.5 h-3.5 mr-1" />} Save connection
                     </Button>
                   </div>
                 </>
@@ -378,33 +382,33 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
           {providerType === "ctrader" && (
             <div className="space-y-3">
               <div>
-                <Label className="text-[11px] text-white/70 mb-1 block">Broker Name</Label>
-                <Input value={ctraderForm.provider_name} onChange={(e) => setCtraderForm(p => ({ ...p, provider_name: e.target.value }))} placeholder="IC Markets cTrader" className="bg-black/40 border-white/10 text-white text-[11px] h-9" />
+                <Label htmlFor="exec-6" className="text-xs text-white/70 mb-1 block">Broker Name</Label>
+                <Input id="exec-6" value={ctraderForm.provider_name} onChange={(e) => setCtraderForm(p => ({ ...p, provider_name: e.target.value }))} placeholder="IC Markets cTrader" className="bg-black/40 border-white/10 text-white text-base h-11" />
               </div>
               <div>
-                <Label className="text-[11px] text-white/70 mb-2 block">Environment</Label>
+                <Label className="text-xs text-white/70 mb-2 block">Environment</Label>
                 <div className="grid grid-cols-2 gap-2">
-                  <button onClick={() => setCtraderForm(p => ({ ...p, environment: "demo" }))} className={`py-2 rounded-lg text-[11px] font-bold ${ctraderForm.environment === "demo" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Demo</button>
-                  <button onClick={() => setCtraderForm(p => ({ ...p, environment: "live" }))} className={`py-2 rounded-lg text-[11px] font-bold ${ctraderForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/40 border border-white/5"}`}>Live</button>
+                  <button type="button" aria-pressed={ctraderForm.environment === "demo"} onClick={() => setCtraderForm(p => ({ ...p, environment: "demo" }))} className={`min-h-11 rounded-lg text-xs font-bold ${ctraderForm.environment === "demo" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Demo</button>
+                  <button type="button" aria-pressed={ctraderForm.environment === "live"} onClick={() => setCtraderForm(p => ({ ...p, environment: "live" }))} className={`min-h-11 rounded-lg text-xs font-bold ${ctraderForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Live</button>
                 </div>
               </div>
               <div>
-                <Label className="text-[11px] text-white/70 mb-1 block">cTrader Client ID</Label>
-                <Input value={ctraderForm.client_id} onChange={(e) => setCtraderForm(p => ({ ...p, client_id: e.target.value }))} placeholder="Your cTrader Open API client ID" className="bg-black/40 border-white/10 text-white text-[11px] h-9" />
+                <Label htmlFor="exec-7" className="text-xs text-white/70 mb-1 block">cTrader Client ID</Label>
+                <Input id="exec-7" value={ctraderForm.client_id} onChange={(e) => setCtraderForm(p => ({ ...p, client_id: e.target.value }))} placeholder="Your cTrader Open API client ID" className="bg-black/40 border-white/10 text-white text-base h-11" />
               </div>
-              <div>
-                <Label className="text-[11px] text-white/70 mb-1 block">cTrader Client Secret</Label>
-                <Input type={showKeys ? "text" : "password"} value={ctraderForm.client_secret} onChange={(e) => setCtraderForm(p => ({ ...p, client_secret: e.target.value }))} placeholder="Your cTrader Open API client secret" className="bg-black/40 border-white/10 text-white text-[11px] h-9 pr-8" />
-                <button type="button" onClick={() => setShowKeys(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60" style={{ marginTop: "8px" }}>
+              <div className="relative">
+                <Label htmlFor="exec-8" className="text-xs text-white/70 mb-1 block">cTrader Client Secret</Label>
+                <Input id="exec-8" type={showKeys ? "text" : "password"} value={ctraderForm.client_secret} onChange={(e) => setCtraderForm(p => ({ ...p, client_secret: e.target.value }))} placeholder="Your cTrader Open API client secret" className="bg-black/40 border-white/10 text-white text-base h-11 pr-12" />
+                <button type="button" aria-label={showKeys ? "Hide keys" : "Show keys"} onClick={() => setShowKeys(v => !v)} className="absolute right-0 bottom-0 w-11 h-11 flex items-center justify-center text-white/60 hover:text-white">
                   {showKeys ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
               <div className="bg-black/30 rounded-lg p-2.5 border border-white/5">
-                <p className="text-[9px] text-white/30 uppercase tracking-wider mb-1">OAuth Redirect URL (auto-generated)</p>
+                <p className="text-[9px] text-white/60 uppercase tracking-wider mb-1">OAuth Redirect URL (auto-generated)</p>
                 <p className="text-[10px] text-[#F5C542] font-mono break-all">{redirectUri}</p>
               </div>
-              <Button onClick={handleConnectCtrader} disabled={oauthLoading} size="sm" className="w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
-                {oauthLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <ExternalLink className="w-3.5 h-3.5 mr-1" />} Connect cTrader Account
+              <Button onClick={handleConnectCtrader} disabled={oauthLoading} size="sm" className="min-h-11 w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
+                {oauthLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none mr-1" /> : <ExternalLink className="w-3.5 h-3.5 mr-1" />} Connect cTrader Account
               </Button>
             </div>
           )}
@@ -414,9 +418,9 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
       {/* Account selection */}
       {selectingAccount && !oauthLoading && (
         <div className="space-y-2">
-          <p className="text-[11px] text-white/60 mb-2">Select your IC Markets cTrader account:</p>
+          <p className="text-xs text-white/60 mb-2">Select your IC Markets cTrader account:</p>
           {ctraderAccounts.length === 0 ? (
-            <p className="text-[11px] text-white/40 text-center py-3">No accounts found. Please check your cTrader application.</p>
+            <p className="text-xs text-white/60 text-center py-3">No accounts found. Please check your cTrader application.</p>
           ) : (
             ctraderAccounts.map((acct, i) => (
               <button
@@ -428,15 +432,15 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                 <div className="flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-white/40" />
                   <div>
-                    <p className="text-[11px] text-white/80 font-bold">{acct.brokerName || acct.broker_name || "cTrader Account"}</p>
-                    <p className="text-[10px] text-white/40">Account #{acct.accountId || acct.account_id || acct.id}</p>
+                    <p className="text-xs text-white/80 font-bold">{acct.brokerName || acct.broker_name || "cTrader Account"}</p>
+                    <p className="text-xs text-white/60">Account #{acct.accountId || acct.account_id || acct.id}</p>
                   </div>
                 </div>
                 <Check className="w-3.5 h-3.5 text-white/20" />
               </button>
             ))
           )}
-          <Button onClick={() => setSelectingAccount(false)} variant="outline" size="sm" className="w-full border-white/10 text-white/50 mt-2">
+          <Button onClick={() => setSelectingAccount(false)} variant="outline" size="sm" className="min-h-11 w-full border-white/10 text-white/70 mt-2">
             Cancel
           </Button>
         </div>
@@ -444,7 +448,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
 
       {/* Last error */}
       {connection?.last_connection_error && !connected && (
-        <p className="text-[9px] text-[#FF3131]/60 italic">Error: {connection.last_connection_error}</p>
+        <p className="text-xs text-[#FF6B6B] break-words">Error: {connection.last_connection_error}</p>
       )}
     </GlassCard>
   );

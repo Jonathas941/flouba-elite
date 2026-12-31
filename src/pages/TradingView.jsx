@@ -15,11 +15,14 @@ import { Activity, Trash2, AlertTriangle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import MobileHeader from "@/components/MobileHeader";
+import LoadError from "@/components/trade/LoadError";
 
 export default function TradingView() {
   const { toast } = useToast();
   const [settings, setSettings] = useState(null);
-  const [signals, setSignals] = useState([]);
+  const [signals, setSignals] = useState(null); // null until the first successful load
+  const [loadError, setLoadError] = useState("");
+  const [unsaved, setUnsaved] = useState(false);
   const [connection, setConnection] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -59,7 +62,10 @@ export default function TradingView() {
       }
       setSettings(tv);
       setConnection(connList?.[0] || null);
+      setLoadError("");
+      setUnsaved(false);
     } catch (err) {
+      setLoadError(err.message || "No answer from the server.");
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -70,6 +76,7 @@ export default function TradingView() {
 
   const updateField = (field, value) => {
     setSettings(prev => ({ ...prev, [field]: value }));
+    setUnsaved(true);
   };
 
   const saveSettings = async () => {
@@ -90,6 +97,7 @@ export default function TradingView() {
         allow_close: settings.allow_close ?? true,
         tv_alert_expires_at: settings.tv_alert_expires_at || null,
       });
+      setUnsaved(false);
       toast({ title: "Saved", description: "TradingView settings updated." });
     } catch (err) {
       toast({ title: "Save failed", description: err.message, variant: "destructive" });
@@ -128,18 +136,30 @@ export default function TradingView() {
     }
   };
 
+  if (!loading && !settings) {
+    return (
+      <div className="min-h-screen max-w-md mx-auto">
+        <MobileHeader title="TradingView" subtitle="Alerts sent to MT5" />
+        <div className="px-4">
+          <LoadError title="TradingView settings did not load" message={loadError} onRetry={loadData} />
+        </div>
+      </div>
+    );
+  }
+
   if (loading || !settings) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin" />
+      <div role="status" className="min-h-screen flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 border-4 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin motion-reduce:animate-none" />
+        <p className="text-sm text-white/70">Loading TradingView…</p>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen pb-28 max-w-md mx-auto">
-      <MobileHeader title="TradingView" subtitle="Signal Pipeline">
-        <Activity className="w-5 h-5 text-[#FF3131]" />
+      <MobileHeader title="TradingView" subtitle="Alerts sent to MT5">
+        <Activity className="w-5 h-5 text-[#FF3131]" aria-hidden="true" />
       </MobileHeader>
       <div className="px-4 space-y-4">
       {/* Alert Expiry Warning */}
@@ -152,9 +172,9 @@ export default function TradingView() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
               <div>
-                <p className="text-xs font-bold text-amber-400">Alert Expiry Soon</p>
-                <p className="text-[10px] text-white/60">
-                  {daysLeft <= 0 ? "Your TradingView alert has expired!" : `Expires in ${daysLeft} day(s) — renew it soon.`}
+                <p className="text-xs font-bold text-amber-400">{daysLeft <= 0 ? "Alert expired" : "Alert expires soon"}</p>
+                <p className="text-xs text-white/70">
+                  {daysLeft <= 0 ? "By the date saved here, your TradingView alert has expired. Renew it in TradingView, then update the date." : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left. Renew it in TradingView.`}
                 </p>
               </div>
             </div>
@@ -162,15 +182,43 @@ export default function TradingView() {
         );
       })()}
 
+      {/* Pipeline Status (auto-refreshes every 60s) */}
+      <PipelineStatusCard onSignals={setSignals} />
+
+      {/* Recent Signals */}
+      <GlassCard className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-heading font-bold text-white/90">Recent Signals</h2>
+          {signals?.length > 0 && (
+            <Button onClick={clearLogs} size="sm" variant="ghost" className="min-h-11 text-white/70 hover:text-[#FF3131] text-xs">
+              <Trash2 className="w-3 h-3 mr-1" /> Delete log
+            </Button>
+          )}
+        </div>
+        {signals == null ? (
+          <p className="text-xs text-white/60 text-center py-6">Signals have not loaded.</p>
+        ) : signals.length === 0 ? (
+          <p className="text-xs text-white/60 text-center py-6">No signals received yet.</p>
+        ) : (
+          <div className="space-y-2 max-h-96 overflow-y-auto no-scrollbar">
+            {signals.map((s) => (
+              <SignalDetailCard key={s.id} signal={s} />
+            ))}
+          </div>
+        )}
+      </GlassCard>
+
       {/* Alert Expiry Date Editor */}
       <GlassCard className="p-3">
-        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Alert Expiry Date</Label>
+        <Label htmlFor="tv-expiry" className="text-sm text-white">Alert expiry date</Label>
         <Input
+          id="tv-expiry"
           type="date"
           value={settings.tv_alert_expires_at ? settings.tv_alert_expires_at.slice(0, 10) : ""}
           onChange={(e) => updateField("tv_alert_expires_at", e.target.value ? new Date(e.target.value).toISOString() : null)}
           className="bg-white/5 border-red-500/20 rounded-xl h-11 mt-1"
         />
+        <p className="text-xs text-white/60 mt-2">A reminder only. Tap Save Settings below to keep the date.</p>
       </GlassCard>
 
       {/* 1. Webhook Setup */}
@@ -179,6 +227,7 @@ export default function TradingView() {
         onUpdateField={updateField}
         onSave={saveSettings}
         saving={saving}
+        unsaved={unsaved}
         onRegenerateSecret={regenerateSecret}
       />
 
@@ -188,35 +237,11 @@ export default function TradingView() {
       {/* 3. Trading Hours */}
       <TradingHoursCard />
 
-      {/* 4. Pipeline Status (auto-refreshes every 60s) */}
-      <PipelineStatusCard onSignals={setSignals} />
-
-      {/* 5. Test Signal */}
+      {/* 4. Test Signal */}
       <TestSignalButton settings={settings} />
 
       {/* Execution Connection */}
       <ExecutionConnectionPanel connection={connection} onSaved={loadData} />
-
-      {/* Recent Signals */}
-      <GlassCard className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-heading font-bold text-white/60 uppercase tracking-wider">Recent Signals</h2>
-          {signals.length > 0 && (
-            <Button onClick={clearLogs} size="sm" variant="ghost" className="text-white/40 hover:text-[#FF3131] h-7 text-[10px]">
-              <Trash2 className="w-3 h-3 mr-1" /> Clear
-            </Button>
-          )}
-        </div>
-        {signals.length === 0 ? (
-          <p className="text-xs text-white/30 text-center py-6">No signals received yet.</p>
-        ) : (
-          <div className="space-y-2 max-h-96 overflow-y-auto no-scrollbar">
-            {signals.map((s) => (
-              <SignalDetailCard key={s.id} signal={s} />
-            ))}
-          </div>
-        )}
-      </GlassCard>
       </div>
     </div>
   );

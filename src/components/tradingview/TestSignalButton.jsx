@@ -58,20 +58,23 @@ export default function TestSignalButton({ settings }) {
     }
   };
 
+  // invoke() wraps the function answer in "data".
+  const shown = result?.data ?? result;
+
   return (
     <GlassCard className="p-4 space-y-3">
-      <h2 className="text-xs font-heading font-bold text-white/60 uppercase tracking-wider">Test Signal</h2>
-      <p className="text-[10px] text-white/40">
-        Sends a BUY on XAUUSD with computed SL/TP around the current price. Treated as test mode — validated, lot-calculated, and saved, but never sent to the bridge.
+      <h2 className="text-sm font-heading font-bold text-white/90">Test Signal</h2>
+      <p className="text-xs text-white/70">
+        Sends a BUY on XAUUSD with computed SL/TP around the current price. It is checked and saved as a test. No order is sent to MT5.
       </p>
       <Button
         onClick={handleTest}
         disabled={testing}
-        className="w-full bg-[#F5C542] hover:bg-[#F5C542]/80 text-black font-bold"
+        className="w-full min-h-11 bg-[#F5C542] hover:bg-[#F5C542]/80 text-black font-bold"
       >
         {testing ? (
           <>
-            <div className="w-3.5 h-3.5 border-2 border-black/30 border-t-black rounded-full animate-spin mr-2" />
+            <div className="w-3.5 h-3.5 border-2 border-black/30 border-t-black rounded-full animate-spin motion-reduce:animate-none mr-2" />
             Sending...
           </>
         ) : (
@@ -81,41 +84,41 @@ export default function TestSignalButton({ settings }) {
         )}
       </Button>
 
-      {result && (
+      {shown && (
         <div className="bg-black/40 rounded-lg p-3 border border-white/5 space-y-1.5">
-          {result.error ? (
+          {shown.error ? (
             <div className="flex items-start gap-2">
               <XCircle className="w-4 h-4 text-[#FF3131] mt-0.5 flex-shrink-0" />
-              <p className="text-[11px] text-[#FF3131]">{result.error}</p>
+              <p className="text-xs text-[#FF6B6B] break-words">{shown.error}</p>
             </div>
           ) : (
             <>
               <div className="flex items-center gap-2">
-                {result.success ? (
+                {shown.success ? (
                   <CheckCircle className="w-4 h-4 text-[#F5C542]" />
                 ) : (
                   <XCircle className="w-4 h-4 text-[#FF3131]" />
                 )}
                 <span className="text-xs text-white/80 font-bold">
-                  {result.success ? "Test Signal Accepted" : "Test Signal Rejected"}
+                  {shown.success ? "Test Signal Accepted" : "Test Signal Rejected"}
                 </span>
               </div>
-              {result.alert_id && (
-                <p className="text-[10px] text-white/40">Alert ID: <span className="font-mono">{result.alert_id}</span></p>
+              {shown.alert_id && (
+                <p className="text-xs text-white/70">Alert ID: <span className="font-mono">{shown.alert_id}</span></p>
               )}
-              {result.symbol && (
-                <p className="text-[10px] text-white/40">{result.action} {result.symbol}</p>
+              {shown.symbol && (
+                <p className="text-xs text-white/70">{shown.action} {shown.symbol}</p>
               )}
-              {result.total_lot != null && (
-                <p className="text-[10px] text-white/40">Total lot: {result.total_lot}</p>
+              {shown.total_lot != null && (
+                <p className="text-xs text-white/70">Total lot: {shown.total_lot}</p>
               )}
-              {result.legs && Array.isArray(result.legs) && (
-                <p className="text-[10px] text-white/40">
-                  Legs: {result.legs.map(l => `${l.label} (${l.lot})`).join(", ")}
+              {shown.legs && Array.isArray(shown.legs) && (
+                <p className="text-xs text-white/70">
+                  Legs: {shown.legs.map(l => `${l.label} (${l.lot})`).join(", ")}
                 </p>
               )}
-              {result.message && (
-                <p className="text-[10px] text-white/30 italic">{result.message}</p>
+              {shown.message && (
+                <p className="text-xs text-white/70 break-words">{shown.message}</p>
               )}
             </>
           )}
