@@ -64,8 +64,8 @@ export default function TradeJournal() {
     <div className="pb-4">
       <MobileHeader title="Trade Journal" subtitle="Your last 200 closed trades">
         <button type="button" onClick={sync} disabled={syncing} aria-label={syncing ? "Syncing trades from MT5" : "Sync trades from MT5"}
-          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg" style={{ background: "rgba(255,49,49,0.08)", border: "1px solid rgba(255,49,49,0.20)" }}>
-          <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin motion-reduce:animate-none" : ""}`} style={{ color: "#FF3131" }} aria-hidden="true" />
+          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg" style={{ background: "rgba(244,96,111,0.08)", border: "1px solid rgba(244,96,111,0.20)" }}>
+          <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin motion-reduce:animate-none" : ""}`} style={{ color: "#F5C542" }} aria-hidden="true" />
         </button>
       </MobileHeader>
       <div className="space-y-4 px-4">
@@ -87,7 +87,7 @@ export default function TradeJournal() {
       </div>
 
       {/* Win rate bar */}
-      <div className="rounded-2xl p-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <div className="rounded-2xl p-3" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-heading font-bold tracking-wider uppercase text-white/60">Win Rate</span>
           <span className="text-sm font-mono font-bold text-[#F5C542]">{known && trades.length > 0 ? `${winRate.toFixed(1)}%` : "--"}</span>
@@ -104,9 +104,9 @@ export default function TradeJournal() {
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
             className="flex-1 min-h-11 px-3 rounded-lg text-xs font-heading font-bold tracking-wider transition-all"
             style={{
-              background: filter === f ? "rgba(255,49,49,0.10)" : "#0d0d0d",
-              color: filter === f ? "#FF3131" : "rgba(255,255,255,0.65)",
-              border: filter === f ? "1px solid rgba(255,49,49,0.25)" : "1px solid rgba(255,255,255,0.06)",
+              background: filter === f ? "rgba(245,197,66,0.14)" : "#141012",
+              color: filter === f ? "#F5C542" : "rgba(255,255,255,0.65)",
+              border: filter === f ? "1px solid rgba(245,197,66,0.4)" : "1px solid rgba(255,255,255,0.06)",
             }}>
             {f.toUpperCase()}
           </button>
@@ -116,10 +116,10 @@ export default function TradeJournal() {
       {/* Trade list */}
       {loading ? (
         <div role="status" aria-label="Loading trades" className="flex items-center justify-center py-12">
-          <div className="w-6 h-6 border-2 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-[#F4606F]/30 border-t-[#F4606F] rounded-full animate-spin" />
         </div>
       ) : !known ? null : filtered.length === 0 ? (
-        <div className="rounded-2xl p-8 text-center" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="rounded-2xl p-8 text-center" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
           <Calendar className="w-6 h-6 mx-auto mb-2 text-white/50" />
           <p className="text-sm text-white/70">{trades.length ? `No ${filter.toLowerCase()} in this list` : "No closed trades yet"}</p>
           {!trades.length && <p className="text-xs text-white/50 mt-1">Closed trades will appear here with their date and time.</p>}
@@ -130,14 +130,14 @@ export default function TradeJournal() {
             const profit = t.profit ?? 0;
             const isWin = profit > 0;
             const isLoss = profit < 0;
-            const color = isWin ? "#3BE477" : isLoss ? "#FF3131" : "#999";
+            const color = isWin ? "#3BE477" : isLoss ? "#F4606F" : "#999";
 
             return (
               <motion.div key={t.id || i}
                 initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: Math.min(i * 0.02, 0.3) }}
                 className="rounded-xl p-3 flex items-center gap-3"
-                style={{ background: "#0d0d0d", border: `1px solid ${color}25` }}>
+                style={{ background: "#141012", border: `1px solid ${color}25` }}>
                 {/* Direction badge */}
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{ background: `${color}12`, border: `1px solid ${color}30` }}>
@@ -184,7 +184,7 @@ export default function TradeJournal() {
 
 function SummaryCard({ label, value, className = "text-white" }) {
   return (
-    <div className="rounded-xl p-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+    <div className="rounded-xl p-3" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
       <p className="text-[11px] text-white/60 mb-0.5">{label}</p>
       <p className={`text-base font-mono font-bold ${className}`}>{value}</p>
     </div>

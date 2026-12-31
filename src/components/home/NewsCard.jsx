@@ -12,7 +12,7 @@ export default function NewsCard({ settings }) {
     <section className="gold-card p-4 flex flex-col">
       <div className="flex items-center gap-2">
         <Globe2 className="w-5 h-5 text-[#F5C542]" />
-        <h2 className="text-[#FFE29A] font-bold text-base">News filter</h2>
+        <h2 className="font-semibold text-base text-white">News filter</h2>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-white/85">{text}</p>
       <Link to="/ai-analyst" className="mt-auto pt-2 min-h-[44px] flex items-center justify-between text-sm font-semibold text-[#F5C542]">

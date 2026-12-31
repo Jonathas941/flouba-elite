@@ -46,7 +46,7 @@ function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
     up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
-    down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
+    down: "text-[#F4606F] bg-[#F4606F]/10 border-[#F4606F]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-indigo-300 bg-indigo-500/10 border-indigo-500/25",
   };
@@ -59,7 +59,7 @@ function Chip({ label, value, tone = "neutral" }) {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-indigo-300" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#F4606F]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-indigo-300" : "text-white/70";
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
@@ -255,7 +255,7 @@ export default function NqKillZoneLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#F4606F]"}`} />
             <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
@@ -264,10 +264,10 @@ export default function NqKillZoneLiveCard() {
 
         {/* Mode status banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
-          style={{ background: modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : modeStatus === "Active" ? "rgba(0,255,157,0.08)" : "rgba(99,102,241,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : modeStatus === "Active" ? "rgba(0,255,157,0.25)" : "rgba(99,102,241,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-indigo-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-indigo-300" />}
+          style={{ background: modeStatus === "Blocked" ? "rgba(244,96,111,0.08)" : modeStatus === "Active" ? "rgba(59,228,119,0.08)" : "rgba(99,102,241,0.07)", border: `1px solid ${modeStatus === "Blocked" ? "rgba(244,96,111,0.25)" : modeStatus === "Active" ? "rgba(59,228,119,0.25)" : "rgba(99,102,241,0.25)"}` }}>
+          {loading ? <Loader2 className="w-4 h-4 text-indigo-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#F4606F]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-[#FFD77A]" /> : <Activity className="w-4 h-4 text-indigo-300" />}
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#9dffd4" : "#a5b4fc" }}>KILL ZONE: {MODE_LABEL[modeStatus]}</p>
+            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Blocked" ? "#ff9d9d" : modeStatus === "Active" ? "#8FEFB5" : "#a5b4fc" }}>KILL ZONE: {MODE_LABEL[modeStatus]}</p>
             <p className="text-xs text-white/85">{msg}</p>
           </div>
         </div>
@@ -309,7 +309,7 @@ export default function NqKillZoneLiveCard() {
           <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(99,102,241,0.06)", border: "1px solid rgba(99,102,241,0.2)" }}>
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-heading tracking-wider text-indigo-300">EXAMPLE LEVELS, NOT AN ORDER</p>
-              <span className={`text-[11px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>{planned.dir}</span>
+              <span className={`text-[11px] font-heading font-bold ${planned.dir === "BUY" ? "text-[#FFD77A]" : "text-[#F4606F]"}`}>{planned.dir}</span>
             </div>
             <StatusRow icon={Crosshair} label="Entry" value={fmt(planned.entry, 1)} tone="cool" />
             <StatusRow icon={Lock} label="Stop Loss" value={fmt(planned.sl, 1)} tone="down" />
@@ -329,14 +329,14 @@ export default function NqKillZoneLiveCard() {
 
         {/* Footer */}
         {blocked && modeStatus === "Blocked" ? (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
-            <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.2)" }}>
+            <XCircle className="w-3.5 h-3.5 text-[#F4606F] shrink-0" />
             <p className="text-xs text-[#ff9d9d]">{blocked}</p>
           </div>
         ) : modeStatus === "Active" ? (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(59,228,119,0.06)", border: "1px solid rgba(59,228,119,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">The entry window is open by the clock. No order is placed by this card.</p>
+            <p className="text-xs text-[#8FEFB5]">The entry window is open by the clock. No order is placed by this card.</p>
           </div>
         ) : (
           <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(99,102,241,0.05)", border: "1px solid rgba(99,102,241,0.18)" }}>

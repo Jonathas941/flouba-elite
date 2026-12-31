@@ -102,7 +102,7 @@ export default function StrategyPresetsPanel() {
             whileHover={{ y: -2 }}
             transition={{ duration: 0.18 }}
             className="glass rounded-2xl p-4 space-y-3"
-            style={isApplied ? { borderColor: "rgba(245,197,66,0.55)", boxShadow: "0 0 22px rgba(245,197,66,0.12)" } : undefined}
+            style={isApplied ? { borderColor: "rgba(245,197,66,0.55)", boxShadow: "none" } : undefined}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -113,7 +113,7 @@ export default function StrategyPresetsPanel() {
                 className="shrink-0 px-2 py-1 rounded-md font-mono text-[11px] font-bold tracking-[0.15em]"
                 style={preset.direction === "buy"
                   ? { background: "rgba(245,197,66,0.12)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.35)" }
-                  : { background: "rgba(255,204,66,0.10)", color: "#FFCC42", border: "1px solid rgba(255,204,66,0.3)" }}
+                  : { background: "rgba(245,197,66,0.10)", color: "#F5C542", border: "1px solid rgba(245,197,66,0.3)" }}
               >
                 {preset.direction === "buy" ? "BUY" : "BUY + SELL"}
               </span>

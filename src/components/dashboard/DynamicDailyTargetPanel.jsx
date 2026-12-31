@@ -7,10 +7,10 @@ import { pollInterval } from "@/lib/visibleInterval";
 
 const TIER_META = {
   pre_target:    { label: "PRE-TARGET",   color: "#F5C542", desc: "Normal risk — trade freely" },
-  tier_1:        { label: "TIER 1",       color: "#FFCC42", desc: "Risk reduced 50% — A+ only" },
+  tier_1:        { label: "TIER 1",       color: "#F5C542", desc: "Risk reduced 50% — A+ only" },
   tier_2:        { label: "TIER 2",       color: "#FF8C42", desc: "Score ≥85 required — cautious" },
   final_reached: { label: "TARGET HIT",   color: "#F5C542", desc: "Locked — next NY day" },
-  loss_stopped:  { label: "LOSS STOP",    color: "#FF3131", desc: "Capital protection active" },
+  loss_stopped:  { label: "LOSS STOP",    color: "#F4606F", desc: "Capital protection active" },
 };
 
 const fmtMoney = (val) => {
@@ -153,7 +153,7 @@ export default function DynamicDailyTargetPanel() {
   if (loading) {
     return (
       <div className="hud-clip p-4 flex items-center justify-center"
-        style={{ background: "rgba(11,18,22,0.55)", border: "1px solid rgba(245,197,66,0.15)" }}>
+        style={{ background: "rgba(20,16,18,0.55)", border: "1px solid rgba(245,197,66,0.15)" }}>
         <div className="w-5 h-5 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
       </div>
     );
@@ -170,7 +170,7 @@ export default function DynamicDailyTargetPanel() {
   return (
     <div className="hud-clip"
       style={{
-        background: "rgba(11,18,22,0.6)",
+        background: "rgba(20,16,18,0.6)",
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
         border: `1px solid ${enabled ? `${tierMeta.color}30` : "rgba(255,255,255,0.08)"}`,
@@ -208,7 +208,7 @@ export default function DynamicDailyTargetPanel() {
             <div className="text-center">
               <p className="text-[10px] font-mono text-white/35 uppercase tracking-wider">Realized</p>
               <p className="font-mono font-bold text-sm"
-                style={{ color: realized >= 0 ? "#3BE477" : "#FF3131", textShadow: `0 0 6px ${realized >= 0 ? "rgba(59,228,119,0.4)" : "rgba(255,49,49,0.4)"}` }}>
+                style={{ color: realized >= 0 ? "#3BE477" : "#F4606F", textShadow: `0 0 6px ${realized >= 0 ? "rgba(59,228,119,0.4)" : "rgba(244,96,111,0.4)"}` }}>
                 {fmtMoney(realized)}
               </p>
             </div>
@@ -221,7 +221,7 @@ export default function DynamicDailyTargetPanel() {
             <div className="text-center">
               <p className="text-[10px] font-mono text-white/35 uppercase tracking-wider">Losses</p>
               <p className="font-mono font-bold text-sm"
-                style={{ color: consecLosses >= (status?.limits?.stop_after_losses ?? 2) ? "#FF3131" : "rgba(255,255,255,0.8)" }}>
+                style={{ color: consecLosses >= (status?.limits?.stop_after_losses ?? 2) ? "#F4606F" : "rgba(255,255,255,0.8)" }}>
                 {consecLosses}<span className="text-white/30 text-[10px]">/{status?.limits?.stop_after_losses ?? 2}</span>
               </p>
             </div>
@@ -229,10 +229,10 @@ export default function DynamicDailyTargetPanel() {
 
           {/* Tier progress bars */}
           <div className="space-y-1.5 pt-1">
-            <TierBar label="T1" target={status?.targets?.target_1 ?? 75} current={realized} color="#FFCC42" />
+            <TierBar label="T1" target={status?.targets?.target_1 ?? 75} current={realized} color="#F5C542" />
             <TierBar label="T2" target={status?.targets?.target_2 ?? 120} current={realized} color="#FF8C42" />
             <TierBar label="FIN" target={status?.targets?.target_final ?? 200} current={realized} color="#F5C542" />
-            <TierBar label="LOSS" target={status?.targets?.hard_loss_stop ?? 60} current={realized} color="#FF3131" isLoss />
+            <TierBar label="LOSS" target={status?.targets?.hard_loss_stop ?? 60} current={realized} color="#F4606F" isLoss />
           </div>
 
           {/* Current tier badge */}
@@ -249,7 +249,7 @@ export default function DynamicDailyTargetPanel() {
               <p className="text-[10px] font-mono text-white/40 truncate">{status?.tier_note || tierMeta.desc}</p>
             </div>
             {status?.risk_multiplier < 1 && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ background: "rgba(255,204,66,0.15)", color: "#FFCC42" }}>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ background: "rgba(245,197,66,0.15)", color: "#F5C542" }}>
                 RISK ×{status.risk_multiplier.toFixed(1)}
               </span>
             )}
@@ -265,11 +265,11 @@ export default function DynamicDailyTargetPanel() {
                 className="overflow-hidden">
                 <div className="flex items-center gap-2 px-3 py-2 hud-clip-sm"
                   style={{
-                    background: tier === "loss_stopped" ? "rgba(255,49,49,0.1)" : "rgba(245,197,66,0.08)",
-                    border: tier === "loss_stopped" ? "1px solid rgba(255,49,49,0.35)" : "1px solid rgba(245,197,66,0.3)",
+                    background: tier === "loss_stopped" ? "rgba(244,96,111,0.1)" : "rgba(245,197,66,0.08)",
+                    border: tier === "loss_stopped" ? "1px solid rgba(244,96,111,0.35)" : "1px solid rgba(245,197,66,0.3)",
                   }}>
-                  <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }} />
-                  <p className="text-[10px] font-mono font-bold" style={{ color: tier === "loss_stopped" ? "#FF3131" : "#F5C542" }}>
+                  <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: tier === "loss_stopped" ? "#F4606F" : "#F5C542" }} />
+                  <p className="text-[10px] font-mono font-bold" style={{ color: tier === "loss_stopped" ? "#F4606F" : "#F5C542" }}>
                     {locked}
                   </p>
                 </div>
@@ -325,7 +325,7 @@ export default function DynamicDailyTargetPanel() {
           </div>
           <button onClick={handleReset}
             className="w-full h-8 hud-clip-sm flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold tracking-wider transition-all active:scale-[0.98]"
-            style={{ background: "rgba(255,49,49,0.06)", border: "1px solid rgba(255,49,49,0.25)", color: "#FF3131" }}>
+            style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.25)", color: "#F4606F" }}>
             <RotateCcw className="w-3 h-3" /> RESET DAILY LIMITS
           </button>
         </div>

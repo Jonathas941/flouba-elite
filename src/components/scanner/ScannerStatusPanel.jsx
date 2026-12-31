@@ -40,7 +40,7 @@ export default function ScannerStatusPanel() {
   );
 
   if (error) return (
-    <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ background: "rgba(255,80,80,0.05)", border: "1px solid rgba(255,80,80,0.15)" }}>
+    <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ background: "rgba(244,96,111,0.05)", border: "1px solid rgba(244,96,111,0.15)" }}>
       <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
       <div>
         <p className="text-xs font-bold text-red-400">Scanner status could not be loaded</p>

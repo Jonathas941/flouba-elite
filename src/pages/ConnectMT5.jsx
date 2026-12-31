@@ -555,7 +555,7 @@ export default function ConnectMT5() {
           {!connected && (
             <>
               <Button
-                className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl"
+                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm rounded-xl"
                 onClick={handleConnect} disabled={busy || !isFormValid}>
                 {status === "connecting" ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Connecting…</> : "Connect MT5"}
               </Button>

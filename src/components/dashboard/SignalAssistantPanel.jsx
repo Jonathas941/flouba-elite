@@ -13,10 +13,10 @@ import {
 } from "lucide-react";
 
 const STATUS_META = {
-  WAITING_FOR_ENTRY: { label: "WAITING FOR ENTRY", color: "#FFCC42", bg: "rgba(255,204,66,0.08)" },
+  WAITING_FOR_ENTRY: { label: "WAITING FOR ENTRY", color: "#F5C542", bg: "rgba(245,197,66,0.08)" },
   CONFIRMED: { label: "CONFIRMED", color: "#00B4FF", bg: "rgba(0,180,255,0.08)" },
   EXECUTED: { label: "EXECUTED", color: "#F5C542", bg: "rgba(245,197,66,0.08)" },
-  EXPIRED: { label: "EXPIRED", color: "#FF3131", bg: "rgba(255,49,49,0.06)" },
+  EXPIRED: { label: "EXPIRED", color: "#F4606F", bg: "rgba(244,96,111,0.06)" },
   CANCELLED: { label: "CANCELLED", color: "#888", bg: "rgba(255,255,255,0.04)" },
 };
 
@@ -129,12 +129,12 @@ export default function SignalAssistantPanel({ connected }) {
 
   return (
     <div className="rounded-2xl overflow-hidden"
-      style={{ background: "rgba(255,204,66,0.03)", border: "1px solid rgba(255,204,66,0.15)", backdropFilter: "blur(12px)" }}>
+      style={{ background: "rgba(245,197,66,0.03)", border: "1px solid rgba(245,197,66,0.15)", backdropFilter: "blur(12px)" }}>
       {confirmDialog}
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid rgba(255,204,66,0.1)" }}>
+      <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid rgba(245,197,66,0.1)" }}>
         <div className="flex items-center gap-2">
-          <Radar className="w-4 h-4 text-[#FFCC42]" />
+          <Radar className="w-4 h-4 text-[#F5C542]" />
           <p className="font-mono font-bold text-xs text-white tracking-[0.15em]">SIGNAL ASSISTANT</p>
         </div>
         <span className="text-[10px] font-mono font-bold tracking-[0.15em]" style={{ color: modeMeta.color }}>{modeMeta.label}</span>
@@ -150,7 +150,7 @@ export default function SignalAssistantPanel({ connected }) {
           disabled={scanning || !connected}
           whileTap={{ scale: 0.97 }}
           className="w-full h-10 rounded-xl flex items-center justify-center gap-2 font-mono font-bold text-[11px] tracking-[0.2em] active:scale-95 transition-all disabled:opacity-50"
-          style={{ background: "rgba(255,204,66,0.08)", border: "1px solid rgba(255,204,66,0.3)", color: "#FFCC42" }}
+          style={{ background: "rgba(245,197,66,0.08)", border: "1px solid rgba(245,197,66,0.3)", color: "#F5C542" }}
         >
           {scanning ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> SCANNING…</> : <><RefreshCw className="w-3.5 h-3.5" /> SCAN MARKET</>}
         </motion.button>
@@ -167,10 +167,10 @@ export default function SignalAssistantPanel({ connected }) {
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-                    style={{ background: currentSignal.direction === "BUY" ? "rgba(245,197,66,0.1)" : "rgba(255,49,49,0.1)" }}>
+                    style={{ background: currentSignal.direction === "BUY" ? "rgba(245,197,66,0.1)" : "rgba(244,96,111,0.1)" }}>
                     {currentSignal.direction === "BUY"
                       ? <TrendingUp className="w-5 h-5 text-[#F5C542]" />
-                      : <TrendingDown className="w-5 h-5 text-[#FF3131]" />}
+                      : <TrendingDown className="w-5 h-5 text-[#F4606F]" />}
                   </div>
                   <div>
                     <p className="font-mono font-bold text-sm text-white">{currentSignal.symbol}</p>
@@ -186,8 +186,8 @@ export default function SignalAssistantPanel({ connected }) {
               {/* Confidence + Expiration */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <Target className="w-3 h-3 text-[#FFCC42]" />
-                  <span className="font-mono font-bold text-sm text-[#FFCC42]" style={{ textShadow: "0 0 8px rgba(255,204,66,0.4)" }}>{currentSignal.confidence_score}</span>
+                  <Target className="w-3 h-3 text-[#F5C542]" />
+                  <span className="font-mono font-bold text-sm text-[#F5C542]" style={{ textShadow: "0 0 8px rgba(245,197,66,0.4)" }}>{currentSignal.confidence_score}</span>
                   <span className="text-[10px] text-white/30">/100</span>
                 </div>
                 <ExpirationTimer expiration={currentSignal.expiration_time} now={now} />
@@ -197,7 +197,7 @@ export default function SignalAssistantPanel({ connected }) {
               <div className="grid grid-cols-2 gap-1.5">
                 <ParamCell label="Entry" value={fmtPrice(currentSignal.entry_price)} />
                 <ParamCell label="Lot Size" value={currentSignal.lot_size ?? "--"} />
-                <ParamCell label="Stop Loss" value={fmtPrice(currentSignal.stop_loss)} color="#FF3131" />
+                <ParamCell label="Stop Loss" value={fmtPrice(currentSignal.stop_loss)} color="#F4606F" />
                 <ParamCell label="Take Profit" value={fmtPrice(currentSignal.take_profit)} color="#3BE477" />
                 <ParamCell label="Risk %" value={`${currentSignal.risk_percentage ?? "--"}%`} />
                 <ParamCell label="R:R" value={`1:${currentSignal.risk_reward ?? "--"}`} />
@@ -218,7 +218,7 @@ export default function SignalAssistantPanel({ connected }) {
                     loading={acting === "execute"}
                     icon={<Zap className="w-3 h-3" />}
                     label={currentSignal.direction === "BUY" ? "BUY NOW" : "SELL NOW"}
-                    color={currentSignal.direction === "BUY" ? "#F5C542" : "#FF3131"}
+                    color={currentSignal.direction === "BUY" ? "#F5C542" : "#F4606F"}
                   />
                   <ActionButton
                     onClick={() => executeAction(currentSignal, "place_pending", "Pending Order Placed")}
@@ -226,7 +226,7 @@ export default function SignalAssistantPanel({ connected }) {
                     loading={acting === "place_pending"}
                     icon={<FileClock className="w-3 h-3" />}
                     label="PENDING ORDER"
-                    color="#FFCC42"
+                    color="#F5C542"
                   />
                   <ActionButton
                     onClick={() => executeAction(currentSignal, "cancel", "Signal Cancelled")}
@@ -248,9 +248,9 @@ export default function SignalAssistantPanel({ connected }) {
                 </div>
               )}
               {mode === "full_auto" && currentSignal.status === "WAITING_FOR_ENTRY" && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: "rgba(255,204,66,0.05)", border: "1px solid rgba(255,204,66,0.15)" }}>
-                  <Activity className="w-3.5 h-3.5 text-[#FFCC42] animate-pulse" />
-                  <p className="text-[10px] text-[#FFCC42] font-mono">Waiting confirmation — monitor will activate shortly.</p>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: "rgba(245,197,66,0.05)", border: "1px solid rgba(245,197,66,0.15)" }}>
+                  <Activity className="w-3.5 h-3.5 text-[#F5C542] animate-pulse" />
+                  <p className="text-[10px] text-[#F5C542] font-mono">Waiting confirmation — monitor will activate shortly.</p>
                 </div>
               )}
 
@@ -277,7 +277,7 @@ export default function SignalAssistantPanel({ connected }) {
               <div key={s.id} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   {s.status === "EXECUTED" ? <CheckCircle2 className="w-3 h-3 text-[#F5C542]" />
-                    : s.status === "EXPIRED" ? <Clock className="w-3 h-3 text-[#FF3131]/60" />
+                    : s.status === "EXPIRED" ? <Clock className="w-3 h-3 text-[#F4606F]/60" />
                     : <XCircle className="w-3 h-3 text-white/30" />}
                   <span className="text-[10px] font-mono text-white/40">{s.direction} {s.symbol}</span>
                 </div>
@@ -306,15 +306,15 @@ function ExpirationTimer({ expiration, now }) {
   const danger = left <= 30;
   return (
     <div className="flex items-center gap-1">
-      <Clock className={`w-3 h-3 ${danger ? "text-[#FF3131]" : "text-white/30"}`} />
-      <span className={`font-mono font-bold text-xs ${danger ? "text-[#FF3131]" : "text-white/50"}`}>
+      <Clock className={`w-3 h-3 ${danger ? "text-[#F4606F]" : "text-white/30"}`} />
+      <span className={`font-mono font-bold text-xs ${danger ? "text-[#F4606F]" : "text-white/50"}`}>
         {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
       </span>
     </div>
   );
 }
 
-function ParamCell({ label, value, color = "#FFCC42" }) {
+function ParamCell({ label, value, color = "#F5C542" }) {
   return (
     <div className="px-2 py-1.5 rounded-md" style={{ background: "rgba(255,255,255,0.02)" }}>
       <p className="text-[10px] text-white/30 font-mono uppercase tracking-wider">{label}</p>

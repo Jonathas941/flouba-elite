@@ -10,10 +10,10 @@ import {
 
 const REGIME_TONE = {
   Trending: { color: "#ff3838", icon: TrendingUp, label: "Trending" },
-  "Liquidity Sweep": { color: "#ff6b6b", icon: Waves, label: "Liquidity Sweep" },
+  "Liquidity Sweep": { color: "#F4606F", icon: Waves, label: "Liquidity Sweep" },
   Range: { color: "#9aa7b5", icon: Activity, label: "Range" },
-  "High Spread": { color: "#ff6b6b", icon: ShieldAlert, label: "High Spread" },
-  "Session Closed": { color: "#ff6b6b", icon: Pause, label: "Session Closed" },
+  "High Spread": { color: "#F4606F", icon: ShieldAlert, label: "High Spread" },
+  "Session Closed": { color: "#F4606F", icon: Pause, label: "Session Closed" },
 };
 
 const STRATS = [
@@ -21,11 +21,11 @@ const STRATS = [
   { key: "smc", label: "SMC Liquidity Sweep", accent: "#D4A017", name: "Liquidity Sweep Scalping" },
   { key: "tpr", label: "EMA Trend Recovery", accent: "#ff8c42", name: "EMA Trend Progressive Recovery" },
   { key: "gdb", label: "Gold Daily Breakout", accent: "#ffa500", name: "Gold Daily Breakout" },
-  { key: "hybrid", label: "Hybrid Confluence", accent: "#00e5ff", name: "Hybrid Confluence Mode" },
+  { key: "hybrid", label: "Hybrid Confluence", accent: "#7CC4E8", name: "Hybrid Confluence Mode" },
   { key: "nqkz", label: "NQ Kill Zone Breakout", accent: "#6366f1", name: "NQ London Kill Zone Breakout" },
   { key: "msbos", label: "BOS Retest Scalper", accent: "#a78bfa", name: "Market Structure BOS Retest Scalper" },
   { key: "ofor", label: "Orderflow ORB", accent: "#e879f9", name: "Orderflow Opening Range Breakout" },
-  { key: "gmr", label: "Gold Morning Range", accent: "#fbbf24", name: "Gold Morning Range Breakout" },
+  { key: "gmr", label: "Gold Morning Range", accent: "#F5C542", name: "Gold Morning Range Breakout" },
 ];
 
 function fmtET(d) {
@@ -275,7 +275,7 @@ function ScoreRow({ label, short, metric, accent, active, pend, pendBars, barsCo
         <span>Consec {metric?.consecutive_losses ?? 0}</span>
       </div>
       <div className="flex items-center justify-between mt-0.5 text-[10px]">
-        {enabled ? <span className="text-[#FFD77A]">Eligible</span> : <span className="text-[#ff6b6b]">{metric?.status_message || "Blocked"}</span>}
+        {enabled ? <span className="text-[#FFD77A]">Eligible</span> : <span className="text-[#F4606F]">{metric?.status_message || "Blocked"}</span>}
         {pend && <span className="text-orange-400 font-heading">confirming {pendBars}/{barsConfirm}</span>}
       </div>
     </div>

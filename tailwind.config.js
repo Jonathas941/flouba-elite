@@ -67,6 +67,10 @@ module.exports = {
   			display: ['var(--font-display)'],
   			mono: ['var(--font-mono)']
   		},
+  		letterSpacing: {
+  			wider: '0.015em',
+  			widest: '0.03em'
+  		},
   		keyframes: {
   			'accordion-down': {
   				from: {

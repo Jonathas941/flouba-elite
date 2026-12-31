@@ -85,7 +85,7 @@ export default function Admin() {
         <Shield className="w-12 h-12 text-red-500" />
         <h2 className="font-heading text-xl text-white">Admin Access Only</h2>
         <p className="text-sm text-muted-foreground">You don't have permission to view this panel.</p>
-        <Button onClick={() => navigate("/")} className="rounded-xl bg-red-600 hover:bg-red-500 neon-red mt-2">Back to Dashboard</Button>
+        <Button onClick={() => navigate("/")} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground neon-red mt-2">Back to Dashboard</Button>
       </div>
     );
   }
@@ -108,7 +108,7 @@ export default function Admin() {
         <h3 className="font-heading text-sm uppercase tracking-widest text-white mb-3">Add MT5 Account</h3>
         <div className="flex gap-2">
           <Input value={acc} onChange={(e) => setAcc(e.target.value)} placeholder="Account number" className="bg-white/5 border-red-500/20 rounded-xl h-11" />
-          <Button onClick={addAccount} className="rounded-xl bg-red-600 hover:bg-red-500 neon-red h-11"><Plus className="w-4 h-4" /></Button>
+          <Button onClick={addAccount} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground neon-red h-11"><Plus className="w-4 h-4" /></Button>
         </div>
       </GlassCard>
 
@@ -134,7 +134,7 @@ export default function Admin() {
           </div>
         </div>
         <Button onClick={generateKeys} disabled={generating}
-          className="w-full h-11 mt-4 rounded-xl bg-red-600 hover:bg-red-700 neon-red font-heading tracking-widest text-xs uppercase disabled:opacity-50">
+          className="w-full h-11 mt-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground neon-red font-heading tracking-widest text-xs uppercase disabled:opacity-50">
           {generating ? "Generating…" : "Generate Keys"}
         </Button>
         {genKeys.length > 0 && (

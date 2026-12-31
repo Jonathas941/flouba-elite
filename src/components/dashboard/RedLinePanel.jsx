@@ -42,13 +42,13 @@ export default function RedLinePanel() {
     } else if (close > sma) {
       badge = { label: "M1 closed above the red line: buy side", color: "#F5C542", bg: "rgba(245,197,66,0.08)", border: "rgba(245,197,66,0.35)" };
     } else {
-      badge = { label: "M1 closed below the red line: sell side", color: "#FF7A86", bg: "rgba(255,49,49,0.08)", border: "rgba(255,49,49,0.35)" };
+      badge = { label: "M1 closed below the red line: sell side", color: "#FF7A86", bg: "rgba(244,96,111,0.08)", border: "rgba(244,96,111,0.35)" };
     }
   }
 
   return (
-    <HudPanel label="Red Line SMA50 M1" accent="#FF6B6B">
-      <div className="grid grid-cols-3 divide-x divide-[#FF3131]/10">
+    <HudPanel label="Red Line SMA50 M1" accent="#F4606F">
+      <div className="grid grid-cols-3 divide-x divide-[#F4606F]/10">
         {[
           { label: "SMA50 M1", value: fmt(sma) },
           { label: "M1 CLOSE", value: fmt(close) },

@@ -56,23 +56,21 @@ export default function AIScanner() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="bg-black min-h-screen max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
+    <div className="min-h-screen max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
       {/* Header */}
       <div className="px-4 pt-6 pb-3">
-        <h1 className="font-heading text-xl font-black text-white" style={{ textShadow: "0 0 20px rgba(220,38,38,0.6)" }}>
-          MARKET SCANNER
+        <h1 className="font-display text-xl font-black text-white">
+          Market Scanner
         </h1>
         <p className="text-xs text-white/60">Live readings from MT5, signals and robot checks</p>
       </div>
 
       {/* Tab bar — horizontal scroll */}
       <div className="px-4 mb-4">
-        <div role="tablist" aria-label="Scanner sections" className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <div role="tablist" aria-label="Scanner sections" className="tab-strip no-scrollbar">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-              className={`shrink-0 flex items-center gap-1.5 min-h-11 px-3 rounded-xl font-heading text-[11px] uppercase tracking-wider font-bold transition-all ${
-                tab === id ? "bg-red-500/20 text-red-400 border border-red-500/40" : "text-white/60 border border-white/8 bg-white/3"
-              }`}>
+              className="tab-item">
               <Icon className="w-3.5 h-3.5" aria-hidden="true" />
               {label}
             </button>

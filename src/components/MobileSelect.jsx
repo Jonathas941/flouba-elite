@@ -43,7 +43,7 @@ export default function MobileSelect({ value, onChange, options = [], placeholde
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           <div className="rounded-t-3xl overflow-hidden"
-            style={{ background: "rgba(14,14,14,0.98)", border: "1px solid rgba(255,80,80,0.15)", borderBottom: "none" }}>
+            style={{ background: "rgba(20,16,18,0.98)", border: "1px solid rgba(255,236,200,0.12)", borderBottom: "none" }}>
             {/* drag handle */}
             <div className="flex justify-center pt-3 pb-1">
               <div className="w-10 h-1 rounded-full bg-white/20" />
@@ -64,11 +64,11 @@ export default function MobileSelect({ value, onChange, options = [], placeholde
                     onClick={() => { onChange(opt.value); setOpen(false); }}
                     className={cn(
                       "w-full min-h-[48px] flex items-center justify-between gap-3 text-left px-5 py-4 text-sm font-semibold transition-colors active:bg-white/5",
-                      active ? "text-red-400" : "text-white/80 hover:text-white"
+                      active ? "text-primary" : "text-white/80 hover:text-white"
                     )}
                   >
                     {opt.label}
-                    {active && <Check className="w-4 h-4 text-red-400 shrink-0" />}
+                    {active && <Check className="w-4 h-4 text-primary shrink-0" />}
                   </button>
                 );
               })}

@@ -73,7 +73,7 @@ const TONE = {
   cyan: { glow: "rgba(245,197,66,0.5)", color: "#F5C542" },
   gold: { glow: "rgba(255,140,66,0.5)", color: "#ff8c42" },
   green: { glow: "rgba(245,197,66,0.5)", color: "#F5C542" },
-  red: { glow: "rgba(255,49,49,0.5)", color: "#FF3131" },
+  red: { glow: "rgba(244,96,111,0.5)", color: "#F4606F" },
   muted: { glow: "rgba(100,100,100,0.3)", color: "#666666" },
 };
 

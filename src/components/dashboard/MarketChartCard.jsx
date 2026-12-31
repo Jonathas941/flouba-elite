@@ -73,7 +73,7 @@ export default function MarketChartCard({ connected, account, activePair, setAct
   const first = series[0]?.price;
   const last = series[series.length - 1]?.price;
   const up = first != null && last != null && last >= first;
-  const lineColor = !connected ? "#5fe8ff" : up ? "#FFD77A" : "#ff4d4d";
+  const lineColor = !connected ? "#5fe8ff" : up ? "#FFD77A" : "#F4606F";
 
   return (
     <motion.div
@@ -112,7 +112,7 @@ export default function MarketChartCard({ connected, account, activePair, setAct
                 {currentPrice != null ? Number(currentPrice).toFixed(decimals) : "--"}
               </span>
               {pnl != null && (
-                <span className={`flex items-center gap-0.5 text-[11px] font-bold ${pnl >= 0 ? "text-[#FFD77A]" : "text-[#ff4d4d]"}`}>
+                <span className={`flex items-center gap-0.5 text-[11px] font-bold ${pnl >= 0 ? "text-[#FFD77A]" : "text-[#F4606F]"}`}>
                   {pnl >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                   {pnl >= 0 ? "+" : ""}{pnl.toFixed(2)}
                 </span>
@@ -155,7 +155,7 @@ export default function MarketChartCard({ connected, account, activePair, setAct
                 scale="linear" padding={{ top: 6, bottom: 6 }}
               />
               <Tooltip
-                contentStyle={{ background: "rgba(8,16,32,0.92)", border: "1px solid rgba(0,229,255,0.25)", borderRadius: 10, fontSize: 10, padding: "4px 8px" }}
+                contentStyle={{ background: "rgba(8,16,32,0.92)", border: "1px solid rgba(124,196,232,0.25)", borderRadius: 10, fontSize: 10, padding: "4px 8px" }}
                 labelStyle={{ display: "none" }}
                 formatter={(v) => [Number(v).toFixed(decimals), activePair]}
                 itemStyle={{ color: "#fff", fontFamily: "Orbitron, sans-serif", fontWeight: 700 }}

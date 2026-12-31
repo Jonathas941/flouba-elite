@@ -11,9 +11,9 @@ import { readings } from "./readings";
  * Props: scanner — raw scanner object { indicators: { ema_20, ema_50, ema_200, bid, ask } }
  */
 const EMA_META = [
-  { key: "ema_200", label: "EMA 200", color: "#a855f7", hint: "Dynamic S/R" },
+  { key: "ema_200", label: "EMA 200", color: "#B79CF0", hint: "Dynamic S/R" },
   { key: "ema_50",  label: "EMA 50",  color: "#38bdf8", hint: "Mid-trend"   },
-  { key: "ema_20",  label: "EMA 20",  color: "#fbbf24", hint: "Fast trend"  },
+  { key: "ema_20",  label: "EMA 20",  color: "#F5C542", hint: "Fast trend"  },
 ];
 
 function crossState(a, b) {
@@ -29,9 +29,9 @@ export default function EmaCrossOverlay({ scanner }) {
   const bid = r.bid ?? r.ask;
 
   const values = [
-    { key: "ema_20",  val: ind.ema_20,  color: "#fbbf24", label: "EMA 20"  },
+    { key: "ema_20",  val: ind.ema_20,  color: "#F5C542", label: "EMA 20"  },
     { key: "ema_50",  val: ind.ema_50,  color: "#38bdf8", label: "EMA 50"  },
-    { key: "ema_200", val: ind.ema_200, color: "#a855f7", label: "EMA 200" },
+    { key: "ema_200", val: ind.ema_200, color: "#B79CF0", label: "EMA 200" },
     { key: "price",   val: bid,         color: "#ffffff", label: "Price"   },
   ].filter((v) => v.val != null);
 
@@ -162,9 +162,9 @@ export default function EmaCrossOverlay({ scanner }) {
 
       {/* ── Cross states ── */}
       <div className="space-y-1.5">
-        {crossRow("EMA 20 × 50",  c2050,  "#fbbf24", "#38bdf8")}
-        {crossRow("EMA 50 × 200", c50200, "#38bdf8", "#a855f7")}
-        {crossRow("EMA 20 × 200", c20200, "#fbbf24", "#a855f7")}
+        {crossRow("EMA 20 × 50",  c2050,  "#F5C542", "#38bdf8")}
+        {crossRow("EMA 50 × 200", c50200, "#38bdf8", "#B79CF0")}
+        {crossRow("EMA 20 × 200", c20200, "#F5C542", "#B79CF0")}
       </div>
 
       <p className="text-xs text-white/50 leading-snug">

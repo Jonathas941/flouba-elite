@@ -115,9 +115,9 @@ export default function StrategyTimeframePanel({ settings: propSettings }) {
           </div>
         )}
 
-        <div className="flex items-start gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.05)", border: "1px solid rgba(0,255,157,0.18)" }}>
+        <div className="flex items-start gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(59,228,119,0.05)", border: "1px solid rgba(59,228,119,0.18)" }}>
           <Info className="w-3.5 h-3.5 text-[#FFD77A] shrink-0 mt-0.5" />
-          <p className="text-[10px] text-[#9dffd4] leading-relaxed">
+          <p className="text-[10px] text-[#8FEFB5] leading-relaxed">
             Bot uses internal strategy timeframe automatically — M{tf.main?.replace("M", "")}, {tf.htf || "—"} data is read explicitly, so the chart timeframe never changes the strategy result.
           </p>
         </div>

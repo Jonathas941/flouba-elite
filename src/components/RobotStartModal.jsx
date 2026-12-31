@@ -237,7 +237,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 overflow-y-auto overscroll-contain outline-none"
-          style={{ background: "#050505" }}
+          style={{ background: "#0B0809" }}
           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
           <motion.div
@@ -246,7 +246,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
             className="w-full max-w-md mx-auto min-h-full flex flex-col"
-            style={{ background: "#050505" }}
+            style={{ background: "#0B0809" }}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 pb-4 border-b border-white/5" style={{ paddingTop: "calc(20px + env(safe-area-inset-top))" }}>
@@ -727,7 +727,7 @@ export default function RobotStartModal({ open, onClose, onStart }) {
 
             {/* Launch */}
             <div className="px-5 pt-3 border-t border-white/10 shrink-0 sticky bottom-0"
-              style={{ background: "#050505", paddingBottom: "calc(16px + env(safe-area-inset-bottom))" }}
+              style={{ background: "#0B0809", paddingBottom: "calc(16px + env(safe-area-inset-bottom))" }}
             >
               <p className="mb-2 text-center text-xs text-amber-200">Real account: once started, the robot can place real trades.</p>
               <motion.button

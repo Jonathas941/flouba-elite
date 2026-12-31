@@ -25,7 +25,7 @@ export default function FloubaHeader({ onMenu, onBell, unread = 0 }) {
       <div className="flex items-center gap-2.5">
         <FloubaLogo size={30} />
         <div className="text-center leading-none">
-          <h1 className="font-heading font-black tracking-wider text-[15px] text-white">
+          <h1 className="font-display font-black tracking-wider text-[15px] text-white">
             FLOUBA <span style={{ color: "#F5C542" }}>ELITE</span>
           </h1>
           <p className="text-[9px] uppercase tracking-[0.28em] text-[#F5C542]/70 mt-0.5 font-heading">
@@ -41,8 +41,8 @@ export default function FloubaHeader({ onMenu, onBell, unread = 0 }) {
       >
         <Bell className="w-5 h-5 text-[#F5C542]" strokeWidth={2} />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-heading font-bold text-[#050505]"
-            style={{ background: "#FF3131", boxShadow: "0 0 8px rgba(255,49,49,0.9)" }}>
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-heading font-bold text-[#0B0809]"
+            style={{ background: "#F4606F", boxShadow: "none" }}>
             {unread > 9 ? "9+" : unread}
           </span>
         )}

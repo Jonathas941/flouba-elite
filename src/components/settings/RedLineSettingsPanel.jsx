@@ -115,7 +115,7 @@ export default function RedLineSettingsPanel() {
       <div className="rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
         <p className="text-[11px] uppercase tracking-[0.15em] text-white/70 mb-1">Last decision</p>
         <p className="text-[11px] font-heading font-bold"
-          style={{ color: rec.last_decision === "BUY" ? "#F5C542" : rec.last_decision === "SELL" ? "#FF3131" : "rgba(255,255,255,0.55)" }}>
+          style={{ color: rec.last_decision === "BUY" ? "#F5C542" : rec.last_decision === "SELL" ? "#F4606F" : "rgba(255,255,255,0.55)" }}>
           {rec.last_decision || "NO TRADE"}
         </p>
         <p className="text-[11px] text-white/70 mt-0.5 leading-relaxed">{rec.last_reason || "No decision logged yet."}</p>
@@ -127,7 +127,7 @@ export default function RedLineSettingsPanel() {
       </div>
 
       {dataMissing && (
-        <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(255,204,66,0.07)", border: "1px solid rgba(255,204,66,0.28)" }}>
+        <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: "rgba(245,197,66,0.07)", border: "1px solid rgba(245,197,66,0.28)" }}>
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
           <p className="text-[11px] text-amber-200/80 leading-relaxed">
             Waiting for SMA50 M1 data from EA. Until they arrive, this rule is not applied and the normal trend check decides.
@@ -135,7 +135,7 @@ export default function RedLineSettingsPanel() {
         </div>
       )}
 
-      <Button onClick={save} disabled={saving} className="w-full h-11 rounded-xl font-heading tracking-widest text-xs text-white bg-red-600 hover:bg-red-500">
+      <Button onClick={save} disabled={saving} className="w-full h-11 rounded-xl font-heading tracking-widest text-xs bg-primary hover:bg-primary/90 text-primary-foreground">
         <Save className="w-3.5 h-3.5 mr-1.5" />
         {saving ? "SAVING…" : "SAVE RED LINE"}
       </Button>

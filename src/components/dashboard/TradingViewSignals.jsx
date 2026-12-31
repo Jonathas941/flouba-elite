@@ -18,7 +18,7 @@ function ActionBadge({ action }) {
   const isBuy = (action || "").toUpperCase() === "BUY";
   const isSell = (action || "").toUpperCase() === "SELL";
   const isClose = (action || "").toUpperCase().startsWith("CLOSE");
-  const color = isBuy ? "#F5C542" : isSell ? "#FF3131" : isClose ? "#FFCC42" : "#888";
+  const color = isBuy ? "#F5C542" : isSell ? "#F4606F" : isClose ? "#F5C542" : "#888";
   return (
     <span
       className="px-1.5 py-0.5 rounded text-[10px] font-heading font-bold tracking-wider"
@@ -50,7 +50,7 @@ function LegBadge({ leg }) {
   const opened = leg.status === "opened";
   const failed = leg.status === "failed";
   const simulated = leg.status === "simulated";
-  const color = opened ? "#F5C542" : failed ? "#FF3131" : simulated ? "#FFCC42" : "#888";
+  const color = opened ? "#F5C542" : failed ? "#F4606F" : simulated ? "#F5C542" : "#888";
   const Icon = opened ? CheckCircle2 : failed ? XCircle : simulated ? Radio : AlertTriangle;
   return (
     <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-[10px] font-heading tracking-wide"
@@ -122,8 +122,8 @@ export default function TradingViewSignals() {
           </div>
         )}
         {todayRejected > 0 && (
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-heading tracking-wider text-[#FF3131]"
-            style={{ background: "rgba(255,49,49,0.06)", border: "1px solid rgba(255,49,49,0.2)" }}>
+          <div className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-heading tracking-wider text-[#F4606F]"
+            style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.2)" }}>
             <XCircle className="w-2.5 h-2.5" /> {todayRejected} REJECTED
           </div>
         )}
@@ -170,8 +170,8 @@ export default function TradingViewSignals() {
                     <div className="flex items-center gap-1">
                       {tradeOpen && <CheckCircle2 className="w-3 h-3 text-[#F5C542]" />}
                       {accepted && !tradeOpen && <Radio className="w-3 h-3 text-[#F5C542]" />}
-                      {partial && <AlertTriangle className="w-3 h-3 text-[#FFCC42]" />}
-                      {(rejected || errored) && <XCircle className="w-3 h-3 text-[#FF3131]" />}
+                      {partial && <AlertTriangle className="w-3 h-3 text-[#F5C542]" />}
+                      {(rejected || errored) && <XCircle className="w-3 h-3 text-[#F4606F]" />}
                       <span className="text-[10px] text-white/30">{formatTime(sig.received_at)}</span>
                     </div>
                   </div>
@@ -201,7 +201,7 @@ export default function TradingViewSignals() {
                   <div className="flex items-center gap-2 mt-1">
                     <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${statusColor(sig.status)}`}>{mappedStatus}</span>
                     {(sig.rejection_reason || sig.message) && (
-                      <p className={`text-[10px] truncate ${partial ? "text-[#FFCC42]/80" : (rejected || errored) ? "text-[#FF3131]/80" : "text-white/30"}`}>
+                      <p className={`text-[10px] truncate ${partial ? "text-[#F5C542]/80" : (rejected || errored) ? "text-[#F4606F]/80" : "text-white/30"}`}>
                         {sig.rejection_reason || sig.message}
                       </p>
                     )}

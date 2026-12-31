@@ -6,12 +6,12 @@ import GlassCard from "@/components/GlassCard";
 
 const STATUS_MAP = {
   "Running":               { color: "text-green-400",  ring: "border-green-500/50",  dot: "bg-green-400", glow: "0 0 30px rgba(74,222,128,0.5)" },
-  "Waiting for Confirmation": { color: "text-amber-400",  ring: "border-amber-500/50",  dot: "bg-amber-400",  glow: "0 0 30px rgba(251,191,36,0.4)" },
+  "Waiting for Confirmation": { color: "text-amber-400",  ring: "border-amber-500/50",  dot: "bg-amber-400",  glow: "0 0 30px rgba(245,197,66,0.4)" },
   "Scanning Market":       { color: "text-sky-400",    ring: "border-sky-500/50",    dot: "bg-sky-400",    glow: "0 0 30px rgba(56,189,248,0.4)" },
   "Entering Trade":        { color: "text-yellow-400", ring: "border-yellow-500/50", dot: "bg-yellow-400", glow: "0 0 30px rgba(250,204,21,0.4)" },
   "Managing Position":     { color: "text-purple-400", ring: "border-purple-500/50", dot: "bg-purple-400", glow: "0 0 30px rgba(192,132,252,0.4)" },
   "Paused":                { color: "text-gray-400",   ring: "border-gray-500/30",   dot: "bg-gray-400",   glow: "none" },
-  "Locked":                { color: "text-red-400",    ring: "border-red-500/50",    dot: "bg-red-400",    glow: "0 0 30px rgba(239,68,68,0.5)" },
+  "Locked":                { color: "text-red-400",    ring: "border-red-500/50",    dot: "bg-red-400",    glow: "0 0 30px rgba(244,96,111,0.5)" },
 };
 
 export default function RobotCard({ status, connected, onStart, onStop }) {
@@ -107,7 +107,7 @@ export default function RobotCard({ status, connected, onStart, onStop }) {
             disabled={!connected || running}
             whileTap={connected && !running ? { scale: 0.95 } : {}}
             className="h-14 rounded-2xl bg-green-600 hover:bg-green-500 disabled:opacity-25 disabled:cursor-not-allowed font-heading tracking-wider text-sm text-white flex items-center justify-center gap-2 transition-colors"
-            style={connected && !running ? { boxShadow: "0 0 16px rgba(74,222,128,0.4)" } : {}}
+            style={connected && !running ? { boxShadow: "none" } : {}}
           >
             <Play className="w-4 h-4 fill-current" />
             START
@@ -117,7 +117,7 @@ export default function RobotCard({ status, connected, onStart, onStop }) {
             disabled={!connected || !running}
             whileTap={connected && running ? { scale: 0.95 } : {}}
             className="h-14 rounded-2xl border border-red-500/50 bg-red-600/15 hover:bg-red-600/30 disabled:opacity-25 disabled:cursor-not-allowed font-heading tracking-wider text-sm text-red-400 flex items-center justify-center gap-2 transition-colors"
-            style={running ? { boxShadow: "0 0 16px rgba(239,68,68,0.4)" } : {}}
+            style={running ? { boxShadow: "none" } : {}}
           >
             <Square className="w-4 h-4 fill-current" />
             STOP

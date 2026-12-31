@@ -88,8 +88,8 @@ export default function TestSignalButton({ settings }) {
         <div className="bg-black/40 rounded-lg p-3 border border-white/5 space-y-1.5">
           {shown.error ? (
             <div className="flex items-start gap-2">
-              <XCircle className="w-4 h-4 text-[#FF3131] mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-[#FF6B6B] break-words">{shown.error}</p>
+              <XCircle className="w-4 h-4 text-[#F4606F] mt-0.5 flex-shrink-0" />
+              <p className="text-xs text-[#F4606F] break-words">{shown.error}</p>
             </div>
           ) : (
             <>
@@ -97,7 +97,7 @@ export default function TestSignalButton({ settings }) {
                 {shown.success ? (
                   <CheckCircle className="w-4 h-4 text-[#F5C542]" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-[#FF3131]" />
+                  <XCircle className="w-4 h-4 text-[#F4606F]" />
                 )}
                 <span className="text-xs text-white/80 font-bold">
                   {shown.success ? "Test Signal Accepted" : "Test Signal Rejected"}

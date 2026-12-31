@@ -31,7 +31,7 @@ function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
     up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
-    down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
+    down: "text-[#F4606F] bg-[#F4606F]/10 border-[#F4606F]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-yellow-300 bg-yellow-500/10 border-yellow-500/25",
   };
@@ -44,7 +44,7 @@ function Chip({ label, value, tone = "neutral" }) {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-yellow-300" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#F4606F]" : tone === "warn" ? "text-amber-400" : tone === "cool" ? "text-yellow-300" : "text-white/70";
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
@@ -222,7 +222,7 @@ export default function GoldDailyBreakoutLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#F4606F]"}`} />
             <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
@@ -231,10 +231,10 @@ export default function GoldDailyBreakoutLiveCard() {
 
         {/* Active banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
-          style={{ background: modeStatus === "Active" ? "rgba(255,206,77,0.1)" : modeStatus === "Blocked" ? "rgba(255,77,77,0.08)" : "rgba(251,191,36,0.07)", border: `1px solid ${modeStatus === "Active" ? "rgba(255,206,77,0.35)" : modeStatus === "Blocked" ? "rgba(255,77,77,0.25)" : "rgba(251,191,36,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-yellow-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-yellow-300" /> : <Activity className="w-4 h-4 text-amber-300" />}
+          style={{ background: modeStatus === "Active" ? "rgba(245,197,66,0.1)" : modeStatus === "Blocked" ? "rgba(244,96,111,0.08)" : "rgba(245,197,66,0.07)", border: `1px solid ${modeStatus === "Active" ? "rgba(245,197,66,0.35)" : modeStatus === "Blocked" ? "rgba(244,96,111,0.25)" : "rgba(245,197,66,0.25)"}` }}>
+          {loading ? <Loader2 className="w-4 h-4 text-yellow-300 animate-spin motion-reduce:animate-none" /> : modeStatus === "Blocked" ? <ShieldAlert className="w-4 h-4 text-[#F4606F]" /> : modeStatus === "Active" ? <CheckCircle2 className="w-4 h-4 text-yellow-300" /> : <Activity className="w-4 h-4 text-amber-300" />}
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Active" ? "#ffce4d" : modeStatus === "Blocked" ? "#ff9d9d" : "#fcd34d" }}>
+            <p className="text-[11px] font-heading tracking-wide" style={{ color: modeStatus === "Active" ? "#F5C542" : modeStatus === "Blocked" ? "#ff9d9d" : "#fcd34d" }}>
               GOLD DAILY BREAKOUT: {MODE_LABEL[modeStatus]}
             </p>
             <p className="text-xs text-white/85">{msg}</p>
@@ -270,7 +270,7 @@ export default function GoldDailyBreakoutLiveCard() {
 
         {/* Planned trade */}
         {planned && (
-          <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(255,206,77,0.06)", border: "1px solid rgba(255,206,77,0.2)" }}>
+          <div className="mx-4 mt-3 rounded-xl px-3 py-3 space-y-1.5" style={{ background: "rgba(245,197,66,0.06)", border: "1px solid rgba(245,197,66,0.2)" }}>
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-heading tracking-wider text-yellow-300">EXAMPLE BUY LEVELS, NOT AN ORDER</p>
               <span className="text-[11px] font-heading font-bold text-[#FFD77A]">{planned.dir}</span>
@@ -293,17 +293,17 @@ export default function GoldDailyBreakoutLiveCard() {
 
         {/* Footer */}
         {blocked && modeStatus === "Blocked" ? (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
-            <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.2)" }}>
+            <XCircle className="w-3.5 h-3.5 text-[#F4606F] shrink-0" />
             <p className="text-xs text-[#ff9d9d]">{blocked}</p>
           </div>
         ) : modeStatus === "Active" ? (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,206,77,0.08)", border: "1px solid rgba(255,206,77,0.25)" }}>
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(245,197,66,0.08)", border: "1px solid rgba(245,197,66,0.25)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
             <p className="text-xs text-[#fde68a]">This strategy&apos;s conditions allow a setup. No order is placed by this card.</p>
           </div>
         ) : (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(251,191,36,0.05)", border: "1px solid rgba(251,191,36,0.18)" }}>
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(245,197,66,0.05)", border: "1px solid rgba(245,197,66,0.18)" }}>
             <Activity className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             <p className="text-xs text-white/80">{blocked ? `${blocked}.` : "Waiting for D1 levels and session open."}</p>
           </div>

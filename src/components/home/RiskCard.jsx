@@ -28,12 +28,12 @@ export default function RiskCard({ settings, leverage }) {
     <section className="gold-card p-4 flex flex-col">
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-[#F5C542]" />
-        <h2 className="text-[#FFE29A] font-bold text-base">Your risk settings</h2>
+        <h2 className="font-semibold text-base text-white">Your risk settings</h2>
       </div>
-      <dl className="mt-1 text-sm divide-y divide-[#F5C542]/15">
+      <dl className="mt-1 text-sm divide-y divide-white/[0.07]">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-3 py-2">
-            <dt className="text-white/80">{k}</dt>
+          <div key={k} className="flex items-baseline justify-between gap-3 py-2.5">
+            <dt className="text-white/65">{k}</dt>
             <dd className="font-semibold text-right">{v}</dd>
           </div>
         ))}

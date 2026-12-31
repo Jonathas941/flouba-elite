@@ -122,7 +122,7 @@ export default function MarketStructurePresetsBar({ settings, onApplyPreset }) {
                 onClick={() => handleDelete(preset.id, preset.name)}
                 type="button"
                 aria-label={`Delete preset ${preset.name}`}
-                className="w-11 h-11 ml-2 flex items-center justify-center text-white/60 hover:text-[#FF3131] transition-colors flex-shrink-0"
+                className="w-11 h-11 ml-2 flex items-center justify-center text-white/60 hover:text-[#F4606F] transition-colors flex-shrink-0"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>

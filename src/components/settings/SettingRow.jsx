@@ -14,7 +14,7 @@ export function ToggleRow({ label, desc = "", checked, onChange }) {
         onCheckedChange={onChange}
         aria-labelledby={id}
         aria-describedby={desc ? `${id}-desc` : undefined}
-        className="relative after:absolute after:-inset-3.5 after:content-[''] data-[state=checked]:bg-red-600 data-[state=unchecked]:bg-white/20"
+        className="relative after:absolute after:-inset-3.5 after:content-[''] "
       />
     </div>
   );
@@ -33,7 +33,7 @@ export function SegmentRow({ label = "", options, value, onChange, labels = null
             type="button"
             aria-pressed={value === o}
             onClick={() => onChange(o)}
-            className={`min-h-[44px] px-1 py-2 rounded-xl text-xs sm:text-sm font-semibold break-words transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] ${value === o ? "bg-red-600 text-white" : "bg-white/5 text-muted-foreground"}`}
+            className={`min-h-[44px] px-1 py-2 rounded-xl text-xs sm:text-sm font-semibold break-words transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] ${value === o ? "bg-primary text-primary-foreground" : "bg-white/5 text-white/75"}`}
           >
             {labels?.[o] ?? o}
           </button>

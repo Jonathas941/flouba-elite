@@ -322,7 +322,7 @@ export default function TradingDiagnostics() {
       {/* ── Critical Issues Summary ── */}
       {criticalIssues.length > 0 ? (
         <div className="px-4 py-3 rounded-2xl space-y-1.5"
-          style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}>
+          style={{ background: "rgba(244,96,111,0.08)", border: "1px solid rgba(244,96,111,0.25)" }}>
           <p className="text-[11px] uppercase tracking-widest text-red-400 font-heading mb-2">Possible reasons for no new trade</p>
           {criticalIssues.map((issue, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -454,7 +454,7 @@ export default function TradingDiagnostics() {
       {testResult && !testResult.success && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           className="px-4 py-4 rounded-2xl space-y-2"
-          style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)" }}>
+          style={{ background: "rgba(244,96,111,0.08)", border: "1px solid rgba(244,96,111,0.3)" }}>
           <div className="flex items-center gap-2 mb-1">
             <XCircle className="w-4 h-4 text-red-400" />
             <p className="font-heading font-black text-sm text-red-400">CHECK FAILED</p>
@@ -486,9 +486,9 @@ export default function TradingDiagnostics() {
           disabled={testRunning || !diag.connected}
           className="w-full h-13 py-3 rounded-2xl flex items-center justify-center gap-3 font-heading font-black text-sm tracking-widest uppercase transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
-            background: testRunning ? "rgba(239,68,68,0.12)" : "rgba(239,68,68,0.9)",
-            border: "1px solid rgba(239,68,68,0.5)",
-            boxShadow: testRunning ? "none" : "0 0 20px rgba(239,68,68,0.3)",
+            background: testRunning ? "rgba(244,96,111,0.12)" : "rgba(244,96,111,0.9)",
+            border: "1px solid rgba(244,96,111,0.5)",
+            boxShadow: testRunning ? "none" : "0 0 20px rgba(244,96,111,0.3)",
             color: "#fff",
           }}>
           {testRunning

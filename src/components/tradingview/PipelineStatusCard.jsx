@@ -77,7 +77,7 @@ export default function PipelineStatusCard({ onSignals }) {
   if (loading) {
     return (
       <GlassCard className="p-4">
-        <div className="w-6 h-6 border-2 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin motion-reduce:animate-none mx-auto" />
+        <div className="w-6 h-6 border-2 border-[#F4606F]/30 border-t-[#F4606F] rounded-full animate-spin motion-reduce:animate-none mx-auto" />
       </GlassCard>
     );
   }
@@ -93,8 +93,8 @@ export default function PipelineStatusCard({ onSignals }) {
 
       {/* Alert Banner */}
       {showAlert && (
-        <div className="bg-[#FF3131]/10 border border-[#FF3131]/30 rounded-lg p-3 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#FF3131] mt-0.5 flex-shrink-0" />
+        <div className="bg-[#F4606F]/10 border border-[#F4606F]/30 rounded-lg p-3 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-[#F4606F] mt-0.5 flex-shrink-0" />
           <div className="text-xs text-white/90">
             {noSignal24h && isMarketHours() && (
               <p>No signal received in the last 24 hours.</p>
@@ -139,7 +139,7 @@ export default function PipelineStatusCard({ onSignals }) {
         </div>
         <div className="bg-black/30 rounded-lg p-2.5 border border-white/5 text-center">
           <p className="text-xs text-white/60">Rejected</p>
-          <p className="text-lg font-bold text-[#FF3131]">{unknown ? "--" : todayRejected}</p>
+          <p className="text-lg font-bold text-[#F4606F]">{unknown ? "--" : todayRejected}</p>
         </div>
       </div>
 
@@ -153,7 +153,7 @@ export default function PipelineStatusCard({ onSignals }) {
             ) : bridgeConnected ? (
               <CheckCircle className="w-4 h-4 text-green-400" />
             ) : (
-              <XCircle className="w-4 h-4 text-[#FF3131]" />
+              <XCircle className="w-4 h-4 text-[#F4606F]" />
             )}
             <span className="text-xs text-white/80 font-bold">
               {!bridgeKnown ? "Unknown" : bridgeConnected ? "Connected" : "Not connected"}

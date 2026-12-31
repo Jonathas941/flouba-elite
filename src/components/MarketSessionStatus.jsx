@@ -135,7 +135,7 @@ export default function MarketSessionStatus() {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             className="rounded-xl px-3 py-2.5 flex items-center justify-between"
-            style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}
+            style={{ background: "rgba(244,96,111,0.08)", border: "1px solid rgba(244,96,111,0.2)" }}
           >
             <div className="flex items-center gap-2">
               <Timer className="w-4 h-4 text-red-400" />

@@ -99,8 +99,8 @@ export default function StrategyFilterToggles() {
   return (
     <GlassCard className="p-0 overflow-hidden">
       <div className="flex items-center gap-3 p-4 border-b border-white/5">
-        <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
-          <SlidersHorizontal className="w-5 h-5 text-red-400" />
+        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+          <SlidersHorizontal className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-heading text-sm font-bold text-white">Logic Filters</h3>
@@ -132,7 +132,7 @@ export default function StrategyFilterToggles() {
                 disabled={!!savingKey}
                 className={cn(
                   "relative w-12 h-7 rounded-full transition-colors shrink-0",
-                  toggles[f.key] ? "bg-red-600 neon-red" : "bg-white/10"
+                  toggles[f.key] ? "bg-primary" : "bg-white/20"
                 )}
                 aria-pressed={!!toggles[f.key]}
               >
@@ -149,8 +149,8 @@ export default function StrategyFilterToggles() {
       </div>
 
       <div className="flex items-center gap-2 px-4 py-3 bg-white/[0.02] border-t border-white/5">
-        <ShieldCheck className="w-3.5 h-3.5 text-red-400 shrink-0" />
-        <p className="text-[10px] text-muted-foreground leading-tight">
+        <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+        <p className="text-[11px] text-muted-foreground leading-tight">
           Changes apply live to the robot on its next scan cycle.
         </p>
       </div>

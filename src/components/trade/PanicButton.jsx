@@ -36,7 +36,7 @@ export default function PanicButton({ onPanic, disabled }) {
               background: "rgba(220,38,38,0.12)",
               border: "1.5px solid rgba(220,38,38,0.5)",
               color: "#f87171",
-              boxShadow: "0 0 20px rgba(220,38,38,0.2)",
+              boxShadow: "none",
             }}
           >
             <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export default function PanicButton({ onPanic, disabled }) {
                 disabled={executing}
                 whileTap={{ scale: 0.96 }}
                 className="flex-1 h-12 rounded-xl font-heading font-black text-xs tracking-widest text-white disabled:opacity-50"
-                style={{ background: "rgba(220,38,38,0.9)", boxShadow: "0 0 25px rgba(220,38,38,0.5)" }}
+                style={{ background: "rgba(220,38,38,0.9)", boxShadow: "none" }}
               >
                 {executing ? "CLOSING…" : "CONFIRM CLOSE ALL"}
               </motion.button>

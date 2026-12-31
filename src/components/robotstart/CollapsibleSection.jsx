@@ -14,7 +14,7 @@ export default function CollapsibleSection({ title, defaultOpen = false, accent 
     : accent === "blue" ? "text-blue-400"
     : accent === "purple" ? "text-purple-400"
     : accent === "green" ? "text-[#F5C542]"
-    : accent === "gold" ? "text-[#FFCC42]"
+    : accent === "gold" ? "text-[#F5C542]"
     : "text-white/85";
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">

@@ -61,20 +61,20 @@ export default function LSR3RScanner() {
 
   const connected = status?.connected !== false;
   const hasSignal = status?.setup_status === "Entry signal ready" && status?.entry != null;
-  const dirColor = status?.direction === "BUY" ? "#F5C542" : "#FF3131";
+  const dirColor = status?.direction === "BUY" ? "#F5C542" : "#F4606F";
 
   return (
     <div className="space-y-4 pb-4">
       {/* Symbol + Timeframe selector */}
       <div className="flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-1 rounded-xl p-1" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="flex-1 flex items-center gap-1 rounded-xl p-1" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
           {SYMBOLS.map((s) => (
             <button key={s} onClick={() => setSymbol(s)}
               className="flex-1 py-2 rounded-lg text-[11px] font-heading font-bold tracking-wider transition-all"
               style={{
-                background: symbol === s ? "rgba(255,204,66,0.12)" : "transparent",
-                color: symbol === s ? "#FFCC42" : "rgba(255,255,255,0.35)",
-                border: symbol === s ? "1px solid rgba(255,204,66,0.30)" : "1px solid transparent",
+                background: symbol === s ? "rgba(245,197,66,0.12)" : "transparent",
+                color: symbol === s ? "#F5C542" : "rgba(255,255,255,0.35)",
+                border: symbol === s ? "1px solid rgba(245,197,66,0.30)" : "1px solid transparent",
               }}>
               {s}
             </button>
@@ -83,13 +83,13 @@ export default function LSR3RScanner() {
       </div>
 
       <div className="flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-1 rounded-xl p-1" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="flex-1 flex items-center gap-1 rounded-xl p-1" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
           {["M1", "M5"].map((tf) => (
             <div key={tf} className="flex-1 py-2 rounded-lg text-[11px] font-heading font-bold tracking-wider text-center"
               style={{
-                background: tf === "M1" ? "rgba(255,204,66,0.10)" : "transparent",
-                color: tf === "M1" ? "#FFCC42" : "rgba(255,255,255,0.25)",
-                border: tf === "M1" ? "1px solid rgba(255,204,66,0.25)" : "1px solid transparent",
+                background: tf === "M1" ? "rgba(245,197,66,0.10)" : "transparent",
+                color: tf === "M1" ? "#F5C542" : "rgba(255,255,255,0.25)",
+                border: tf === "M1" ? "1px solid rgba(245,197,66,0.25)" : "1px solid transparent",
               }}>
               {tf === "M1" ? "M1 · Entry" : "M5 · Structure"}
             </div>
@@ -97,16 +97,16 @@ export default function LSR3RScanner() {
         </div>
         <button onClick={() => scan(false)} disabled={scanning}
           className="p-2.5 rounded-xl flex items-center justify-center"
-          style={{ background: "rgba(255,204,66,0.10)", border: "1px solid rgba(255,204,66,0.25)" }}>
-          <RefreshCw className={`w-4 h-4 ${scanning ? "animate-spin" : ""}`} style={{ color: "#FFCC42" }} />
+          style={{ background: "rgba(245,197,66,0.10)", border: "1px solid rgba(245,197,66,0.25)" }}>
+          <RefreshCw className={`w-4 h-4 ${scanning ? "animate-spin" : ""}`} style={{ color: "#F5C542" }} />
         </button>
       </div>
 
       {/* Market status */}
-      <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: `1px solid ${connected ? "rgba(255,204,66,0.12)" : "rgba(255,49,49,0.20)"}` }}>
+      <div className="rounded-2xl p-4" style={{ background: "#141012", border: `1px solid ${connected ? "rgba(245,197,66,0.12)" : "rgba(244,96,111,0.20)"}` }}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5" style={{ color: connected ? "#F5C542" : "#FF3131" }} />
+            <Activity className="w-3.5 h-3.5" style={{ color: connected ? "#F5C542" : "#F4606F" }} />
             <span className="text-[10px] font-heading font-bold tracking-wider uppercase text-white/60">Market Status</span>
           </div>
           <SetupStatusBadge status={status?.setup_status || "Waiting for anchor"} direction={status?.direction} size="sm" />
@@ -114,7 +114,7 @@ export default function LSR3RScanner() {
 
         {!connected ? (
           <div className="py-3 text-center">
-            <p className="text-sm font-heading font-bold" style={{ color: "#FF3131" }}>Market feed disconnected</p>
+            <p className="text-sm font-heading font-bold" style={{ color: "#F4606F" }}>Market feed disconnected</p>
             <p className="text-[10px] text-white/40 mt-1">Connect MT5 to receive live data</p>
           </div>
         ) : (
@@ -132,13 +132,13 @@ export default function LSR3RScanner() {
 
       {/* Anchor levels */}
       {connected && status?.anchor_high != null && (
-        <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: "1px solid rgba(255,204,66,0.12)" }}>
+        <div className="rounded-2xl p-4" style={{ background: "#141012", border: "1px solid rgba(245,197,66,0.12)" }}>
           <p className="text-[10px] font-heading font-bold tracking-wider uppercase text-white/60 mb-3">Anchor Levels</p>
           <div className="grid grid-cols-2 gap-3">
-            <Stat label="Anchor High" value={fmt(status.anchor_high)} accent="#FFCC42" />
-            <Stat label="Anchor Low" value={fmt(status.anchor_low)} accent="#FFCC42" />
-            <Stat label="Sweep High" value={fmt(status.sweep_high)} accent="#00E5FF" />
-            <Stat label="Sweep Low" value={fmt(status.sweep_low)} accent="#00E5FF" />
+            <Stat label="Anchor High" value={fmt(status.anchor_high)} accent="#F5C542" />
+            <Stat label="Anchor Low" value={fmt(status.anchor_low)} accent="#F5C542" />
+            <Stat label="Sweep High" value={fmt(status.sweep_high)} accent="#7CC4E8" />
+            <Stat label="Sweep Low" value={fmt(status.sweep_low)} accent="#7CC4E8" />
           </div>
           {status?.anchor_times_broker && (
             <div className="mt-3 pt-3 border-t flex items-center gap-2" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
@@ -154,7 +154,7 @@ export default function LSR3RScanner() {
       {/* Signal details */}
       {hasSignal && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: `1px solid ${dirColor}40` }}>
+          className="rounded-2xl p-4" style={{ background: "#141012", border: `1px solid ${dirColor}40` }}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4" style={{ color: dirColor }} />
@@ -163,50 +163,50 @@ export default function LSR3RScanner() {
               </span>
             </div>
             {countdown > 0 && (
-              <span className="text-[10px] font-mono px-2 py-1 rounded-full" style={{ background: "rgba(255,204,66,0.10)", color: "#FFCC42" }}>
+              <span className="text-[10px] font-mono px-2 py-1 rounded-full" style={{ background: "rgba(245,197,66,0.10)", color: "#F5C542" }}>
                 ⏱ {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, "0")}
               </span>
             )}
           </div>
           <div className="grid grid-cols-3 gap-3 mb-3">
             <Stat label="Entry" value={fmt(status.entry)} accent={dirColor} />
-            <Stat label="Stop Loss" value={fmt(status.stop_loss)} accent="#FF3131" />
+            <Stat label="Stop Loss" value={fmt(status.stop_loss)} accent="#F4606F" />
             <Stat label="Take Profit" value={fmt(status.take_profit)} accent="#3BE477" />
           </div>
           <div className="grid grid-cols-3 gap-3 pt-3 border-t" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
             <Stat label="Risk/Reward" value={`1:${status.risk_reward}`} />
             <Stat label="Risk $" value={status.risk_amount ? `$${status.risk_amount.toFixed(2)}` : "--"} />
-            <Stat label="Lot Size" value={status.lot_size?.toFixed(2) || "--"} accent="#FFCC42" />
+            <Stat label="Lot Size" value={status.lot_size?.toFixed(2) || "--"} accent="#F5C542" />
           </div>
         </motion.div>
       )}
 
       {/* Skip / warning reasons */}
       {status?.skip_reason && (
-        <div className="rounded-2xl p-3.5 flex items-start gap-2" style={{ background: "rgba(255,49,49,0.06)", border: "1px solid rgba(255,49,49,0.20)" }}>
-          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#FF3131" }} />
+        <div className="rounded-2xl p-3.5 flex items-start gap-2" style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.20)" }}>
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#F4606F" }} />
           <p className="text-[11px] text-white/70">{status.skip_reason}</p>
         </div>
       )}
       {status?.lot_skip_reason && (
-        <div className="rounded-2xl p-3.5 flex items-start gap-2" style={{ background: "rgba(255,204,66,0.06)", border: "1px solid rgba(255,204,66,0.20)" }}>
-          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#FFCC42" }} />
+        <div className="rounded-2xl p-3.5 flex items-start gap-2" style={{ background: "rgba(245,197,66,0.06)", border: "1px solid rgba(245,197,66,0.20)" }}>
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#F5C542" }} />
           <p className="text-[11px] text-white/70">{status.lot_skip_reason}</p>
         </div>
       )}
 
       {/* Risk dashboard */}
       {connected && (
-        <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="rounded-2xl p-4" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
           <p className="text-[10px] font-heading font-bold tracking-wider uppercase text-white/60 mb-3">Daily Risk</p>
           <div className="grid grid-cols-2 gap-3">
             <Stat label="Trades Today" value={`${status?.trades_today ?? 0}/${status?.max_trades ?? 2}`} />
-            <Stat label="Daily Loss" value={`$${(status?.daily_loss ?? 0).toFixed(2)}`} accent={(status?.daily_loss ?? 0) > 0 ? "#FF3131" : "#999"} />
+            <Stat label="Daily Loss" value={`$${(status?.daily_loss ?? 0).toFixed(2)}`} accent={(status?.daily_loss ?? 0) > 0 ? "#F4606F" : "#999"} />
             <Stat label="Loss Limit" value={`$${(status?.daily_loss_limit ?? 0).toFixed(2)}`} />
-            <Stat label="Consec. Losses" value={`${status?.consecutive_losses ?? 0}`} accent={(status?.consecutive_losses ?? 0) >= 2 ? "#FF3131" : "#999"} />
+            <Stat label="Consec. Losses" value={`${status?.consecutive_losses ?? 0}`} accent={(status?.consecutive_losses ?? 0) >= 2 ? "#F4606F" : "#999"} />
           </div>
           {status?.is_demo && (
-            <p className="text-[9px] text-center mt-3 pt-3 border-t font-heading tracking-wider" style={{ borderColor: "rgba(255,255,255,0.05)", color: "#FFCC42" }}>
+            <p className="text-[9px] text-center mt-3 pt-3 border-t font-heading tracking-wider" style={{ borderColor: "rgba(255,255,255,0.05)", color: "#F5C542" }}>
               DEMO MODE — SIGNALS FOR JOURNALING ONLY
             </p>
           )}
@@ -216,7 +216,7 @@ export default function LSR3RScanner() {
   );
 }
 
-function Stat({ label, value, accent = "#FFCC42" }) {
+function Stat({ label, value, accent = "#F5C542" }) {
   return (
     <div>
       <p className="text-[8px] text-white/30 uppercase tracking-wider font-heading mb-0.5">{label}</p>

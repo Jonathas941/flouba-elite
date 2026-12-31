@@ -225,8 +225,8 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
     if (status === "Token Expired") return "text-orange-400 bg-orange-400/10";
     if (status === "Account Not Found") return "text-blue-400 bg-blue-400/10";
     if (status === "Demo/Live Mismatch") return "text-purple-400 bg-purple-400/10";
-    if (status === "Connection Error") return "text-[#FF3131] bg-[#FF3131]/10";
-    return "text-[#FF3131] bg-[#FF3131]/10";
+    if (status === "Connection Error") return "text-[#F4606F] bg-[#F4606F]/10";
+    return "text-[#F4606F] bg-[#F4606F]/10";
   };
 
   return (
@@ -243,8 +243,8 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
 
       {/* Error banner */}
       {error && (
-        <div className="flex items-start gap-2 bg-[#FF3131]/10 border border-[#FF3131]/30 rounded-lg p-2.5">
-          <AlertTriangle className="w-3.5 h-3.5 text-[#FF3131] mt-0.5 flex-shrink-0" />
+        <div className="flex items-start gap-2 bg-[#F4606F]/10 border border-[#F4606F]/30 rounded-lg p-2.5">
+          <AlertTriangle className="w-3.5 h-3.5 text-[#F4606F] mt-0.5 flex-shrink-0" />
           <p className="text-[11px] text-white/80">{error}</p>
         </div>
       )}
@@ -285,7 +285,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
               </div>
             )}
           </div>
-          <Button onClick={handleDisconnect} variant="outline" size="sm" className="min-h-11 w-full border-[#FF3131]/20 text-[#FF3131]/80 hover:bg-[#FF3131]/5">
+          <Button onClick={handleDisconnect} variant="outline" size="sm" className="min-h-11 w-full border-[#F4606F]/20 text-[#F4606F]/80 hover:bg-[#F4606F]/5">
             Disconnect
           </Button>
         </div>
@@ -314,7 +314,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                   onClick={() => setProviderType("ctrader")}
                   className={`min-h-11 rounded-lg text-xs font-bold transition-all ${
                     providerType === "ctrader"
-                      ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40"
+                      ? "bg-[#F4606F]/15 text-[#F4606F] border border-[#F4606F]/40"
                       : "bg-black/30 text-white/70 border border-white/5"
                   }`}
                 >
@@ -328,7 +328,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
           {providerType === "oanda" && (
             <div className="space-y-3">
               {!expanded && !connection ? (
-                <Button onClick={() => setExpanded(true)} size="sm" className="min-h-11 w-full bg-[#FF3131]/10 border border-[#FF3131]/30 text-[#FF3131] hover:bg-[#FF3131]/20">
+                <Button onClick={() => setExpanded(true)} size="sm" className="min-h-11 w-full bg-[#F4606F]/10 border border-[#F4606F]/30 text-[#F4606F] hover:bg-[#F4606F]/20">
                   <Plus className="w-3.5 h-3.5 mr-1" /> Add OANDA Connection
                 </Button>
               ) : (
@@ -362,14 +362,14 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                     <Label className="text-xs text-white/70 mb-2 block">Environment</Label>
                     <div className="grid grid-cols-2 gap-2">
                       <button type="button" aria-pressed={oandaForm.environment === "test"} onClick={() => setOandaForm(p => ({ ...p, environment: "test" }))} className={`min-h-11 rounded-lg text-xs font-bold ${oandaForm.environment === "test" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Test</button>
-                      <button type="button" aria-pressed={oandaForm.environment === "live"} onClick={() => setOandaForm(p => ({ ...p, environment: "live" }))} className={`min-h-11 rounded-lg text-xs font-bold ${oandaForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Live</button>
+                      <button type="button" aria-pressed={oandaForm.environment === "live"} onClick={() => setOandaForm(p => ({ ...p, environment: "live" }))} className={`min-h-11 rounded-lg text-xs font-bold ${oandaForm.environment === "live" ? "bg-[#F4606F]/15 text-[#F4606F] border border-[#F4606F]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Live</button>
                     </div>
                   </div>
                   <div className="flex gap-2 pt-1">
                     {expanded && !connection && (
                       <Button onClick={() => setExpanded(false)} variant="outline" size="sm" className="min-h-11 flex-1 border-white/10 text-white/70">Cancel</Button>
                     )}
-                    <Button onClick={handleSaveOanda} disabled={saving} size="sm" className="min-h-11 flex-1 bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
+                    <Button onClick={handleSaveOanda} disabled={saving} size="sm" className="min-h-11 flex-1 bg-primary hover:bg-primary/90 text-primary-foreground">
                       {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" /> : <Check className="w-3.5 h-3.5 mr-1" />} Save connection
                     </Button>
                   </div>
@@ -389,7 +389,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                 <Label className="text-xs text-white/70 mb-2 block">Environment</Label>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" aria-pressed={ctraderForm.environment === "demo"} onClick={() => setCtraderForm(p => ({ ...p, environment: "demo" }))} className={`min-h-11 rounded-lg text-xs font-bold ${ctraderForm.environment === "demo" ? "bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Demo</button>
-                  <button type="button" aria-pressed={ctraderForm.environment === "live"} onClick={() => setCtraderForm(p => ({ ...p, environment: "live" }))} className={`min-h-11 rounded-lg text-xs font-bold ${ctraderForm.environment === "live" ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Live</button>
+                  <button type="button" aria-pressed={ctraderForm.environment === "live"} onClick={() => setCtraderForm(p => ({ ...p, environment: "live" }))} className={`min-h-11 rounded-lg text-xs font-bold ${ctraderForm.environment === "live" ? "bg-[#F4606F]/15 text-[#F4606F] border border-[#F4606F]/40" : "bg-black/30 text-white/70 border border-white/5"}`}>Live</button>
                 </div>
               </div>
               <div>
@@ -407,7 +407,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
                 <p className="text-[11px] text-white/60 uppercase tracking-wider mb-1">OAuth Redirect URL (auto-generated)</p>
                 <p className="text-[11px] text-[#F5C542] font-mono break-all">{redirectUri}</p>
               </div>
-              <Button onClick={handleConnectCtrader} disabled={oauthLoading} size="sm" className="min-h-11 w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white">
+              <Button onClick={handleConnectCtrader} disabled={oauthLoading} size="sm" className="min-h-11 w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                 {oauthLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none mr-1" /> : <ExternalLink className="w-3.5 h-3.5 mr-1" />} Connect cTrader Account
               </Button>
             </div>
@@ -448,7 +448,7 @@ export default function ExecutionConnectionPanel({ connection, onSaved }) {
 
       {/* Last error */}
       {connection?.last_connection_error && !connected && (
-        <p className="text-xs text-[#FF6B6B] break-words">Error: {connection.last_connection_error}</p>
+        <p className="text-xs text-[#F4606F] break-words">Error: {connection.last_connection_error}</p>
       )}
     </GlassCard>
   );

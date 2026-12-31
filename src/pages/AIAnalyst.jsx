@@ -110,7 +110,7 @@ export default function AIAnalyst() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="h-[100dvh] bg-black flex flex-col max-w-md mx-auto">
+    <div className="h-[100dvh] flex flex-col max-w-md mx-auto">
       <MobileHeader title="AI Analyst" subtitle="Questions about your trading" onBack={() => navigate("/")} />
 
       {/* Messages */}

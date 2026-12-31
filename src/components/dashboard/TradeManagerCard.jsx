@@ -5,9 +5,9 @@ import { Shield, Layers, TrendingUp, Crosshair } from "lucide-react";
 export default function TradeManagerCard() {
   const phases = [
     { icon: Crosshair, label: "TP1 — 1R", desc: "Close 40% + move SL to break-even", color: "#F5C542" },
-    { icon: Layers, label: "TP2 — 2R", desc: "Close 30% + lock TP1 as new floor", color: "#FFCC42" },
+    { icon: Layers, label: "TP2 — 2R", desc: "Close 30% + lock TP1 as new floor", color: "#F5C542" },
     { icon: TrendingUp, label: "Trail", desc: "ATR(14, M5) × 1.5 trailing on the rest", color: "#3B82F6" },
-    { icon: Shield, label: "TP3", desc: "Final target = signal TP (full exit)", color: "#A855F7" },
+    { icon: Shield, label: "TP3", desc: "Final target = signal TP (full exit)", color: "#B79CF0" },
   ];
 
   return (

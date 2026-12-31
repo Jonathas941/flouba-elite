@@ -210,7 +210,7 @@ export default function AIDashboard({ scanner }) {
       {/* ── SL/TP (derived from real ATR) ──────────────────────────────── */}
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl px-3 py-2.5 flex flex-col gap-0.5"
-          style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)" }}>
+          style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.15)" }}>
           <span className="text-[10px] uppercase tracking-widest text-red-400 font-heading">Example SL distance</span>
           <span className="font-heading font-bold text-sm text-red-400">{slDistance}</span>
         </div>

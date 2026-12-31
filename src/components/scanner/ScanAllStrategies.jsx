@@ -89,10 +89,10 @@ export default function ScanAllStrategies() {
         whileTap={{ scale: 0.97 }}
         className="w-full rounded-2xl flex items-center justify-center gap-2.5 py-3.5 font-heading font-black tracking-[0.15em] text-sm transition-all disabled:opacity-50"
         style={{
-          background: "rgba(255,49,49,0.08)",
-          color: "#FF3131",
-          border: "1px solid rgba(255,49,49,0.4)",
-          boxShadow: "0 0 16px rgba(255,49,49,0.1)",
+          background: "rgba(244,96,111,0.08)",
+          color: "#F4606F",
+          border: "1px solid rgba(244,96,111,0.4)",
+          boxShadow: "none",
         }}
       >
         {scanning ? (

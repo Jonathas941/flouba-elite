@@ -42,7 +42,7 @@ function Chip({ label, value, tone = "neutral" }) {
   const tones = {
     neutral: "text-white/70 bg-white/5 border-white/10",
     up: "text-[#FFD77A] bg-[#FFD77A]/10 border-[#FFD77A]/25",
-    down: "text-[#ff4d4d] bg-[#ff4d4d]/10 border-[#ff4d4d]/25",
+    down: "text-[#F4606F] bg-[#F4606F]/10 border-[#F4606F]/25",
     warn: "text-amber-400 bg-amber-500/10 border-amber-500/25",
     cool: "text-cyan-300 bg-cyan-500/10 border-cyan-500/25",
   };
@@ -55,7 +55,7 @@ function Chip({ label, value, tone = "neutral" }) {
 }
 
 function StatusRow({ icon: Icon, label, value, tone }) {
-  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#ff4d4d]" : tone === "warn" ? "text-amber-400" : "text-white/70";
+  const toneClass = tone === "up" ? "text-[#FFD77A]" : tone === "down" ? "text-[#F4606F]" : tone === "warn" ? "text-amber-400" : "text-white/70";
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
       <div className="flex items-center gap-2">
@@ -220,7 +220,7 @@ export default function EmaTrendRecoveryLiveCard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#ff4d4d]"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400" : "bg-[#F4606F]"}`} />
             <span className="text-[11px] font-heading whitespace-nowrap text-white/80">{loading ? "CHECKING" : connected ? "MT5 ON" : "NO MT5"}</span>
           </div>
         </div>
@@ -229,8 +229,8 @@ export default function EmaTrendRecoveryLiveCard() {
 
         {/* Live message banner */}
         <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 flex items-center gap-2"
-          style={{ background: blocked ? "rgba(255,77,77,0.08)" : "rgba(255,206,77,0.07)", border: `1px solid ${blocked ? "rgba(255,77,77,0.25)" : "rgba(255,206,77,0.25)"}` }}>
-          {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin motion-reduce:animate-none" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#ff4d4d]" /> : <Activity className="w-4 h-4 text-amber-400" />}
+          style={{ background: blocked ? "rgba(244,96,111,0.08)" : "rgba(245,197,66,0.07)", border: `1px solid ${blocked ? "rgba(244,96,111,0.25)" : "rgba(245,197,66,0.25)"}` }}>
+          {loading ? <Loader2 className="w-4 h-4 text-amber-300 animate-spin motion-reduce:animate-none" /> : blocked ? <ShieldAlert className="w-4 h-4 text-[#F4606F]" /> : <Activity className="w-4 h-4 text-amber-400" />}
           <p className="text-[11px] font-heading tracking-wide text-white/85">{msg}</p>
         </div>
 
@@ -264,26 +264,26 @@ export default function EmaTrendRecoveryLiveCard() {
         </div>
 
         {/* Daily profit target progress */}
-        <div className="mx-4 mt-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(255,206,77,0.06)", border: "1px solid rgba(255,206,77,0.2)" }}>
+        <div className="mx-4 mt-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(245,197,66,0.06)", border: "1px solid rgba(245,197,66,0.2)" }}>
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-heading tracking-wider text-white/70">DAILY PROFIT TARGET</p>
             <p className="text-[11px] font-heading font-bold text-white/80">{closedToday} / ${fmt(dailyTarget, 0)}</p>
           </div>
           <div className="mt-2 h-2 rounded-full bg-white/8 overflow-hidden">
-            <motion.div className="h-full rounded-full" style={{ background: targetReached ? "#ffce4d" : "linear-gradient(90deg,#ffce4d,#ff9d4d)" }} animate={{ width: `${targetPct}%` }} transition={{ duration: 0.5 }} />
+            <motion.div className="h-full rounded-full" style={{ background: targetReached ? "#F5C542" : "linear-gradient(90deg,#F5C542,#ff9d4d)" }} animate={{ width: `${targetPct}%` }} transition={{ duration: 0.5 }} />
           </div>
           {targetReached && <p className="text-[11px] text-amber-300 mt-1.5 font-heading">Daily target reached.</p>}
         </div>
 
         {/* Recovery block reason */}
         {recoveryAllowed ? (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(0,255,157,0.06)", border: "1px solid rgba(0,255,157,0.2)" }}>
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(59,228,119,0.06)", border: "1px solid rgba(59,228,119,0.2)" }}>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FFD77A] shrink-0" />
-            <p className="text-xs text-[#9dffd4]">{openCount === 0 ? "Trend rules are met. No position is open." : "Trend rules are met for one recovery position."}</p>
+            <p className="text-xs text-[#8FEFB5]">{openCount === 0 ? "Trend rules are met. No position is open." : "Trend rules are met for one recovery position."}</p>
           </div>
         ) : (
-          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,77,77,0.06)", border: "1px solid rgba(255,77,77,0.2)" }}>
-            <XCircle className="w-3.5 h-3.5 text-[#ff6b6b] shrink-0" />
+          <div className="mx-4 mt-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(244,96,111,0.06)", border: "1px solid rgba(244,96,111,0.2)" }}>
+            <XCircle className="w-3.5 h-3.5 text-[#F4606F] shrink-0" />
             <p className="text-xs text-[#ff9d9d]">{recoveryReason}</p>
           </div>
         )}

@@ -12,12 +12,12 @@ const VIRTUES = [
 export default function AngelCard({ image }) {
   return (
     <section className="relative overflow-hidden rounded-2xl grid md:grid-cols-2 items-center"
-      style={{ border: "1.5px solid rgba(245,197,66,0.45)", background: "linear-gradient(180deg,#120406,#070304)" }}>
+      style={{ border: "1px solid rgba(255,236,200,0.09)", background: "#141012" }}>
       <img src={image} alt="Yelahiah, Angel No. 44, with sword and shield" loading="lazy"
         className="w-full h-[240px] md:h-[340px] object-cover object-top" />
       <div className="px-5 py-5 text-center">
-        <h2 className="gold-text font-heading font-black text-3xl leading-tight">YELAHIAH</h2>
-        <p className="font-heading text-[#F5C542] text-base">ANGEL No. 44</p>
+        <h2 className="gold-text font-display font-black text-3xl leading-tight">YELAHIAH</h2>
+        <p className="font-display text-[#F5C542] text-base">ANGEL No. 44</p>
         <p className="text-[#F5C542] font-semibold text-sm mt-1">Courage • Justice • Protection</p>
         <p className="italic text-white/85 text-sm mt-3 leading-relaxed">“With divine guidance, we trade, we grow, and we win.”</p>
         <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-4">

@@ -26,27 +26,26 @@ export default function ChartCard({ pair, pairMeta, strategy }) {
     <section className="gold-card p-3 sm:p-4 flex flex-col min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="text-2xl" aria-hidden>{pairMeta.icon}</span>
+          <span className="coin" aria-hidden>{String(pair).slice(0, 3)}</span>
           <div className="min-w-0">
-            <h2 className="font-bold text-lg leading-tight font-body">{pair}</h2>
+            <h2 className="font-semibold text-base text-white">{pair}</h2>
             <p className="text-white/75 text-xs">{pairMeta.label}</p>
           </div>
         </div>
         <div className="grid grid-cols-7 w-full sm:w-auto sm:gap-1" role="group" aria-label="Chart timeframe">
           {TIMEFRAMES.map((t) => (
             <button key={t.v} type="button" onClick={() => setTf(t.v)} aria-pressed={tf === t.v}
-              className={`h-11 sm:px-3 rounded-lg text-[13px] font-semibold transition-colors ${tf === t.v ? "text-[#FFE29A]" : "text-white/75 hover:text-white"}`}
-              style={tf === t.v ? { border: "1px solid rgba(245,197,66,0.85)", background: "rgba(245,197,66,0.15)" } : { border: "1px solid transparent" }}>
+              className={`h-11 sm:px-3 rounded-lg text-[13px] font-semibold transition-colors ${tf === t.v ? "bg-primary/15 text-primary" : "text-white/65 hover:text-white"}`}>
               {t.l}
             </button>
           ))}
         </div>
       </div>
-      <div className="relative rounded-xl overflow-hidden flex-1 min-h-[280px] lg:min-h-[360px]" style={{ border: "1px solid rgba(245,197,66,0.2)" }}>
+      <div className="relative rounded-xl overflow-hidden flex-1 min-h-[280px] lg:min-h-[360px]" style={{ border: "1px solid rgba(255,236,200,0.08)" }}>
         <iframe
           key={`${tvSymbol}-${tf}`}
           title={`${pair} chart`}
-          src={`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSymbol)}&interval=${tf}&theme=dark&style=1&hide_top_toolbar=1&hide_side_toolbar=1&saveimage=0&toolbarbg=070304&withdateranges=0&locale=en&timezone=America%2FNew_York`}
+          src={`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSymbol)}&interval=${tf}&theme=dark&style=1&hide_top_toolbar=1&hide_side_toolbar=1&saveimage=0&toolbarbg=0B0809&withdateranges=0&locale=en&timezone=America%2FNew_York`}
           className="absolute inset-0 w-full h-full"
           loading="lazy"
         />

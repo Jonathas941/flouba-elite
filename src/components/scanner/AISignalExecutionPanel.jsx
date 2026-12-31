@@ -156,9 +156,9 @@ export default function AISignalExecutionPanel() {
           onClick={handleToggleAuto}
           className="shrink-0 min-h-11 px-3 rounded-lg text-[11px] disabled:opacity-50 font-mono font-bold tracking-wider transition-all"
           style={{
-            background: autoEnabled ? "rgba(255,49,49,0.10)" : "rgba(255,204,66,0.06)",
-            color: autoEnabled ? "#FF3131" : "#FFCC42",
-            border: `1.5px solid ${autoEnabled ? "rgba(255,49,49,0.5)" : "rgba(255,204,66,0.4)"}`,
+            background: autoEnabled ? "rgba(244,96,111,0.10)" : "rgba(245,197,66,0.06)",
+            color: autoEnabled ? "#F4606F" : "#F5C542",
+            border: `1.5px solid ${autoEnabled ? "rgba(244,96,111,0.5)" : "rgba(245,197,66,0.4)"}`,
           }}
         >
           <Zap className={`w-3 h-3 inline mr-1 ${autoEnabled ? "fill-current" : ""}`} />
@@ -170,7 +170,7 @@ export default function AISignalExecutionPanel() {
       <div className="rounded-xl p-2.5 flex items-center justify-between"
         style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center gap-2">
-          <span className={`w-2 h-2 rounded-full ${!saSettings ? "bg-white/30" : autoEnabled ? "bg-[#FF3131] animate-pulse motion-reduce:animate-none" : "bg-amber-400"}`} />
+          <span className={`w-2 h-2 rounded-full ${!saSettings ? "bg-white/30" : autoEnabled ? "bg-[#F4606F] animate-pulse motion-reduce:animate-none" : "bg-amber-400"}`} />
           <span className="text-xs text-white/70">
             {!saSettings
               ? "Signal settings are not loaded, so the mode is not known."
@@ -201,7 +201,7 @@ export default function AISignalExecutionPanel() {
         <div className="space-y-2">
           {signals.map((s, i) => {
             const isBuy = s.direction === "BUY";
-            const color = isBuy ? "#3BE477" : "#FF3131";
+            const color = isBuy ? "#3BE477" : "#F4606F";
             return (
               <motion.div key={s.id || i}
                 initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
@@ -232,7 +232,7 @@ export default function AISignalExecutionPanel() {
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-mono mb-2">
                   <div><span className="text-white/60">Entry</span> <span className="text-white">{price(s.entry_price)}</span></div>
                   <div><span className="text-white/60">Lot</span> <span className="text-white">{s.lot_size ?? "--"}</span></div>
-                  <div><span className="text-white/60">SL</span> <span className="text-[#FF3131]">{price(s.stop_loss)}</span></div>
+                  <div><span className="text-white/60">SL</span> <span className="text-[#F4606F]">{price(s.stop_loss)}</span></div>
                   <div><span className="text-white/60">TP</span> <span className="text-[#3BE477]">{price(s.take_profit)}</span></div>
                 </div>
 
@@ -253,7 +253,7 @@ export default function AISignalExecutionPanel() {
                     <button
                       onClick={() => handleCancel(s.id)}
                       disabled={acting}
-                      className="flex-1 min-h-11 rounded-md text-[11px] font-mono font-bold disabled:opacity-50 bg-[#FF3131]/10 text-[#FF3131] border border-[#FF3131]/30 hover:bg-[#FF3131]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 min-h-11 rounded-md text-[11px] font-mono font-bold disabled:opacity-50 bg-[#F4606F]/10 text-[#F4606F] border border-[#F4606F]/30 hover:bg-[#F4606F]/20 transition-all flex items-center justify-center gap-1"
                     >
                       <X className="w-3 h-3" aria-hidden="true" /> CANCEL SIGNAL
                     </button>

@@ -94,7 +94,7 @@ export default function Account() {
             <p className="text-xs text-muted-foreground">{loading || loadError ? "" : sub?.status === "Active" ? `Active, ends ${sub?.expires_date ? new Date(sub.expires_date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "date not set"}` : "Not active"}</p>
           </div>
           <button onClick={() => navigate("/subscription")}
-            className="shrink-0 min-h-[44px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-heading tracking-widest text-white transition-colors">
+            className="shrink-0 min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors">
             VIEW PLANS
           </button>
         </div>

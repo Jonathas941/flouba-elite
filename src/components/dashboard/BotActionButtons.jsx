@@ -29,7 +29,7 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
             background: "rgba(245,197,66,0.06)",
             border: "1.5px solid rgba(245,197,66,0.5)",
             color: "#F5C542",
-            boxShadow: "0 0 16px rgba(245,197,66,0.18)",
+            boxShadow: "none",
           }}
         >
           <Pause className="w-4 h-4 fill-current" />
@@ -42,10 +42,10 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
           disabled={!connected || busy}
           className="h-14 rounded-2xl flex items-center justify-center gap-2 font-heading font-bold tracking-widest text-[11px] disabled:opacity-35 transition-all"
           style={{
-            background: "rgba(255,49,49,0.05)",
-            border: "1.5px solid rgba(255,49,49,0.5)",
-            color: "#FF3131",
-            boxShadow: "0 0 16px rgba(255,49,49,0.18)",
+            background: "rgba(244,96,111,0.05)",
+            border: "1.5px solid rgba(244,96,111,0.5)",
+            color: "#F4606F",
+            boxShadow: "none",
           }}
         >
           <OctagonX className="w-4 h-4" />
@@ -67,8 +67,8 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
               className="glass rounded-3xl p-6 w-full max-w-sm text-center"
             >
               <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-3"
-                style={{ background: "rgba(255,49,49,0.12)", border: "1px solid rgba(255,49,49,0.4)" }}>
-                <ShieldAlert className="w-7 h-7 text-[#FF3131]" />
+                style={{ background: "rgba(244,96,111,0.12)", border: "1px solid rgba(244,96,111,0.4)" }}>
+                <ShieldAlert className="w-7 h-7 text-[#F4606F]" />
               </div>
               <h3 className="font-heading font-black text-white text-lg tracking-wider">STOP ALL?</h3>
               <p className="text-[12px] text-white/55 mt-1.5 leading-relaxed">
@@ -80,7 +80,7 @@ export default function BotActionButtons({ connected, active, onPause, onStopAll
                   Cancel
                 </Button>
                 <Button onClick={handleStopAll} disabled={busy}
-                  className="flex-1 h-11 rounded-xl border border-red-500/50 bg-red-500/15 hover:bg-red-500/25 text-[#FF3131] font-heading tracking-widest text-[11px]">
+                  className="flex-1 h-11 rounded-xl border border-red-500/50 bg-red-500/15 hover:bg-red-500/25 text-[#F4606F] font-heading tracking-widest text-[11px]">
                   {busy ? "STOPPING…" : "CONFIRM STOP"}
                 </Button>
               </div>

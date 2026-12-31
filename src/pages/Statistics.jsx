@@ -192,12 +192,12 @@ export default function Statistics() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-black max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
+    <div className="min-h-screen max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto">
       {/* Header */}
       <div className="px-4 pt-6 pb-3 flex items-center justify-between">
         <div>
-          <h1 className="font-heading text-xl font-black text-white" style={{ textShadow: "0 0 20px rgba(220,38,38,0.6)" }}>
-            STATISTICS
+          <h1 className="font-display text-xl font-black text-white">
+            Analytics
           </h1>
           <p className="text-xs text-white/50">Open positions, history and results</p>
         </div>
@@ -220,7 +220,7 @@ export default function Statistics() {
 
       {/* Tabs */}
       <div className="px-4 mb-4">
-        <div role="tablist" aria-label="Statistics sections" className="flex gap-1 p-1 rounded-xl overflow-x-auto no-scrollbar" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div role="tablist" aria-label="Statistics sections" className="tab-strip no-scrollbar">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -228,9 +228,7 @@ export default function Statistics() {
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`shrink-0 flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-lg font-heading font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition-all ${
-                tab === id ? "bg-red-500/20 text-red-400 border border-red-500/30" : "text-white/60"
-              }`}
+              className="tab-item"
             >
               <Icon className="w-3.5 h-3.5" aria-hidden="true" />
               {label}

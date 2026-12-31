@@ -136,7 +136,7 @@ export default function Risk() {
   if (loading) {
     return (
       <div role="status" aria-label="Loading risk limits" className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[#F4606F]/30 border-t-[#F4606F] rounded-full animate-spin" />
       </div>
     );
   }
@@ -173,11 +173,11 @@ export default function Risk() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="mx-4 mt-2 rounded-xl p-4 flex items-center gap-3"
-          style={{ background: "rgba(255,49,49,0.15)", border: "1px solid rgba(255,49,49,0.5)" }}
+          style={{ background: "rgba(244,96,111,0.15)", border: "1px solid rgba(244,96,111,0.5)" }}
         >
-          <Skull className="w-5 h-5 text-[#FF3131] flex-shrink-0" aria-hidden="true" />
+          <Skull className="w-5 h-5 text-[#F4606F] flex-shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-heading font-bold text-sm text-[#FF6B6B]">TRADING HALTED</p>
+            <p className="font-heading font-bold text-sm text-[#F4606F]">TRADING HALTED</p>
             <p className="text-xs text-white/80">The kill switch is on. Press Resume Trading below to allow trades again.</p>
           </div>
         </motion.div>
@@ -204,13 +204,13 @@ export default function Risk() {
           <dl className="grid grid-cols-2 gap-3">
             <div className="p-3 rounded-lg bg-white/5">
               <dt className="text-[11px] text-white/70">Kill switch</dt>
-              <dd className={`text-sm font-bold ${killed ? "text-[#FF6B6B]" : killReported ? "text-[#F5C542]" : "text-white/80"}`}>
+              <dd className={`text-sm font-bold ${killed ? "text-[#F4606F]" : killReported ? "text-[#F5C542]" : "text-white/80"}`}>
                 {killed ? "On, halted" : killReported ? "Off" : "Not reported"}
               </dd>
             </div>
             <div className="p-3 rounded-lg bg-white/5">
               <dt className="text-[11px] text-white/70">Profit / loss today</dt>
-              <dd className={`text-sm font-bold tabular-nums ${pnl > 0 ? "text-green-400" : pnl < 0 ? "text-[#FF6B6B]" : "text-white"}`}>{pnlText}</dd>
+              <dd className={`text-sm font-bold tabular-nums ${pnl > 0 ? "text-green-400" : pnl < 0 ? "text-[#F4606F]" : "text-white"}`}>{pnlText}</dd>
             </div>
             <div className="p-3 rounded-lg bg-white/5">
               <dt className="text-[11px] text-white/70">Open trades</dt>
@@ -262,8 +262,8 @@ export default function Risk() {
           </p>
 
           {killError && (
-            <div role="alert" className="mb-3 flex items-start gap-2 p-3 rounded-xl bg-[#FF3131]/15 border border-[#FF3131]/60">
-              <AlertTriangle className="w-4 h-4 text-[#FF6B6B] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div role="alert" className="mb-3 flex items-start gap-2 p-3 rounded-xl bg-[#F4606F]/15 border border-[#F4606F]/60">
+              <AlertTriangle className="w-4 h-4 text-[#F4606F] flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="min-w-0 text-xs text-white/90 leading-relaxed">
                 <p className="font-bold text-white">The kill switch did not go through. Your trades may still be open.</p>
                 <p className="mt-1">Turn off Algo Trading in MT5 (this also stops strategies inside the EA), stop the robot from the dashboard, then close your trades in the MT5 app.</p>
@@ -276,15 +276,15 @@ export default function Risk() {
             <Button
               onClick={() => setConfirmKill(true)}
               disabled={killing || killed}
-              className="w-full h-14 rounded-2xl bg-[#FF3131] hover:bg-red-600 text-white font-heading tracking-widest disabled:opacity-40"
-              style={{ boxShadow: "0 0 18px rgba(255,49,49,0.3)" }}
+              className="w-full h-14 rounded-2xl bg-red-700 hover:bg-red-600 text-white font-heading tracking-widest disabled:opacity-40"
+              style={{ boxShadow: "none" }}
             >
               <Skull className="w-5 h-5 mr-2" /> KILL SWITCH
             </Button>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FF3131]/10 border border-[#FF3131]/30">
-                <AlertTriangle className="w-4 h-4 text-[#FF3131] flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-[#F4606F]/10 border border-[#F4606F]/30">
+                <AlertTriangle className="w-4 h-4 text-[#F4606F] flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-white/80">
                   This asks the server to close ALL open trades at the current price, including losing ones, and to stop trading. Are you sure?
                 </p>
@@ -293,7 +293,7 @@ export default function Risk() {
                 <Button onClick={() => setConfirmKill(false)} variant="ghost" className="flex-1 h-11">
                   Cancel
                 </Button>
-                <Button onClick={handleKill} disabled={killing} className="flex-1 h-11 bg-[#FF3131] hover:bg-red-600 text-white font-bold">
+                <Button onClick={handleKill} disabled={killing} className="flex-1 h-11 bg-red-700 hover:bg-red-600 text-white font-bold">
                   {killing ? "KILLING…" : "CONFIRM KILL"}
                 </Button>
               </div>

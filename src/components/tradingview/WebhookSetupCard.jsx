@@ -54,7 +54,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
         </div>
         <Button
           onClick={() => copy(WEBHOOK_URL, "Webhook URL")}
-          className="min-h-11 w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white"
+          className="min-h-11 w-full bg-primary hover:bg-primary/90 text-primary-foreground"
           size="sm"
         >
           <Copy className="w-3.5 h-3.5 mr-2" /> Copy URL
@@ -107,9 +107,9 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
 
       {/* Regenerate Confirmation */}
       {showRegenConfirm && (
-        <div className="bg-[#FF3131]/10 border border-[#FF3131]/30 rounded-lg p-3 space-y-3">
+        <div className="bg-[#F4606F]/10 border border-[#F4606F]/30 rounded-lg p-3 space-y-3">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#FF3131] mt-0.5 flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#F4606F] mt-0.5 flex-shrink-0" />
             <p className="text-xs text-white/80">
               Regenerating the secret will invalidate the current one. The secret in your Gold Scalper inputs must be updated, then the TradingView alert recreated.
             </p>
@@ -126,7 +126,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
             <Button
               onClick={confirmRegenerate}
               size="sm"
-              className="min-h-11 flex-1 bg-[#FF3131] hover:bg-[#FF3131]/80 text-white"
+              className="min-h-11 flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               Regenerate
             </Button>
@@ -170,7 +170,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
             onClick={handleLiveMode}
             className={`flex items-center justify-center gap-1.5 min-h-11 rounded-lg text-xs font-bold transition-all ${
               settings.trading_mode === "live"
-                ? "bg-[#FF3131]/15 text-[#FF3131] border border-[#FF3131]/40"
+                ? "bg-[#F4606F]/15 text-[#F4606F] border border-[#F4606F]/40"
                 : "bg-black/30 text-white/70 border border-white/5"
             }`}
           >
@@ -178,9 +178,9 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
           </button>
         </div>
         {showLiveWarning && (
-          <div className="mt-2 bg-[#FF3131]/10 border border-[#FF3131]/30 rounded-lg p-3 space-y-3">
+          <div className="mt-2 bg-[#F4606F]/10 border border-[#F4606F]/30 rounded-lg p-3 space-y-3">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#FF3131] mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-[#F4606F] mt-0.5 flex-shrink-0" />
               <p className="text-xs text-white/80">
                 Live Mode will execute real orders received from TradingView. In test mode, signals are validated and saved but never sent to the bridge. The change applies after you tap Save Settings.
               </p>
@@ -197,7 +197,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
               <Button
                 onClick={() => { onUpdateField("trading_mode", "live"); setShowLiveWarning(false); }}
                 size="sm"
-                className="min-h-11 flex-1 bg-[#FF3131] hover:bg-[#FF3131]/80 text-white"
+                className="min-h-11 flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 Choose Live Mode
               </Button>
@@ -265,7 +265,7 @@ export default function WebhookSetupCard({ settings, onUpdateField, onSave, savi
       <Button
         onClick={onSave}
         disabled={saving}
-        className="min-h-11 w-full bg-[#FF3131] hover:bg-[#FF3131]/80 text-white"
+        className="min-h-11 w-full bg-primary hover:bg-primary/90 text-primary-foreground"
       >
         {saving ? "Saving..." : "Save Settings"}
       </Button>

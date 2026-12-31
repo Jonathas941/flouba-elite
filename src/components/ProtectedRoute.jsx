@@ -5,7 +5,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 const DefaultFallback = () => (
   <div className="fixed inset-0 flex flex-col items-center justify-center bg-background gap-3">
-    <div className="w-10 h-10 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" style={{ boxShadow: "0 0 18px rgba(245,197,66,0.4)" }} />
+    <div className="w-10 h-10 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" style={{ boxShadow: "none" }} />
     <p className="font-heading text-[10px] tracking-[0.3em] text-[#F5C542]/70">FLOUBA ELITE</p>
   </div>
 );

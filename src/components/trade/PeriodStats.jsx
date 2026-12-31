@@ -21,7 +21,7 @@ function StatBox({ label, stats }) {
           <p className="text-[10px] text-green-400/80 uppercase tracking-wider">Wins</p>
           <p className="font-heading font-bold text-sm text-green-400">{stats.wins}</p>
         </div>
-        <div className="rounded-lg py-1.5" style={{ background: "rgba(239,68,68,0.06)" }}>
+        <div className="rounded-lg py-1.5" style={{ background: "rgba(244,96,111,0.06)" }}>
           <p className="text-[10px] text-red-400/80 uppercase tracking-wider">Losses</p>
           <p className="font-heading font-bold text-sm text-red-400">{stats.losses}</p>
         </div>

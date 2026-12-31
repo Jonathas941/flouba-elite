@@ -57,11 +57,11 @@ export default function FAQ() {
   const [openIdx, setOpenIdx] = useState(null);
 
   return (
-    <div className="hud-clip" style={{ background: "rgba(255,204,66,0.04)", border: "1px solid rgba(255,204,66,0.18)", backdropFilter: "blur(12px)" }}>
-      <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#FFCC42]/10">
+    <div className="hud-clip" style={{ background: "rgba(245,197,66,0.04)", border: "1px solid rgba(245,197,66,0.18)", backdropFilter: "blur(12px)" }}>
+      <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#F5C542]/10">
         <div className="w-10 h-10 hud-clip-sm flex items-center justify-center shrink-0"
-          style={{ background: "rgba(255,204,66,0.1)", border: "1px solid rgba(255,204,66,0.3)" }}>
-          <HelpCircle className="w-5 h-5" style={{ color: "#FFCC42" }} />
+          style={{ background: "rgba(245,197,66,0.1)", border: "1px solid rgba(245,197,66,0.3)" }}>
+          <HelpCircle className="w-5 h-5" style={{ color: "#F5C542" }} />
         </div>
         <div className="flex-1">
           <p className="font-mono font-bold text-sm text-white tracking-[0.1em]">FAQ</p>
@@ -69,7 +69,7 @@ export default function FAQ() {
         </div>
       </div>
 
-      <div className="divide-y divide-[#FFCC42]/8">
+      <div className="divide-y divide-[#F5C542]/8">
         {FAQ_ITEMS.map((item, idx) => {
           const isOpen = openIdx === idx;
           return (
@@ -78,11 +78,11 @@ export default function FAQ() {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenIdx(isOpen ? null : idx)}
-                className="w-full min-h-[48px] flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFCC42]/5"
+                className="w-full min-h-[48px] flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F5C542]/5"
               >
                 <span className="text-sm text-white/90 leading-snug">{item.q}</span>
                 <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="shrink-0">
-                  <ChevronDown className="w-3.5 h-3.5 text-[#FFCC42]/60" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#F5C542]/60" />
                 </motion.div>
               </button>
               <AnimatePresence initial={false}>

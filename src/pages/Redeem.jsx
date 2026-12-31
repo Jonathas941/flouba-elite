@@ -81,7 +81,7 @@ export default function Redeem() {
               </div>
               <Button
                 onClick={() => navigate("/connect-mt5")}
-                className="w-full h-12 rounded-xl bg-red-600 hover:bg-red-700 text-white font-heading font-bold tracking-widest text-xs uppercase neon-red"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-bold tracking-widest text-xs uppercase neon-red"
               >
                 Connect MT5 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
@@ -110,7 +110,7 @@ export default function Redeem() {
               <Button
                 onClick={handleRedeem}
                 disabled={busy || !code.trim()}
-                className="w-full h-12 rounded-xl bg-red-600 hover:bg-red-700 text-white font-heading font-bold tracking-widest text-xs uppercase neon-red disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-bold tracking-widest text-xs uppercase neon-red disabled:opacity-50"
               >
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Redeeming…</> : "Redeem Key"}
               </Button>

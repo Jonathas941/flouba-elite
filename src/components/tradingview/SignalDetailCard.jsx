@@ -8,7 +8,7 @@ function LegRow({ leg, label, fallbackTp }) {
   const isFailed = status === "failed";
   const isSimulated = status === "simulated";
 
-  const color = isOpen ? "#F5C542" : isFailed ? "#FF6B6B" : isSimulated ? "#FFCC42" : "#B3B3B3";
+  const color = isOpen ? "#F5C542" : isFailed ? "#F4606F" : isSimulated ? "#F5C542" : "#B3B3B3";
   const text = !leg ? "No order" : status === "pending" ? "Pending" : isSimulated ? "Test only" : status;
 
   return (
@@ -22,7 +22,7 @@ function LegRow({ leg, label, fallbackTp }) {
           Lot {leg.lot != null ? Number(leg.lot).toFixed(2) : "--"}{leg.order_id ? ` · Ticket ${leg.order_id}` : ""}
         </p>
       )}
-      {isFailed && leg?.error && <p className="text-[#FF6B6B] break-words">{leg.error}</p>}
+      {isFailed && leg?.error && <p className="text-[#F4606F] break-words">{leg.error}</p>}
     </div>
   );
 }

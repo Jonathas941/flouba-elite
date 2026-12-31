@@ -219,7 +219,7 @@ export default function AccountSwitcher({ botSettings, onSwitched }) {
                               onKeyDown={(e) => { if (e.key === "Enter") handleDelete(e, a); }}
                               className="opacity-0 hover:opacity-100 group-hover:opacity-60 transition-opacity cursor-pointer"
                             >
-                              <Trash2 className="w-3.5 h-3.5 text-[#FF3131]/60" />
+                              <Trash2 className="w-3.5 h-3.5 text-[#F4606F]/60" />
                             </span>
                           )}
                         </div>

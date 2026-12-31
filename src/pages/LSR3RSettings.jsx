@@ -46,7 +46,7 @@ export default function LSR3RSettings() {
   if (!settings) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="w-6 h-6 border-2 border-[#FFCC42]/30 border-t-[#FFCC42] rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
       </div>
     );
   }
@@ -54,7 +54,7 @@ export default function LSR3RSettings() {
   return (
     <div className="space-y-4 pb-4">
       <div className="flex items-center gap-2">
-        <Cog className="w-4 h-4" style={{ color: "#FFCC42" }} />
+        <Cog className="w-4 h-4" style={{ color: "#F5C542" }} />
         <h2 className="text-sm font-heading font-bold tracking-wider text-white uppercase">LSR-3R Settings</h2>
       </div>
 
@@ -116,7 +116,7 @@ export default function LSR3RSettings() {
 
       <button onClick={save} disabled={saving}
         className="w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-heading font-black text-sm tracking-widest disabled:opacity-50"
-        style={{ background: "rgba(255,204,66,0.95)", color: "#0a0a0a" }}>
+        style={{ background: "rgba(245,197,66,0.95)", color: "#141012" }}>
         {saving ? <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
         {saving ? "SAVING..." : "SAVE SETTINGS"}
       </button>
@@ -126,8 +126,8 @@ export default function LSR3RSettings() {
 
 function Card({ title, children }) {
   return (
-    <div className="rounded-2xl p-4 space-y-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
-      <p className="text-[10px] font-heading font-bold tracking-wider uppercase" style={{ color: "#FFCC42" }}>{title}</p>
+    <div className="rounded-2xl p-4 space-y-3" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <p className="text-[10px] font-heading font-bold tracking-wider uppercase" style={{ color: "#F5C542" }}>{title}</p>
       {children}
     </div>
   );
@@ -137,7 +137,7 @@ function Field({ label, children }) {
   return (
     <div>
       <p className="text-[9px] text-white/40 uppercase tracking-wider font-heading mb-1">{label}</p>
-      <div className="rounded-lg px-3 py-2" style={{ background: "#080808", border: "1px solid rgba(255,255,255,0.06)" }}>{children}</div>
+      <div className="rounded-lg px-3 py-2" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>{children}</div>
     </div>
   );
 }
@@ -157,7 +157,7 @@ function ToggleField({ label, value, onChange }) {
       <span className="text-[11px] text-white/70">{label}</span>
       <button onClick={() => onChange({ target: { type: "checkbox", checked: !value } })}
         className="w-11 h-6 rounded-full transition-all flex items-center"
-        style={{ background: value ? "#FFCC42" : "rgba(255,255,255,0.10)" }}>
+        style={{ background: value ? "#F5C542" : "rgba(255,255,255,0.10)" }}>
         <div className="w-5 h-5 rounded-full bg-white shadow transition-all" style={{ marginLeft: value ? "22px" : "2px" }} />
       </button>
     </div>

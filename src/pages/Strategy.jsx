@@ -23,7 +23,7 @@ const STRATEGY = [
     icon: Activity,
     title: "Price Action",
     tag: "Core Foundation",
-    tagColor: "bg-red-500/15 text-red-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Pure price movement analysis without lagging indicators. It reads raw candle behavior, structure, and key level reactions.",
     details: [
       "Read market context directly from candlestick charts",
@@ -36,7 +36,7 @@ const STRATEGY = [
     icon: Brain,
     title: "Smart Money Concept (SMC)",
     tag: "Institutional Logic",
-    tagColor: "bg-purple-500/15 text-purple-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Follow the footprints of banks and institutions. The idea is to read where large players may be entering and exiting.",
     details: [
       "Identifies institutional order flow and market maker manipulation",
@@ -49,7 +49,7 @@ const STRATEGY = [
     icon: Layers,
     title: "Market Structure",
     tag: "Trend Engine",
-    tagColor: "bg-sky-500/15 text-sky-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Defines the overall trend using Higher Highs (HH), Higher Lows (HL) for bullish and Lower Highs (LH), Lower Lows (LL) for bearish. Break of Structure (BOS) and Change of Character (ChoCH) signal reversals.",
     details: [
       "Bullish: HH → HL sequence, trade only Buy setups",
@@ -63,7 +63,7 @@ const STRATEGY = [
     icon: Boxes,
     title: "Supply & Demand Zones",
     tag: "Key Zones",
-    tagColor: "bg-amber-500/15 text-amber-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Mapping powerful price origin zones where institutional orders were placed. Price returns to these zones to fill remaining orders, which can create reversal or continuation setups.",
     details: [
       "Demand zone: area where price exploded upward (strong buy pressure left)",
@@ -77,7 +77,7 @@ const STRATEGY = [
     icon: Boxes,
     title: "Order Blocks",
     tag: "SMC Entry Zone",
-    tagColor: "bg-orange-500/15 text-orange-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "The last bearish candle before a bullish impulse (Bullish OB) or the last bullish candle before a bearish impulse (Bearish OB). Traders read these candles as places where institutions may have placed orders.",
     details: [
       "Bullish OB: last red candle before a strong upward move",
@@ -91,7 +91,7 @@ const STRATEGY = [
     icon: Zap,
     title: "Liquidity Sweep",
     tag: "Manipulation Detection",
-    tagColor: "bg-red-500/15 text-red-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Smart money deliberately pushes price beyond swing highs/lows to trigger retail stop losses and collect the resulting liquidity before reversing.",
     details: [
       "Equal highs / equal lows are prime liquidity targets (retail SL clusters)",
@@ -105,7 +105,7 @@ const STRATEGY = [
     icon: GitBranch,
     title: "Fibonacci 50% & 61.8%",
     tag: "Precision Filter",
-    tagColor: "bg-green-500/15 text-green-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "After identifying an impulsive move, Fibonacci retracement levels 50% and 61.8% define the optimal trade entry zone (OTE). Confluence with OB or S&D at these levels triggers entry.",
     details: [
       "Draw Fibonacci from the swing low to swing high (or reverse for sells)",
@@ -119,7 +119,7 @@ const STRATEGY = [
     icon: TrendingUp,
     title: "Trendline Confirmation",
     tag: "Dynamic Support",
-    tagColor: "bg-sky-500/15 text-sky-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Valid trendlines require a minimum of two touch points. Breaks are read as breakout signals and bounces as continuation entries.",
     details: [
       "Minimum 2 touch points required to form a valid trendline",
@@ -133,7 +133,7 @@ const STRATEGY = [
     icon: Gauge,
     title: "Psychological Levels",
     tag: "Magnet Zones",
-    tagColor: "bg-purple-500/15 text-purple-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Round numbers act as psychological magnets where large clusters of pending orders accumulate. These levels attract price and often cause sharp reactions.",
     details: [
       "Major: X.0000 (e.g. 1.10000, 3400, 44000) — strongest reactions",
@@ -147,7 +147,7 @@ const STRATEGY = [
     icon: TrendingUp,
     title: "Swing Trend Pullback Continuation 2026",
     tag: "Live Entry Strategy",
-    tagColor: "bg-emerald-500/15 text-emerald-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Conservative swing-trading engine: confirms EMA 20/50 trend alignment, waits for a pullback into the EMA 20 zone, and enters only after a closed-candle engulfing confirmation. ATR-based stop loss with a minimum 1:2 reward-to-risk.",
     details: [
       "BUY: EMA 20 above EMA 50, both sloping up, price pulls back to EMA 20, bullish engulfing candle closes above its open.",
@@ -163,7 +163,7 @@ const STRATEGY = [
     icon: Gauge,
     title: "EMA Trend Progressive Recovery",
     tag: "Trend + Capped Recovery",
-    tagColor: "bg-amber-500/15 text-amber-400",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Controlled trend-following recovery. One initial entry on EMA 6/25 alignment + pullback confirmation, then a single capped recovery position only while the EMA trend stays valid. ATR emergency SL, basket TP, equity stop. No unlimited grid, no martingale.",
     details: [
       "Trend: EMA 6 > EMA 25 (bullish) or EMA 6 < EMA 25 (bearish), both sloping, EMA distance above minimum, price near the fast EMA zone.",
@@ -180,7 +180,7 @@ const STRATEGY = [
     icon: GitBranch,
     title: "Market Structure BOS Retest Scalper",
     tag: "Price-Action BOS",
-    tagColor: "bg-violet-500/15 text-violet-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Pure price-action scalper: H1 market structure → M5 Break of Structure → retest the broken level → confirmation candle → entry. Fixed 1:2 RR with stop off the confirmation candle. No indicators, no grid, no martingale, no recovery.",
     details: [
       "MARKETS: XAUUSD, NQ / NAS100, US30, forex majors, crypto (broker permitting). HTF H1, entry M5, optional confirm M15.",
@@ -199,7 +199,7 @@ const STRATEGY = [
     icon: Crosshair,
     title: "NQ London Kill Zone Breakout",
     tag: "Time-Window Breakout",
-    tagColor: "bg-indigo-500/15 text-indigo-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "London Kill Zone range breakout on NQ / NAS100. Builds the 03:00–09:30 ET high-low range, then trades only closed-candle breakouts between 09:30 and 11:00 ET. Stop loss off the breakout candle, fixed 1:2 RR, one BUY + one SELL max per day. No grid, no martingale, no recovery.",
     details: [
       "MARKET: NQ / NAS100 / US100 (broker symbol mapped). Default timeframe M5. All times America/New_York (DST auto-handled).",
@@ -217,7 +217,7 @@ const STRATEGY = [
     icon: Waves,
     title: "Orderflow Opening Range Breakout",
     tag: "Order-Flow Breakout",
-    tagColor: "bg-fuchsia-500/15 text-fuchsia-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Opening Range breakout on NQ / NAS100. Builds the 09:30–10:00 ET opening range, then trades only closed-candle breakouts (10:00–11:00 ET) confirmed by order-flow / volume participation. Prefers a retest of the broken level. Fixed 1:2 RR, max 1 open, 2 trades/day. No grid, no martingale, no recovery.",
     details: [
       "MARKET: NQ / NAS100 / US100 (broker symbol mapped). Default timeframe M5. All times America/New_York (DST auto-handled).",
@@ -237,7 +237,7 @@ const STRATEGY = [
     icon: BarChart3,
     title: "Gold Morning Range Breakout",
     tag: "XAUUSD Morning Breakout",
-    tagColor: "bg-amber-400/15 text-amber-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "XAUUSD morning range breakout. Builds the 08:00–09:30 ET Gold Morning Range, then trades only closed M5 breakouts (09:30–11:00 ET) confirmed by tick volume + ATR. Retest preferred, fixed 1:2 RR, max 1 open, 2 trades/day. No grid, no martingale, no recovery.",
     details: [
       "MARKET: XAUUSD (Gold). Default timeframe M5. All times America/New_York (DST auto-handled).",
@@ -255,7 +255,7 @@ const STRATEGY = [
     icon: Box,
     title: "Gold Daily Breakout",
     tag: "XAUUSD Daily OCO",
-    tagColor: "bg-yellow-500/15 text-yellow-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "XAUUSD previous-day high/low breakout with OCO pending stops. Buy Stop above the previous closed D1 high, Sell Stop below the previous D1 low. Maximum one trade per day, fixed 1:2 RR, break-even at 1R, trailing only after 1R. No martingale, no grid, no recovery.",
     details: [
       "MARKET: XAUUSD (Gold). Levels read from the previous closed D1 candle high/low. All times America/New_York (DST auto-handled).",
@@ -272,7 +272,7 @@ const STRATEGY = [
     icon: BarChart3,
     title: "Gold Mean Reversion",
     tag: "XAUUSD H1 RSI Scalper",
-    tagColor: "bg-amber-500/15 text-amber-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "XAUUSD H1 RSI(2) mean-reversion scalper. Entries on RSI(2) < threshold and/or price touching the lower Bollinger Band (20, 2.5σ), filtered by H4 EMA200 trend. ATR-based TP/SL with time stop. Bi-directional (BUY oversold, SELL overbought). No grid, no martingale, no recovery.",
     details: [
       "MARKET: XAUUSD (Gold). Main timeframe H1, trend filter on H4 EMA200. Session window 07:00–20:00 UTC.",
@@ -291,7 +291,7 @@ const STRATEGY = [
     icon: ScanLine,
     title: "Hybrid Confluence Mode",
     tag: "Multi-Strategy Merge",
-    tagColor: "bg-cyan-500/15 text-cyan-300",
+    tagColor: "bg-white/[0.07] text-white/75",
     summary: "Merges EMA Trend (direction) + Swing Pullback (setup) + SMC Liquidity Sweep (confirmation) into a single entry. Strategies act as confirmation layers — never separate trades. One controlled recovery only, max 2 positions, no martingale.",
     details: [
       "TREND LAYER (30 pts): EMA 6 above EMA 25 AND EMA 20 above EMA 50, all sloping upward (buy) or downward (sell), EMA distance above minimum, ATR above volatility floor.",
@@ -376,8 +376,8 @@ function StrategyBlock({ item, index }) {
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
       <GlassCard className="p-0 overflow-hidden">
         <button type="button" aria-expanded={open} className="w-full p-4 flex items-start gap-3 text-left" onClick={() => setOpen(!open)}>
-          <div className="w-11 h-11 shrink-0 rounded-xl bg-red-500/10 flex items-center justify-center mt-0.5">
-            <item.icon className="w-5 h-5 text-red-400" />
+          <div className="w-11 h-11 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center mt-0.5">
+            <item.icon className="w-5 h-5 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -403,7 +403,7 @@ function StrategyBlock({ item, index }) {
               <div className="px-4 pb-4 space-y-2 border-t border-white/5 pt-3">
                 {item.details.map((d, i) => (
                   <div key={i} className="flex items-start gap-2.5">
-                    <CheckCircle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                    <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
                     <p className="text-xs text-muted-foreground leading-relaxed">{d}</p>
                   </div>
                 ))}
@@ -467,10 +467,10 @@ export default function Strategy() {
       </div>
 
       {/* Tab Switch */}
-      <div role="tablist" aria-label="Strategy sections" className="glass rounded-2xl p-1 flex gap-1 overflow-x-auto no-scrollbar">
+      <div role="tablist" aria-label="Strategy sections" className="tab-strip no-scrollbar">
         {TABS.map(({ id, label }) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`shrink-0 min-h-11 px-3 rounded-xl font-heading text-[11px] uppercase tracking-wider font-bold transition-all whitespace-nowrap ${tab === id ? "bg-red-600 text-white neon-red" : "text-white/70"}`}>
+            className="tab-item">
             {label}
           </button>
         ))}
@@ -524,8 +524,8 @@ export default function Strategy() {
           {STRATEGY.map((item, i) => <StrategyBlock key={item.title} item={item} index={i} />)}
 
           {/* Confluence Guide */}
-          <GlassCard className="border border-red-500/20">
-            <h3 className="font-heading text-sm uppercase tracking-[0.2em] text-red-400 mb-1">Reading a manual setup</h3>
+          <GlassCard>
+            <h3 className="font-heading text-sm font-bold text-white mb-1">Reading a manual setup</h3>
             <p className="text-xs text-white/60 mb-3">A rule of thumb for your own chart reading. The robot does not size trades this way.</p>
             <div className="space-y-2">
               {[

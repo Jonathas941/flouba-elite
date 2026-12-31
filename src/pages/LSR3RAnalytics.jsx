@@ -20,7 +20,7 @@ export default function LSR3RAnalytics() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="w-6 h-6 border-2 border-[#FFCC42]/30 border-t-[#FFCC42] rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin" />
       </div>
     );
   }
@@ -29,10 +29,10 @@ export default function LSR3RAnalytics() {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4" style={{ color: "#FFCC42" }} />
+          <BarChart3 className="w-4 h-4" style={{ color: "#F5C542" }} />
           <h2 className="text-sm font-heading font-bold tracking-wider text-white uppercase">Trade Journal Analytics</h2>
         </div>
-        <div className="rounded-2xl p-8 text-center" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="rounded-2xl p-8 text-center" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
           <p className="text-xs text-white/40 font-heading">No completed trades yet</p>
           <p className="text-[10px] text-white/25 mt-1">Analytics will appear after signals resolve</p>
         </div>
@@ -43,7 +43,7 @@ export default function LSR3RAnalytics() {
   return (
     <div className="space-y-4 pb-4">
       <div className="flex items-center gap-2">
-        <BarChart3 className="w-4 h-4" style={{ color: "#FFCC42" }} />
+        <BarChart3 className="w-4 h-4" style={{ color: "#F5C542" }} />
         <h2 className="text-sm font-heading font-bold tracking-wider text-white uppercase">Trade Journal Analytics</h2>
       </div>
 
@@ -51,12 +51,12 @@ export default function LSR3RAnalytics() {
       <div className="grid grid-cols-2 gap-2.5">
         <MetricCard label="Total Signals" value={data.total_signals} />
         <MetricCard label="Completed Trades" value={data.total_completed} />
-        <MetricCard label="Win Rate" value={`${data.win_rate.toFixed(1)}%`} accent={data.win_rate >= 50 ? "#3BE477" : "#FF3131"} />
-        <MetricCard label="Profit Factor" value={data.profit_factor >= 99 ? "∞" : data.profit_factor.toFixed(2)} accent={data.profit_factor >= 1 ? "#3BE477" : "#FF3131"} />
+        <MetricCard label="Win Rate" value={`${data.win_rate.toFixed(1)}%`} accent={data.win_rate >= 50 ? "#3BE477" : "#F4606F"} />
+        <MetricCard label="Profit Factor" value={data.profit_factor >= 99 ? "∞" : data.profit_factor.toFixed(2)} accent={data.profit_factor >= 1 ? "#3BE477" : "#F4606F"} />
         <MetricCard label="Avg Win" value={`$${data.avg_win.toFixed(2)}`} accent="#3BE477" />
-        <MetricCard label="Avg Loss" value={`$${data.avg_loss.toFixed(2)}`} accent="#FF3131" />
-        <MetricCard label="Max Drawdown" value={`$${data.max_drawdown.toFixed(2)}`} accent="#FF3131" />
-        <MetricCard label="Net Profit" value={`$${data.net_profit.toFixed(2)}`} accent={data.net_profit >= 0 ? "#3BE477" : "#FF3131"} />
+        <MetricCard label="Avg Loss" value={`$${data.avg_loss.toFixed(2)}`} accent="#F4606F" />
+        <MetricCard label="Max Drawdown" value={`$${data.max_drawdown.toFixed(2)}`} accent="#F4606F" />
+        <MetricCard label="Net Profit" value={`$${data.net_profit.toFixed(2)}`} accent={data.net_profit >= 0 ? "#3BE477" : "#F4606F"} />
       </div>
 
       {/* By pair */}
@@ -81,7 +81,7 @@ export default function LSR3RAnalytics() {
       {Object.keys(data.by_direction).length > 0 && (
         <Section title="BUY vs SELL">
           {Object.entries(data.by_direction).map(([dir, d]) => (
-            <BreakdownRow key={dir} label={dir} wins={d.wins} losses={d.losses} pnl={d.pnl} accent={dir === "BUY" ? "#3BE477" : "#FF3131"} />
+            <BreakdownRow key={dir} label={dir} wins={d.wins} losses={d.losses} pnl={d.pnl} accent={dir === "BUY" ? "#3BE477" : "#F4606F"} />
           ))}
         </Section>
       )}
@@ -98,9 +98,9 @@ export default function LSR3RAnalytics() {
   );
 }
 
-function MetricCard({ label, value, accent = "#FFCC42" }) {
+function MetricCard({ label, value, accent = "#F5C542" }) {
   return (
-    <div className="rounded-2xl p-3" style={{ background: "#0d0d0d", border: "1px solid rgba(255,255,255,0.06)" }}>
+    <div className="rounded-2xl p-3" style={{ background: "#141012", border: "1px solid rgba(255,255,255,0.06)" }}>
       <p className="text-[8px] text-white/30 uppercase tracking-wider font-heading mb-1">{label}</p>
       <p className="text-lg font-mono font-bold" style={{ color: accent || "#ffffff" }}>{value}</p>
     </div>
@@ -109,7 +109,7 @@ function MetricCard({ label, value, accent = "#FFCC42" }) {
 
 function Section({ title, children }) {
   return (
-    <div className="rounded-2xl p-4" style={{ background: "#0d0d0d", border: "1px solid rgba(255,204,66,0.10)" }}>
+    <div className="rounded-2xl p-4" style={{ background: "#141012", border: "1px solid rgba(245,197,66,0.10)" }}>
       <p className="text-[10px] font-heading font-bold tracking-wider uppercase text-white/60 mb-3">{title}</p>
       <div className="space-y-1">{children}</div>
     </div>
@@ -125,7 +125,7 @@ function BreakdownRow({ label, wins, losses, pnl, accent = "#ffffff" }) {
       <div className="flex items-center gap-3">
         <span className="text-[10px] text-white/50">{wins}W / {losses}L</span>
         <span className="text-[10px] text-white/40">{wr.toFixed(0)}%</span>
-        <span className="text-[11px] font-mono font-bold w-16 text-right" style={{ color: pnl >= 0 ? "#3BE477" : "#FF3131" }}>
+        <span className="text-[11px] font-mono font-bold w-16 text-right" style={{ color: pnl >= 0 ? "#3BE477" : "#F4606F" }}>
           {pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}
         </span>
       </div>

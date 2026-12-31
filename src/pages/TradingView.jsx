@@ -150,7 +150,7 @@ export default function TradingView() {
   if (loading || !settings) {
     return (
       <div role="status" className="min-h-screen flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 border-4 border-[#FF3131]/30 border-t-[#FF3131] rounded-full animate-spin motion-reduce:animate-none" />
+        <div className="w-8 h-8 border-4 border-[#F4606F]/30 border-t-[#F4606F] rounded-full animate-spin motion-reduce:animate-none" />
         <p className="text-sm text-white/70">Loading TradingView…</p>
       </div>
     );
@@ -159,7 +159,7 @@ export default function TradingView() {
   return (
     <div className="min-h-screen pb-28 max-w-md mx-auto">
       <MobileHeader title="TradingView" subtitle="Alerts sent to MT5">
-        <Activity className="w-5 h-5 text-[#FF3131]" aria-hidden="true" />
+        <Activity className="w-5 h-5 text-[#F4606F]" aria-hidden="true" />
       </MobileHeader>
       <div className="px-4 space-y-4">
       {/* Alert Expiry Warning */}
@@ -190,7 +190,7 @@ export default function TradingView() {
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-heading font-bold text-white/90">Recent Signals</h2>
           {signals?.length > 0 && (
-            <Button onClick={clearLogs} size="sm" variant="ghost" className="min-h-11 text-white/70 hover:text-[#FF3131] text-xs">
+            <Button onClick={clearLogs} size="sm" variant="ghost" className="min-h-11 text-white/70 hover:text-[#F4606F] text-xs">
               <Trash2 className="w-3 h-3 mr-1" /> Delete log
             </Button>
           )}

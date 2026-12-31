@@ -151,7 +151,7 @@ export default function SessionNewsFilter({ onFilterChange }) {
           onClick={toggleNews}
           className="w-12 h-11 -my-2 shrink-0 flex items-center justify-center"
         >
-          <span className={`block w-10 h-[22px] rounded-full transition-all relative ${newsFilter ? "bg-red-500" : "bg-white/20"}`}>
+          <span className={`block w-10 h-[22px] rounded-full transition-all relative ${newsFilter ? "bg-primary" : "bg-white/20"}`}>
             <span className={`absolute top-[3px] w-4 h-4 rounded-full bg-white shadow transition-all ${newsFilter ? "left-5" : "left-0.5"}`} />
           </span>
         </button>

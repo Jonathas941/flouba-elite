@@ -313,7 +313,7 @@ export default function Settings() {
         </GlassCard>
 
         {/* Save: stays in view while there is something to save */}
-        <div className={`rounded-2xl border p-3 space-y-3 ${dirty || saveError ? "sticky z-20 bottom-[calc(96px+env(safe-area-inset-bottom))] lg:bottom-4 border-[#F5C542]/50 bg-[#140708]" : "border-white/10 bg-white/5"}`}>
+        <div className={`rounded-2xl border p-3 space-y-3 ${dirty || saveError ? "sticky z-20 bottom-[calc(96px+env(safe-area-inset-bottom))] lg:bottom-4 border-[#F5C542]/50 bg-[#141012]" : "border-white/10 bg-white/5"}`}>
           <SaveState state={saveState} detail={saveError} />
           {hftOutOfDate && (
             <div className="flex items-start gap-2 text-xs text-amber-200 leading-relaxed">
@@ -324,7 +324,7 @@ export default function Settings() {
               </div>
             </div>
           )}
-          <Button onClick={save} disabled={saving} className="w-full h-12 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-heading tracking-widest">
+          <Button onClick={save} disabled={saving} className="w-full h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-heading tracking-widest">
             <Save className="w-4 h-4 mr-2" /> {saving ? "SAVING…" : "SAVE SETTINGS"}
           </Button>
         </div>

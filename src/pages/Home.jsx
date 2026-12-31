@@ -517,8 +517,8 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading dashboard">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 border-2 border-[#F5C542]/25 border-t-[#F5C542] rounded-full animate-spin" style={{ boxShadow: "0 0 22px rgba(245,197,66,0.45)" }} />
-          <p className="font-heading text-xs tracking-[0.4em] gold-text">FLOUBA ELITE</p>
+          <div className="w-12 h-12 border-2 border-[#F5C542]/25 border-t-[#F5C542] rounded-full animate-spin" style={{ boxShadow: "none" }} />
+          <p className="font-display text-xs tracking-[0.4em] gold-text">FLOUBA ELITE</p>
         </div>
       </div>
     );
@@ -547,7 +547,7 @@ export default function Home() {
     : reconnecting ? "Trying to restore the MT5 link."
     : connected ? "Start the bot to let it look for trades." : "No live MT5 data. Connect your account, or pull down to refresh.";
   const statusColor = backendNotConfigured ? "text-[#FF7A86]" : active ? "text-[#3BE477]" : (reconnecting || connected) ? "text-[#F5C542]" : "text-[#FF7A86]";
-  const statusDot = backendNotConfigured ? "bg-[#FF4D5E]" : active ? "bg-[#3BE477]" : (reconnecting || connected) ? "bg-[#F5C542]" : "bg-[#FF4D5E]";
+  const statusDot = backendNotConfigured ? "bg-[#F4606F]" : active ? "bg-[#3BE477]" : (reconnecting || connected) ? "bg-[#F5C542]" : "bg-[#F4606F]";
 
   const banners = [
     riskKilled && { key: "ks", tone: "red", title: "Kill switch active.", text: "Open Risk Manager to review it." },
@@ -560,7 +560,7 @@ export default function Home() {
       onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}
       style={{
         paddingTop: "calc(12px + env(safe-area-inset-top))",
-        ...(dangerMode ? { boxShadow: "inset 0 0 0 2px rgba(255,77,94,0.45), inset 0 0 80px rgba(255,77,94,0.12)" } : {}),
+        ...(dangerMode ? { boxShadow: "inset 0 0 0 2px rgba(244,96,111,0.45), inset 0 0 80px rgba(244,96,111,0.12)" } : {}),
       }}
     >
       {(pullY > 0 || refreshing) && (
@@ -573,7 +573,7 @@ export default function Home() {
       <StatusBanners banners={banners} />
 
       {/* Money, bot state and controls, then why it is or is not trading */}
-      <div className={`grid gap-3 mt-3 items-start ${active ? "lg:grid-cols-2" : ""}`}>
+      <div className={`grid gap-4 mt-4 ${active ? "lg:grid-cols-2" : ""}`}>
         <StatusCard account={account} connected={connected} positions={positions} positionsKnown={positionsKnown} openPnl={openPnl}
           active={active} settingsOn={settingsOn}
           statusLabel={statusLabel} statusDesc={statusDesc} statusColor={statusColor} statusDot={statusDot}
@@ -584,30 +584,31 @@ export default function Home() {
         )}
       </div>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-3 mt-3">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-4 mt-4">
         <ChartCard pair={pair} pairMeta={pairMeta} strategy={strategy} />
-        <RiskCard settings={botSettings} leverage={connected ? account?.leverage : null} />
+        <div className="grid md:grid-cols-2 lg:grid-cols-1 gap-4 content-start">
+          <RiskCard settings={botSettings} leverage={connected ? account?.leverage : null} />
+          <NewsCard settings={botSettings} />
+        </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-3 mt-3">
+      <div className="grid lg:grid-cols-2 gap-4 mt-4">
         <PerformanceCard perf={perf} />
-        <NewsCard settings={botSettings} />
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-3 mt-3">
-        <section className="gold-card p-4 min-w-0">
-          <h2 className="text-[#FFE29A] font-bold text-base mb-2">Engine details</h2>
-          <TerminalScanner active={active} connected={connected} onCheck={handleEngineCheck} />
-        </section>
-        <section className="gold-card p-2 min-w-0">
-          <RedLinePanel />
-        </section>
+        <div className="flex flex-col gap-4 min-w-0">
+          <section className="gold-card p-4 min-w-0">
+            <h2 className="font-semibold text-base text-white mb-2">Engine details</h2>
+            <TerminalScanner active={active} connected={connected} onCheck={handleEngineCheck} />
+          </section>
+          <section className="min-w-0">
+            <RedLinePanel />
+          </section>
+        </div>
       </div>
 
       <div className="mt-4"><AngelCard image={HERO_IMG} /></div>
 
       {/* ══════════ PROJECT 2027 ══════════ */}
-      <section className="mt-4 rounded-2xl overflow-hidden" style={{ border: "1.5px solid rgba(245,197,66,0.4)", boxShadow: "0 0 24px rgba(179,18,31,0.35)" }}>
+      <section className="mt-4 rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(255,236,200,0.09)" }}>
         <img src={FOOTER_IMG} alt="Project 2027 — Discipline · Wealth · Purpose · Spiritual Growth — Believe · Focus · Achieve" className="w-full h-auto block" loading="lazy" />
       </section>
 

@@ -208,7 +208,7 @@ export default function MarketStructure() {
   const spinner = "w-4 h-4 border-2 border-[#F5C542]/30 border-t-[#F5C542] rounded-full animate-spin motion-reduce:animate-none";
 
   return (
-    <div className="min-h-screen bg-black max-w-md mx-auto pb-8">
+    <div className="min-h-screen max-w-md mx-auto pb-8">
       <MobileHeader title="Market Structure" subtitle="Finds gold setups from price structure">
         <button
           type="button"
@@ -216,7 +216,7 @@ export default function MarketStructure() {
           disabled={!known}
           className={`min-h-11 px-4 rounded-lg text-xs font-mono font-bold whitespace-nowrap transition-all disabled:opacity-40 ${
             cfg.scanner_active
-              ? "bg-[#FF3131]/10 text-[#FF6B6B] border border-[#FF3131]/40"
+              ? "bg-[#F4606F]/10 text-[#F4606F] border border-[#F4606F]/40"
               : "bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/40"
           }`}
         >
@@ -235,7 +235,7 @@ export default function MarketStructure() {
 
       {/* SAFETY NOTICE */}
       {known && (
-        <div className={`p-3 rounded-xl border ${cfg.auto_execution_enabled ? "border-[#FF3131]/50 bg-[#FF3131]/10" : "border-amber-500/30 bg-amber-500/5"}`}>
+        <div className={`p-3 rounded-xl border ${cfg.auto_execution_enabled ? "border-[#F4606F]/50 bg-[#F4606F]/10" : "border-amber-500/30 bg-amber-500/5"}`}>
           <p className={`text-xs leading-relaxed ${cfg.auto_execution_enabled ? "text-[#FF9B9B]" : "text-amber-300"}`}>
             {cfg.auto_execution_enabled
               ? "Auto mode is ON. Orders go to your MT5 account without asking you."
@@ -245,11 +245,11 @@ export default function MarketStructure() {
       )}
 
       {/* A. SCANNER STATUS */}
-      <HudPanel label="Scanner Status" accent={!known ? "#F5C542" : cfg.scanner_active ? "#F5C542" : "#FF3131"}>
+      <HudPanel label="Scanner Status" accent={!known ? "#F5C542" : cfg.scanner_active ? "#F5C542" : "#F4606F"}>
         <div className="text-xs font-mono">
           {[
-            { label: "Scanner", value: !known ? "Unknown" : cfg.scanner_active ? "Active" : "Stopped", color: !known ? "text-white/60" : cfg.scanner_active ? "text-[#F5C542]" : "text-[#FF6B6B]" },
-            { label: "MT5", value: connected == null ? "Checking…" : connected ? "Connected" : "Not connected", color: connected == null ? "text-white/60" : connected ? "text-green-400" : "text-[#FF6B6B]" },
+            { label: "Scanner", value: !known ? "Unknown" : cfg.scanner_active ? "Active" : "Stopped", color: !known ? "text-white/60" : cfg.scanner_active ? "text-[#F5C542]" : "text-[#F4606F]" },
+            { label: "MT5", value: connected == null ? "Checking…" : connected ? "Connected" : "Not connected", color: connected == null ? "text-white/60" : connected ? "text-green-400" : "text-[#F4606F]" },
             { label: "Automatic orders", value: !known ? "Unknown" : cfg.auto_execution_enabled ? "ON" : "OFF", color: cfg.auto_execution_enabled ? "text-amber-400" : "text-white/60" },
             { label: "Last scan", value: dateTime(cfg.last_scan_time), color: "text-white/80" },
             { label: "Last signal", value: dateTime(cfg.last_signal_time), color: "text-white/80" },
@@ -273,7 +273,7 @@ export default function MarketStructure() {
             background: "rgba(245,197,66,0.07)",
             color: "#F5C542",
             border: "1.5px solid rgba(245,197,66,0.4)",
-            boxShadow: "0 0 18px rgba(245,197,66,0.12)",
+            boxShadow: "none",
           }}
         >
           {scanning ? <div className={spinner} /> : <Activity className="w-4 h-4" aria-hidden="true" />}
@@ -287,9 +287,9 @@ export default function MarketStructure() {
           aria-label="Automatic orders"
           className="h-12 px-4 rounded-xl flex items-center justify-center gap-2 font-mono font-bold text-xs transition-all disabled:opacity-40"
           style={{
-            background: cfg.auto_execution_enabled ? "rgba(255,49,49,0.10)" : "rgba(255,204,66,0.06)",
-            color: cfg.auto_execution_enabled ? "#FF6B6B" : "#FFCC42",
-            border: `1.5px solid ${cfg.auto_execution_enabled ? "rgba(255,49,49,0.5)" : "rgba(255,204,66,0.4)"}`,
+            background: cfg.auto_execution_enabled ? "rgba(244,96,111,0.10)" : "rgba(245,197,66,0.06)",
+            color: cfg.auto_execution_enabled ? "#F4606F" : "#F5C542",
+            border: `1.5px solid ${cfg.auto_execution_enabled ? "rgba(244,96,111,0.5)" : "rgba(245,197,66,0.4)"}`,
           }}
         >
           <Zap className={`w-4 h-4 ${cfg.auto_execution_enabled ? "fill-current" : ""}`} aria-hidden="true" />
@@ -312,7 +312,7 @@ export default function MarketStructure() {
               <div key={s.id} className="p-3 rounded-lg border border-white/10 bg-white/[0.02]">
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex flex-wrap items-center gap-x-2">
-                    <span className={`font-mono font-bold text-sm ${s.direction === "BUY" ? "text-[#F5C542]" : "text-[#FF6B6B]"}`}>
+                    <span className={`font-mono font-bold text-sm ${s.direction === "BUY" ? "text-[#F5C542]" : "text-[#F4606F]"}`}>
                       {s.direction}
                     </span>
                     <span className="font-mono text-xs text-white/80">{s.symbol}</span>
@@ -326,7 +326,7 @@ export default function MarketStructure() {
                   {[
                     ["Entry", price(s.entry_price), "text-white"],
                     ["Lot", s.lot_size ?? "--", "text-white"],
-                    ["Stop loss", price(s.stop_loss), "text-[#FF6B6B]"],
+                    ["Stop loss", price(s.stop_loss), "text-[#F4606F]"],
                     ["Take profit", price(s.take_profit), "text-[#3BE477]"],
                     ["Score", s.signal_score ?? "--", "text-amber-400"],
                     ["Risk/reward", s.risk_reward != null ? `1:${Number(s.risk_reward).toFixed(1)}` : "--", "text-white/80"],
@@ -350,7 +350,7 @@ export default function MarketStructure() {
                     <button
                       type="button"
                       onClick={() => handleReject(s.setup_id)}
-                      className="flex-1 min-h-11 rounded-md text-xs font-mono font-bold bg-[#FF3131]/10 text-[#FF6B6B] border border-[#FF3131]/30 hover:bg-[#FF3131]/20 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 min-h-11 rounded-md text-xs font-mono font-bold bg-[#F4606F]/10 text-[#F4606F] border border-[#F4606F]/30 hover:bg-[#F4606F]/20 transition-all flex items-center justify-center gap-1"
                     >
                       <X className="w-4 h-4" aria-hidden="true" /> Reject
                     </button>
@@ -378,7 +378,7 @@ export default function MarketStructure() {
       </HudPanel>
 
       {/* C. RECENT ACTIVITY */}
-      <HudPanel label="Recent Activity" accent="#FFCC42">
+      <HudPanel label="Recent Activity" accent="#F5C542">
         {activity.length === 0 ? (
           <div className="py-4 text-center text-xs text-white/60">{loadError ? "Activity could not be loaded." : "No activity yet."}</div>
         ) : (
@@ -386,7 +386,7 @@ export default function MarketStructure() {
             {activity.slice(0, 20).map((s) => (
               <div key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2 text-xs font-mono border-b border-white/5">
                 <div className="flex flex-wrap items-center gap-x-2">
-                  <span className={`font-bold ${s.direction === "BUY" ? "text-[#F5C542]" : s.direction === "SELL" ? "text-[#FF6B6B]" : "text-white/60"}`}>
+                  <span className={`font-bold ${s.direction === "BUY" ? "text-[#F5C542]" : s.direction === "SELL" ? "text-[#F4606F]" : "text-white/60"}`}>
                     {s.direction || "--"}
                   </span>
                   <span className="text-white/70">{s.symbol}</span>
@@ -401,7 +401,7 @@ export default function MarketStructure() {
 
       {confirmDialog}
       {/* D. SCANNER PRESETS */}
-      <HudPanel label="Saved Presets" accent="#FFCC42">
+      <HudPanel label="Saved Presets" accent="#F5C542">
         <MarketStructurePresetsBar settings={settings} onApplyPreset={setSettings} />
       </HudPanel>
 

@@ -38,7 +38,7 @@ function SlBadge({ pos, breakevenOffset = 0.1 }) {
   let label = "Initial SL";
   let color = "#8c8c8c";
   if (isTrailing) { label = "SL in profit"; color = "#F5C542"; }
-  else if (isBreakeven) { label = "Break-even"; color = "#FFCC42"; }
+  else if (isBreakeven) { label = "Break-even"; color = "#F5C542"; }
 
   return (
     <span className="px-1 py-0.5 rounded text-[10px] font-heading font-bold tracking-wide whitespace-nowrap"

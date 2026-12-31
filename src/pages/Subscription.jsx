@@ -81,7 +81,7 @@ export default function Subscription() {
               <Button
                 onClick={() => choose(p.plan)}
                 disabled={active}
-                className="w-full h-12 rounded-2xl bg-red-600 hover:bg-red-500 text-white neon-red font-heading tracking-widest disabled:opacity-50"
+                className="w-full h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground neon-red font-heading tracking-widest disabled:opacity-50"
               >
                 {active ? "CURRENT PLAN" : "REDEEM KEY"}
               </Button>

@@ -29,10 +29,10 @@ export default function DecisionCard({ check, minScore, autoExecute }) {
     : "Why no trade right now";
 
   return (
-    <section className="gold-card p-4">
+    <section className="gold-card p-5 h-full">
       <div className="flex items-center gap-2">
         <Info className="w-5 h-5 text-[#F5C542] shrink-0" />
-        <h2 className="text-[#FFE29A] font-bold text-base">{reason ? title : "Trade decision"}</h2>
+        <h2 className="font-semibold text-base text-white">{reason ? title : "Trade decision"}</h2>
       </div>
 
       {reason ? (
