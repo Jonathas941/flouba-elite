@@ -86,6 +86,7 @@ export default function Home() {
 
   const [account, setAccount] = useState(null);
   const [positions, setPositions] = useState([]);
+  const [positionsKnown, setPositionsKnown] = useState(false);
   const [robotStatus, setRobotStatus] = useState("Paused");
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -163,6 +164,7 @@ export default function Home() {
         // Auto-reconnect after 3 consecutive failed heartbeats (~24s)
         if (disconnectCountRef.current >= 3) await attemptReconnect();
       }
+      setPositionsKnown(!!(posRes?.ok && posRes.data?.positions));
       if (posRes?.ok && posRes.data?.positions) {
         setPositions(posRes.data.positions);
         if (posRes.data.positions.length > 0) setActivePair(posRes.data.positions[0].symbol || "XAUUSD");
@@ -572,7 +574,7 @@ export default function Home() {
 
       {/* Money, bot state and controls, then why it is or is not trading */}
       <div className={`grid gap-3 mt-3 items-start ${active ? "lg:grid-cols-2" : ""}`}>
-        <StatusCard account={account} connected={connected} positions={positions} openPnl={openPnl}
+        <StatusCard account={account} connected={connected} positions={positions} positionsKnown={positionsKnown} openPnl={openPnl}
           active={active} settingsOn={settingsOn}
           statusLabel={statusLabel} statusDesc={statusDesc} statusColor={statusColor} statusDot={statusDot}
           onStart={handleStart} onStop={handleStop} />

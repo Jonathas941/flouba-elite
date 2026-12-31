@@ -8,7 +8,7 @@ import useNow from "./useNow";
  * Stop shows whenever the bot is active, and also when saved settings still have
  * auto-trading on while MT5 is unreachable (the server scan runs without this page).
  */
-export default function StatusCard({ account, connected, positions, openPnl, active, settingsOn, statusLabel, statusDesc, statusColor, statusDot, onStart, onStop }) {
+export default function StatusCard({ account, connected, positions, positionsKnown, openPnl, active, settingsOn, statusLabel, statusDesc, statusColor, statusDot, onStart, onStop }) {
   const now = useNow();
   const syncedAt = toMs(account?.last_sync);
   const today = connected ? account?.profit_today : null;
@@ -36,7 +36,7 @@ export default function StatusCard({ account, connected, positions, openPnl, act
       <dl className="grid grid-cols-3 gap-2 mt-3 py-3 border-y border-[#F5C542]/25">
         <Stat label="Equity" value={connected && account?.equity != null ? money(account.equity) : "--"} />
         <Stat label="Today's P/L" value={today != null ? signed(today) : "--"} tone={toneClass(today)} />
-        <Stat label="Open trades" value={connected ? String(positions.length) : "--"}
+        <Stat label="Open trades" value={connected && positionsKnown ? String(positions.length) : "--"}
           sub={connected && positions.length > 0 ? signed(openPnl) : null} tone="text-white" subTone={toneClass(openPnl)} />
       </dl>
 
