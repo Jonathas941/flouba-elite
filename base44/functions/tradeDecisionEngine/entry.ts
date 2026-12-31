@@ -362,7 +362,7 @@ function checkRisk(args) {
 
 // ── Pillar 8: Session ─────────────────────────────────────────────────────
 function checkSession(cfg) {
-  const sess = sessionInfo();
+  const sess = sessionInfo(cfg);
   if (!sess.open) {
     return { pass: false, score: 0, reason: `Market ${sess.name}: ${sess.reason}`, sess };
   }
@@ -851,7 +851,7 @@ Deno.serve(async (req) => {
     const slope = num(ind?.ema_slope ?? ind?.slope);
     const sweep = ind?.liquidity_sweep === true || ind?.sweep === true;
     const maxSpread = cfg.swing_max_spread_points ?? 30;
-    const sess = sessionInfo();
+    const sess = sessionInfo(cfg);
     const spread = quote?.spread;
 
     let regime = "Range";

@@ -24,7 +24,9 @@ export function nyParts(d) {
 
 // Session detection (America/New_York) — does NOT check user config;
 // the caller checks london_session / new_york_session / asian_session.
-export function sessionInfo() {
+// Pass cfg to honour cfg.trade_all_sessions: the hours between NY and Asia then count as open.
+// Weekend, Friday close and rollover stay closed for everyone.
+export function sessionInfo(cfg = null) {
   const { day, minutes } = nyParts(new Date());
   if (day === 5 && minutes >= 16 * 60 + 55) return { open: false, name: "Closed", reason: "Friday close" };
   if (day === 6) return { open: false, name: "Closed", reason: "Weekend" };
@@ -38,5 +40,6 @@ export function sessionInfo() {
   if (inNY) return { open: true, name: "New York", quality: "medium" };
   if (inLondon) return { open: true, name: "London", quality: "medium" };
   if (inAsian) return { open: true, name: "Asian", quality: "low" };
+  if (cfg?.trade_all_sessions === true) return { open: true, name: "Extended Hours", quality: "low" };
   return { open: false, name: "Off-Session", reason: "Outside prime trading hours" };
 }

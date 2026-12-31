@@ -109,6 +109,11 @@
       "type": "boolean",
       "default": false
     },
+    "trade_all_sessions": {
+      "type": "boolean",
+      "default": false,
+      "description": "Trade every hour the market is open, including between the NY and Asian sessions. Weekend, Friday close and rollover stay closed."
+    },
     "spread_filter": {
       "type": "boolean",
       "default": true

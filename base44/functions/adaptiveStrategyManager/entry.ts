@@ -73,7 +73,7 @@ function nyParts(d) {
 }
 function nyDateKey(d) { return nyParts(new Date(d)).dateKey; }
 
-function sessionOpen(d) {
+function sessionOpen(d, cfg = null) {
   const { day, minutes } = nyParts(d);
   if (day === 5 && minutes >= 16 * 60 + 55) return { open: false, name: "Closed", reason: "Friday close" };
   if (day === 6) return { open: false, name: "Closed", reason: "Weekend" };
@@ -83,6 +83,7 @@ function sessionOpen(d) {
   const inNY = minutes >= 8 * 60 && minutes <= 12 * 60;
   if (inAsian) return { open: true, name: "Asian Session" };
   if (inNY) return { open: true, name: "London / NY Overlap" };
+  if (cfg?.trade_all_sessions === true) return { open: true, name: "Extended Hours" };
   return { open: false, name: "Closed", reason: "Outside enabled session" };
 }
 
@@ -99,7 +100,7 @@ function timeWindowOk(k) {
 function detectRegime(ind, quote, cfg) {
   const spread = quote?.spread != null ? Number(quote.spread) : null;
   const maxSpread = cfg.swing_max_spread_points ?? 30;
-  const sess = sessionOpen(new Date());
+  const sess = sessionOpen(new Date(), cfg);
   if (!sess.open) return { regime: "Session Closed", sess, spread };
   if (spread != null && spread > maxSpread) return { regime: "High Spread", sess, spread };
 
